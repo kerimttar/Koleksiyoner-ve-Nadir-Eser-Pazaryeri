@@ -1,0 +1,77 @@
+-- ==========================================
+-- RETROLAB TEMİZ VERİTABANI KURULUM SCRIPTI
+-- ==========================================
+
+-- 1. KULLANICILAR TABLOSU
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) DEFAULT 'User',          -- 'User', 'SuperAdmin', 'CuratorAdmin', 'AuctionAdmin'
+    seller_status VARCHAR(20) DEFAULT 'None', -- 'None', 'Pending', 'Approved', 'Rejected'
+    iban VARCHAR(34),
+    store_name VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. ÜRÜNLER VE NADİR ESERLER TABLOSU
+CREATE TABLE products (
+    product_id SERIAL PRIMARY KEY,
+    seller_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    category VARCHAR(50) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    stock INT DEFAULT 1,
+    image_path VARCHAR(255),
+    is_rare_request BOOLEAN DEFAULT FALSE,
+    rare_approved BOOLEAN DEFAULT FALSE,
+    origin_country VARCHAR(100),
+    estimated_value DECIMAL(10, 2),
+    certificate_code VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. SİPARİŞLER TABLOSU (C# CartForm ile tam uyumlu)
+CREATE TABLE orders (
+    order_id SERIAL PRIMARY KEY,
+    buyer_id INT NOT NULL REFERENCES users(user_id),
+    total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+    status VARCHAR(30) NOT NULL DEFAULT 'Completed',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4. SİPARİŞ DETAYLARI TABLOSU (Sepetteki ürünler)
+CREATE TABLE order_items (
+    order_item_id SERIAL PRIMARY KEY,
+    order_id INT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+    product_id INT NOT NULL REFERENCES products(product_id),
+    quantity INT NOT NULL,
+    unit_price NUMERIC(10, 2) NOT NULL
+);
+
+-- 5. TEKLİF / MÜZAYEDE TABLOSU
+CREATE TABLE offers (
+    offer_id SERIAL PRIMARY KEY,
+    product_id INT REFERENCES products(product_id) ON DELETE CASCADE,
+    buyer_id INT REFERENCES users(user_id),
+    offered_price DECIMAL(10, 2) NOT NULL,
+    status VARCHAR(20) DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================
+-- BAŞLANGIÇ TEST VERİLERİ (SEED DATA)
+-- ==========================================
+INSERT INTO users (full_name, email, password_hash, role, seller_status, store_name, iban) VALUES
+('Genel Yönetici', 'admin@retrolab.com', '1234', 'SuperAdmin', 'Approved', 'RetroLab Merkez', 'TR000000000000000000000001'),
+('Zeynep Eksper', 'eksper@retrolab.com', '1234', 'CuratorAdmin', 'None', NULL, NULL),
+('Murat Müzayede', 'muzayede@retrolab.com', '1234', 'AuctionAdmin', 'None', NULL, NULL),
+('Ahmet Antikacı', 'satici@retrolab.com', '1234', 'User', 'Approved', 'Kadıköy Antika Evi', 'TR120006200000001234567890'),
+('Kerim Koleksiyoner', 'alici@retrolab.com', '1234', 'User', 'None', NULL, NULL);
+
+INSERT INTO products (seller_id, title, description, category, price, stock, is_rare_request, rare_approved, origin_country, estimated_value, certificate_code) VALUES
+(4, '1920 Model Kurmalı Cep Saati', 'Gümüş kasa, çalışır durumda koleksiyonluk cep saati.', 'Saat & Aksesuar', 14500.00, 1, TRUE, TRUE, 'İsviçre', 18000.00, 'RL-CERT-1920-884'),
+(4, 'Bakır İşlemeli Osmanlı Kahve Cezvesi', 'El dövmesi, dönem işi antika cezve.', 'Ev & Dekorasyon', 3200.00, 1, TRUE, FALSE, 'Anadolu', 4500.00, NULL),
+(4, '1985 Retro Walkman Kasetçalar', 'Temiz kondisyonda nostaljik müzik çalar.', 'Elektronik', 1850.00, 3, FALSE, FALSE, 'Japonya', NULL, NULL);
