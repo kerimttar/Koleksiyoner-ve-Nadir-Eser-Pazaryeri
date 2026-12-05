@@ -1,0 +1,125 @@
+﻿using System;
+using System.Linq;
+using System.Windows.Forms;
+using Npgsql;
+using RetroLab.Data;
+
+namespace RetroLab.Forms
+{
+    public partial class CartForm : Form
+    {
+        public CartForm()
+        {
+            InitializeComponent();
+        }
+
+        private void CartForm_Load(object sender, EventArgs e)
+        {
+            RefreshCart();
+        }
+
+        private void RefreshCart()
+        {
+            dgvCart.DataSource = null;
+            dgvCart.DataSource = CartManager.Items.Select(x => new
+            {
+                UrunID = x.ProductId,
+                UrunAdi = x.Title,
+                BirimFiyat = x.Price,
+                Adet = x.Quantity,
+                AraToplam = x.Total
+            }).ToList();
+
+            decimal grandTotal = CartManager.Items.Sum(x => x.Total);
+            lblTotal.Text = $"Toplam Tutar: {grandTotal:N2} ₺";
+            btnCheckout.Enabled = CartManager.Items.Count > 0;
+        }
+
+        // Seçili ürünü sepetten çıkar
+        private void btnRemoveItem_Click(object sender, EventArgs e)
+        {
+            if (dgvCart.SelectedRows.Count == 0) return;
+
+            int prodId = Convert.ToInt32(dgvCart.SelectedRows[0].Cells["UrunID"].Value);
+            var item = CartManager.Items.FirstOrDefault(x => x.ProductId == prodId);
+            if (item != null)
+            {
+                CartManager.Items.Remove(item);
+                RefreshCart();
+            }
+        }
+
+        // Sepeti komple boşalt
+        private void btnClearCart_Click(object sender, EventArgs e)
+        {
+            CartManager.Clear();
+            RefreshCart();
+        }
+
+        // SİPARİŞİ TAMAMLA (Veritabanına kayıt + Stok düşümü)
+        private void btnCheckout_Click(object sender, EventArgs e)
+        {
+            if (CartManager.Items.Count == 0) return;
+
+            decimal totalAmount = CartManager.Items.Sum(x => x.Total);
+
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                using (var trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        // 1. Ana siparişi orders tablosuna ekle ve oluşan order_id'yi al
+                        string orderSql = "INSERT INTO orders (buyer_id, total_amount, status) VALUES (@buyer, @total, 'Completed') RETURNING order_id";
+                        int orderId;
+                        using (var cmdOrder = new NpgsqlCommand(orderSql, conn, trans))
+                        {
+                            cmdOrder.Parameters.AddWithValue("@buyer", CurrentUser.UserId);
+                            cmdOrder.Parameters.AddWithValue("@total", totalAmount);
+                            orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
+                        }
+
+                        // 2. Sepetteki her ürünü order_items tablosuna yaz ve products tablosundan stoğunu düş
+                        foreach (var item in CartManager.Items)
+                        {
+                            string itemSql = "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (@oid, @pid, @qty, @price)";
+                            using (var cmdItem = new NpgsqlCommand(itemSql, conn, trans))
+                            {
+                                cmdItem.Parameters.AddWithValue("@oid", orderId);
+                                cmdItem.Parameters.AddWithValue("@pid", item.ProductId);
+                                cmdItem.Parameters.AddWithValue("@qty", item.Quantity);
+                                cmdItem.Parameters.AddWithValue("@price", item.Price);
+                                cmdItem.ExecuteNonQuery();
+                            }
+
+                            string stockSql = "UPDATE products SET stock = stock - @qty WHERE product_id = @pid AND stock >= @qty";
+                            using (var cmdStock = new NpgsqlCommand(stockSql, conn, trans))
+                            {
+                                cmdStock.Parameters.AddWithValue("@qty", item.Quantity);
+                                cmdStock.Parameters.AddWithValue("@pid", item.ProductId);
+                                int affected = cmdStock.ExecuteNonQuery();
+                                if (affected == 0)
+                                    throw new Exception($"'{item.Title}' ürünü için yeterli stok kalmadı!");
+                            }
+                        }
+
+                        trans.Commit();
+                        CartManager.Clear();
+                        MessageBox.Show($"Siparişiniz başarıyla oluşturuldu! (Sipariş No: #{orderId})", "Sipariş Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.Close();
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Sipariş işlemi sırasında hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}
