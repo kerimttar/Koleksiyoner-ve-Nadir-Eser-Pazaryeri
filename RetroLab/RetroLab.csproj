@@ -4,7 +4,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{0194ECCF-E59F-4417-B29E-FF416796E1A9}</ProjectGuid>
+    <ProjectGuid>{DA2863E9-5E23-78D7-4E97-082D593088CA}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <RootNamespace>RetroLab</RootNamespace>
     <AssemblyName>RetroLab</AssemblyName>
@@ -87,11 +87,9 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\AddProductFormcs.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\AddProductFormcs.Designer.cs">
-      <DependentUpon>AddProductFormcs.cs</DependentUpon>
+    <Compile Include="Forms\AddProductForm.cs" />
+    <Compile Include="Forms\AddProductForm.Designer.cs">
+      <DependentUpon>AddProductForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\AdminPanelForm.cs">
       <SubType>Form</SubType>
