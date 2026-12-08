@@ -35,7 +35,6 @@ namespace RetroLab.Forms
             btnCheckout.Enabled = CartManager.Items.Count > 0;
         }
 
-        // Seçili ürünü sepetten çıkar
         private void btnRemoveItem_Click(object sender, EventArgs e)
         {
             if (dgvCart.SelectedRows.Count == 0) return;
@@ -49,14 +48,12 @@ namespace RetroLab.Forms
             }
         }
 
-        // Sepeti komple boşalt
         private void btnClearCart_Click(object sender, EventArgs e)
         {
             CartManager.Clear();
             RefreshCart();
         }
 
-        // SİPARİŞİ TAMAMLA (Veritabanına kayıt + Stok düşümü)
         private void btnCheckout_Click(object sender, EventArgs e)
         {
             if (CartManager.Items.Count == 0) return;
@@ -80,7 +77,7 @@ namespace RetroLab.Forms
                             orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
                         }
 
-                        // 2. Sepetteki her ürünü order_items tablosuna yaz ve products tablosundan stoğunu düş
+                        // 2. Sepetteki her ürünü order_items tablosuna yaz, stok düş ve varsa onaylı pazarlık teklifini tüket
                         foreach (var item in CartManager.Items)
                         {
                             string itemSql = "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (@oid, @pid, @qty, @price)";
@@ -101,6 +98,15 @@ namespace RetroLab.Forms
                                 int affected = cmdStock.ExecuteNonQuery();
                                 if (affected == 0)
                                     throw new Exception($"'{item.Title}' ürünü için yeterli stok kalmadı!");
+                            }
+
+                            // Varsa bu ürün için onaylanmış pazarlık teklifini 'used' yap (tekrar kullanılmasın)
+                            string offerSql = "UPDATE offers SET status = 'used' WHERE product_id = @pid AND buyer_id = @buyer AND status = 'accepted'";
+                            using (var cmdOffer = new NpgsqlCommand(offerSql, conn, trans))
+                            {
+                                cmdOffer.Parameters.AddWithValue("@pid", item.ProductId);
+                                cmdOffer.Parameters.AddWithValue("@buyer", CurrentUser.UserId);
+                                cmdOffer.ExecuteNonQuery();
                             }
                         }
 

@@ -12,6 +12,28 @@ namespace RetroLab.Forms
             InitializeComponent();
         }
 
+        private void AddProductFormcs_Load(object sender, EventArgs e)
+        {
+            if (cmbSaleType.Items.Count > 0)
+                cmbSaleType.SelectedIndex = 0; // Varsayılan: Sabit Fiyat
+        }
+
+        // Satış tipi değiştiğinde müzayede süresini ve stoğu ayarla
+        private void cmbSaleType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
+            numAuctionHours.Enabled = isAuction;
+            if (isAuction)
+            {
+                nudStock.Value = 1; // Müzayede ürünü tek adettir
+                nudStock.Enabled = false;
+            }
+            else
+            {
+                nudStock.Enabled = true;
+            }
+        }
+
         // Nadir eser kutusu işaretlenince menşei ve tahmini değer alanları açılır
         private void chkRare_CheckedChanged(object sender, EventArgs e)
         {
@@ -35,7 +57,7 @@ namespace RetroLab.Forms
             }
             if (nudPrice.Value <= 0)
             {
-                MessageBox.Show("Fiyat 0'dan büyük olmalı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Fiyat/Başlangıç bedeli 0'dan büyük olmalı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (chkRare.Checked && txtOrigin.Text.Trim().Length == 0)
@@ -44,6 +66,11 @@ namespace RetroLab.Forms
                 return;
             }
 
+            bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
+            string saleType = isAuction ? "auction" : "direct";
+            decimal currentBid = isAuction ? nudPrice.Value : 0;
+            object endTime = isAuction ? (object)DateTime.Now.AddHours((int)numAuctionHours.Value) : DBNull.Value;
+
             try
             {
                 using (var conn = DbHelper.GetConnection())
@@ -51,10 +78,12 @@ namespace RetroLab.Forms
                     string query = @"
                         INSERT INTO products
                             (seller_id, title, description, category, price, stock,
-                             is_rare_request, rare_approved, origin_country, estimated_value)
+                             is_rare_request, rare_approved, origin_country, estimated_value,
+                             sale_type, current_bid, auction_end_time)
                         VALUES
                             (@sid, @title, @desc, @cat, @price, @stock,
-                             @rare, FALSE, @origin, @est)";
+                             @rare, FALSE, @origin, @est,
+                             @saleType, @currentBid, @endTime)";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
@@ -70,13 +99,17 @@ namespace RetroLab.Forms
                         cmd.Parameters.AddWithValue("@rare", chkRare.Checked);
                         cmd.Parameters.AddWithValue("@origin", chkRare.Checked ? (object)origin : DBNull.Value);
                         cmd.Parameters.AddWithValue("@est", chkRare.Checked && nudEstimated.Value > 0 ? (object)nudEstimated.Value : DBNull.Value);
+                        cmd.Parameters.AddWithValue("@saleType", saleType);
+                        cmd.Parameters.AddWithValue("@currentBid", currentBid);
+                        cmd.Parameters.AddWithValue("@endTime", endTime);
                         cmd.ExecuteNonQuery();
                     }
                 }
 
-                string msg = chkRare.Checked
-                    ? "Ürün eklendi. Nadir eser başvurunuz kürator onayına gönderildi."
-                    : "Ürün başarıyla eklendi!";
+                string msg = isAuction
+                    ? $"Ürün {(int)numAuctionHours.Value} saatlik müzayede olarak yayına alındı!"
+                    : (chkRare.Checked ? "Ürün eklendi. Nadir eser başvurunuz kürator onayına gönderildi." : "Ürün başarıyla eklendi!");
+
                 MessageBox.Show(msg, "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 this.DialogResult = DialogResult.OK;
@@ -85,6 +118,27 @@ namespace RetroLab.Forms
             catch (Exception ex)
             {
                 MessageBox.Show("Ürün eklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void cmbSaleType_SelectedIndexChanged_1(object sender, EventArgs e)
+        {
+            bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
+
+            numAuctionHours.Enabled = isAuction;
+            numAuctionHours.Visible = isAuction;
+
+            // Eğer yanına lblAuctionDuration adında bir Label koyduysan onu da gizle:
+            // lblAuctionDuration.Visible = isAuction;
+
+            if (isAuction)
+            {
+                nudStock.Value = 1;
+                nudStock.Enabled = false;
+            }
+            else
+            {
+                nudStock.Enabled = true;
             }
         }
     }

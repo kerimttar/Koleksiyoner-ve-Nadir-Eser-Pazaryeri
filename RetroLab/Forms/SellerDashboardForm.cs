@@ -18,6 +18,7 @@ namespace RetroLab.Forms
         {
             lblTitle.Text = $"Satıcı Paneli - {CurrentUser.FullName}";
             LoadMyProducts();
+            LoadIncomingOffers();
         }
 
         // Sadece giriş yapan satıcıya ait ürünler
@@ -31,7 +32,9 @@ namespace RetroLab.Forms
                         SELECT product_id AS ""ID"",
                                title AS ""Ürün Adı"",
                                category AS ""Kategori"",
+                               CASE WHEN COALESCE(sale_type, 'direct') = 'auction' THEN 'Müzayede' ELSE 'Sabit Fiyat' END AS ""Satış Türü"",
                                price AS ""Fiyat (₺)"",
+                               COALESCE(current_bid, 0) AS ""Güncel Pey (₺)"",
                                stock AS ""Stok"",
                                CASE WHEN rare_approved = TRUE THEN 'Nadir Eser (Onaylı)'
                                     WHEN is_rare_request = TRUE THEN 'Nadir Onayı Bekliyor'
@@ -57,6 +60,100 @@ namespace RetroLab.Forms
             {
                 MessageBox.Show("Ürünler yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // Satıcının ürünlerine gelen pazarlık tekliflerini listele
+        private void LoadIncomingOffers()
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                {
+                    string query = @"
+                        SELECT o.offer_id AS ""Teklif ID"",
+                               p.title AS ""Ürün Adı"",
+                               u.full_name AS ""Alıcı"",
+                               p.price AS ""Liste Fiyatı (₺)"",
+                               o.offered_price AS ""Teklif Edilen (₺)"",
+                               CASE o.status 
+                                    WHEN 'pending' THEN 'Beklemede'
+                                    WHEN 'accepted' THEN 'Onaylandı'
+                                    WHEN 'rejected' THEN 'Reddedildi'
+                                    WHEN 'used' THEN 'Sipariş Verildi'
+                                    ELSE o.status END AS ""Durum""
+                        FROM offers o
+                        JOIN products p ON o.product_id = p.product_id
+                        JOIN users u ON o.buyer_id = u.user_id
+                        WHERE p.seller_id = @sid
+                        ORDER BY o.created_at DESC";
+
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@sid", CurrentUser.UserId);
+                        using (var adapter = new NpgsqlDataAdapter(cmd))
+                        {
+                            var dt = new DataTable();
+                            adapter.Fill(dt);
+                            dgvOffers.DataSource = dt;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Teklifler yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Teklif Onayla / Reddet Ortak Metodu
+        private void UpdateOfferStatus(string newStatus)
+        {
+            if (dgvOffers.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Lütfen listeden işlem yapmak istediğiniz teklifi seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string currentStatus = Convert.ToString(dgvOffers.SelectedRows[0].Cells["Durum"].Value);
+            if (currentStatus != "Beklemede")
+            {
+                MessageBox.Show("Bu teklif zaten sonuçlandırılmış.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int offerId = Convert.ToInt32(dgvOffers.SelectedRows[0].Cells["Teklif ID"].Value);
+
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                {
+                    string query = "UPDATE offers SET status = @status WHERE offer_id = @oid";
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@status", newStatus);
+                        cmd.Parameters.AddWithValue("@oid", offerId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                LoadIncomingOffers();
+                string msg = newStatus == "accepted" ? "Pazarlık teklifi onaylandı!" : "Pazarlık teklifi reddedildi.";
+                MessageBox.Show(msg, "Teklif Güncellendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Teklif güncellenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnAcceptOffer_Click(object sender, EventArgs e)
+        {
+            UpdateOfferStatus("accepted");
+        }
+
+        private void btnRejectOffer_Click(object sender, EventArgs e)
+        {
+            UpdateOfferStatus("rejected");
         }
 
         private void btnAddProduct_Click(object sender, EventArgs e)
@@ -96,7 +193,6 @@ namespace RetroLab.Forms
             }
             catch (PostgresException pgEx) when (pgEx.SqlState == "23503")
             {
-                // order_items tablosunda bu ürüne ait sipariş kaydı var
                 MessageBox.Show("Bu ürün daha önce satıldığı için silinemez (sipariş kaydı var).", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
@@ -108,6 +204,7 @@ namespace RetroLab.Forms
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             LoadMyProducts();
+            LoadIncomingOffers();
         }
 
         private void btnBackHome_Click(object sender, EventArgs e)
@@ -115,7 +212,6 @@ namespace RetroLab.Forms
             this.Close();
         }
 
-        // HomeForm, panele geçerken Hide() ile gizlenmişti; kapanınca onu geri getir
         private void SellerDashboardForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             var home = Application.OpenForms.OfType<HomeForm>().FirstOrDefault();

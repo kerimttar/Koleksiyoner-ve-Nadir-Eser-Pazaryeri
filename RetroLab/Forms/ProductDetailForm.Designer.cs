@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblCategory = new System.Windows.Forms.Label();
             this.lblSeller = new System.Windows.Forms.Label();
@@ -37,7 +38,18 @@
             this.txtDescription = new System.Windows.Forms.TextBox();
             this.nudQuantity = new System.Windows.Forms.NumericUpDown();
             this.btnAddToCart = new System.Windows.Forms.Button();
+            this.lblAuctionInfo = new System.Windows.Forms.Label();
+            this.lblRemainingTime = new System.Windows.Forms.Label();
+            this.txtBidAmount = new System.Windows.Forms.TextBox();
+            this.btnPlaceBid = new System.Windows.Forms.Button();
+            this.timerAuction = new System.Windows.Forms.Timer(this.components);
+            this.txtOfferPrice = new System.Windows.Forms.TextBox();
+            this.btnSendOffer = new System.Windows.Forms.Button();
+            this.grpOffer = new System.Windows.Forms.GroupBox();
+            this.grpAuction = new System.Windows.Forms.GroupBox();
             ((System.ComponentModel.ISupportInitialize)(this.nudQuantity)).BeginInit();
+            this.grpOffer.SuspendLayout();
+            this.grpAuction.SuspendLayout();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -52,7 +64,7 @@
             // lblCategory
             // 
             this.lblCategory.AutoSize = true;
-            this.lblCategory.Location = new System.Drawing.Point(12, 82);
+            this.lblCategory.Location = new System.Drawing.Point(12, 64);
             this.lblCategory.Name = "lblCategory";
             this.lblCategory.Size = new System.Drawing.Size(57, 16);
             this.lblCategory.TabIndex = 1;
@@ -61,7 +73,7 @@
             // lblSeller
             // 
             this.lblSeller.AutoSize = true;
-            this.lblSeller.Location = new System.Drawing.Point(12, 143);
+            this.lblSeller.Location = new System.Drawing.Point(12, 93);
             this.lblSeller.Name = "lblSeller";
             this.lblSeller.Size = new System.Drawing.Size(40, 16);
             this.lblSeller.TabIndex = 2;
@@ -70,7 +82,7 @@
             // lblPrice
             // 
             this.lblPrice.AutoSize = true;
-            this.lblPrice.Location = new System.Drawing.Point(12, 196);
+            this.lblPrice.Location = new System.Drawing.Point(12, 125);
             this.lblPrice.Name = "lblPrice";
             this.lblPrice.Size = new System.Drawing.Size(36, 16);
             this.lblPrice.TabIndex = 3;
@@ -79,7 +91,7 @@
             // lblStock
             // 
             this.lblStock.AutoSize = true;
-            this.lblStock.Location = new System.Drawing.Point(12, 250);
+            this.lblStock.Location = new System.Drawing.Point(12, 158);
             this.lblStock.Name = "lblStock";
             this.lblStock.Size = new System.Drawing.Size(34, 16);
             this.lblStock.TabIndex = 4;
@@ -88,7 +100,7 @@
             // lblRareStatus
             // 
             this.lblRareStatus.AutoSize = true;
-            this.lblRareStatus.Location = new System.Drawing.Point(12, 303);
+            this.lblRareStatus.Location = new System.Drawing.Point(12, 187);
             this.lblRareStatus.Name = "lblRareStatus";
             this.lblRareStatus.Size = new System.Drawing.Size(104, 16);
             this.lblRareStatus.TabIndex = 5;
@@ -105,7 +117,7 @@
             // 
             // nudQuantity
             // 
-            this.nudQuantity.Location = new System.Drawing.Point(498, 303);
+            this.nudQuantity.Location = new System.Drawing.Point(500, 218);
             this.nudQuantity.Minimum = new decimal(new int[] {
             1,
             0,
@@ -122,7 +134,7 @@
             // 
             // btnAddToCart
             // 
-            this.btnAddToCart.Location = new System.Drawing.Point(498, 331);
+            this.btnAddToCart.Location = new System.Drawing.Point(500, 252);
             this.btnAddToCart.Name = "btnAddToCart";
             this.btnAddToCart.Size = new System.Drawing.Size(120, 90);
             this.btnAddToCart.TabIndex = 8;
@@ -130,11 +142,94 @@
             this.btnAddToCart.UseVisualStyleBackColor = true;
             this.btnAddToCart.Click += new System.EventHandler(this.btnAddToCart_Click);
             // 
+            // lblAuctionInfo
+            // 
+            this.lblAuctionInfo.AutoSize = true;
+            this.lblAuctionInfo.Location = new System.Drawing.Point(6, 31);
+            this.lblAuctionInfo.Name = "lblAuctionInfo";
+            this.lblAuctionInfo.Size = new System.Drawing.Size(117, 16);
+            this.lblAuctionInfo.TabIndex = 9;
+            this.lblAuctionInfo.Text = "Güncel Teklif: 0 TL";
+            // 
+            // lblRemainingTime
+            // 
+            this.lblRemainingTime.AutoSize = true;
+            this.lblRemainingTime.Location = new System.Drawing.Point(6, 69);
+            this.lblRemainingTime.Name = "lblRemainingTime";
+            this.lblRemainingTime.Size = new System.Drawing.Size(126, 16);
+            this.lblRemainingTime.TabIndex = 10;
+            this.lblRemainingTime.Text = "Kalan Süre: 00:00:00";
+            // 
+            // txtBidAmount
+            // 
+            this.txtBidAmount.Location = new System.Drawing.Point(9, 104);
+            this.txtBidAmount.Name = "txtBidAmount";
+            this.txtBidAmount.Size = new System.Drawing.Size(100, 22);
+            this.txtBidAmount.TabIndex = 11;
+            // 
+            // btnPlaceBid
+            // 
+            this.btnPlaceBid.Location = new System.Drawing.Point(9, 132);
+            this.btnPlaceBid.Name = "btnPlaceBid";
+            this.btnPlaceBid.Size = new System.Drawing.Size(75, 23);
+            this.btnPlaceBid.TabIndex = 12;
+            this.btnPlaceBid.Text = "Pey Ver";
+            this.btnPlaceBid.UseVisualStyleBackColor = true;
+            this.btnPlaceBid.Click += new System.EventHandler(this.btnPlaceBid_Click);
+            // 
+            // timerAuction
+            // 
+            this.timerAuction.Interval = 1000;
+            this.timerAuction.Tick += new System.EventHandler(this.timerAuction_Tick);
+            // 
+            // txtOfferPrice
+            // 
+            this.txtOfferPrice.Location = new System.Drawing.Point(15, 44);
+            this.txtOfferPrice.Name = "txtOfferPrice";
+            this.txtOfferPrice.Size = new System.Drawing.Size(100, 22);
+            this.txtOfferPrice.TabIndex = 13;
+            // 
+            // btnSendOffer
+            // 
+            this.btnSendOffer.Location = new System.Drawing.Point(15, 104);
+            this.btnSendOffer.Name = "btnSendOffer";
+            this.btnSendOffer.Size = new System.Drawing.Size(110, 23);
+            this.btnSendOffer.TabIndex = 14;
+            this.btnSendOffer.Text = "Teklif Ver";
+            this.btnSendOffer.UseVisualStyleBackColor = true;
+            this.btnSendOffer.Click += new System.EventHandler(this.btnSendOffer_Click);
+            // 
+            // grpOffer
+            // 
+            this.grpOffer.Controls.Add(this.txtOfferPrice);
+            this.grpOffer.Controls.Add(this.btnSendOffer);
+            this.grpOffer.Location = new System.Drawing.Point(6, 244);
+            this.grpOffer.Name = "grpOffer";
+            this.grpOffer.Size = new System.Drawing.Size(142, 177);
+            this.grpOffer.TabIndex = 15;
+            this.grpOffer.TabStop = false;
+            this.grpOffer.Text = "Pazarlık Teklifi Ver";
+            // 
+            // grpAuction
+            // 
+            this.grpAuction.Controls.Add(this.lblAuctionInfo);
+            this.grpAuction.Controls.Add(this.lblRemainingTime);
+            this.grpAuction.Controls.Add(this.btnPlaceBid);
+            this.grpAuction.Controls.Add(this.txtBidAmount);
+            this.grpAuction.Location = new System.Drawing.Point(154, 244);
+            this.grpAuction.Name = "grpAuction";
+            this.grpAuction.Size = new System.Drawing.Size(165, 177);
+            this.grpAuction.TabIndex = 16;
+            this.grpAuction.TabStop = false;
+            this.grpAuction.Text = "Canlı Müzayede";
+            // 
             // ProductDetailForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(632, 433);
+            this.Controls.Add(this.grpAuction);
+            this.Controls.Add(this.grpOffer);
             this.Controls.Add(this.btnAddToCart);
             this.Controls.Add(this.nudQuantity);
             this.Controls.Add(this.txtDescription);
@@ -149,6 +244,10 @@
             this.Text = "ProductDetailForm";
             this.Load += new System.EventHandler(this.ProductDetailForm_Load);
             ((System.ComponentModel.ISupportInitialize)(this.nudQuantity)).EndInit();
+            this.grpOffer.ResumeLayout(false);
+            this.grpOffer.PerformLayout();
+            this.grpAuction.ResumeLayout(false);
+            this.grpAuction.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -165,5 +264,14 @@
         private System.Windows.Forms.TextBox txtDescription;
         private System.Windows.Forms.NumericUpDown nudQuantity;
         private System.Windows.Forms.Button btnAddToCart;
+        private System.Windows.Forms.Label lblAuctionInfo;
+        private System.Windows.Forms.Label lblRemainingTime;
+        private System.Windows.Forms.TextBox txtBidAmount;
+        private System.Windows.Forms.Button btnPlaceBid;
+        private System.Windows.Forms.Timer timerAuction;
+        private System.Windows.Forms.TextBox txtOfferPrice;
+        private System.Windows.Forms.Button btnSendOffer;
+        private System.Windows.Forms.GroupBox grpOffer;
+        private System.Windows.Forms.GroupBox grpAuction;
     }
 }
