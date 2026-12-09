@@ -257,5 +257,10 @@ namespace RetroLab.Forms
             activityForm.ShowDialog();
             LoadProducts();
         }
+
+        private void btnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadProducts();
+        }
     }
 }

@@ -111,16 +111,16 @@
             // 
             // txtDescription
             // 
-            this.txtDescription.Location = new System.Drawing.Point(465, 12);
+            this.txtDescription.Location = new System.Drawing.Point(541, 12);
             this.txtDescription.Multiline = true;
             this.txtDescription.Name = "txtDescription";
             this.txtDescription.ReadOnly = true;
-            this.txtDescription.Size = new System.Drawing.Size(153, 200);
+            this.txtDescription.Size = new System.Drawing.Size(123, 200);
             this.txtDescription.TabIndex = 6;
             // 
             // nudQuantity
             // 
-            this.nudQuantity.Location = new System.Drawing.Point(500, 218);
+            this.nudQuantity.Location = new System.Drawing.Point(546, 218);
             this.nudQuantity.Minimum = new decimal(new int[] {
             1,
             0,
@@ -137,7 +137,7 @@
             // 
             // btnAddToCart
             // 
-            this.btnAddToCart.Location = new System.Drawing.Point(500, 252);
+            this.btnAddToCart.Location = new System.Drawing.Point(546, 252);
             this.btnAddToCart.Name = "btnAddToCart";
             this.btnAddToCart.Size = new System.Drawing.Size(120, 90);
             this.btnAddToCart.TabIndex = 8;
@@ -229,18 +229,18 @@
             // pbProductImage
             // 
             this.pbProductImage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pbProductImage.Location = new System.Drawing.Point(268, 12);
+            this.pbProductImage.Location = new System.Drawing.Point(353, 12);
             this.pbProductImage.Name = "pbProductImage";
-            this.pbProductImage.Size = new System.Drawing.Size(158, 200);
+            this.pbProductImage.Size = new System.Drawing.Size(182, 200);
             this.pbProductImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbProductImage.TabIndex = 17;
             this.pbProductImage.TabStop = false;
             // 
             // btnViewCertificate
             // 
-            this.btnViewCertificate.Location = new System.Drawing.Point(500, 376);
+            this.btnViewCertificate.Location = new System.Drawing.Point(541, 348);
             this.btnViewCertificate.Name = "btnViewCertificate";
-            this.btnViewCertificate.Size = new System.Drawing.Size(125, 40);
+            this.btnViewCertificate.Size = new System.Drawing.Size(125, 61);
             this.btnViewCertificate.TabIndex = 18;
             this.btnViewCertificate.Text = "Sertifikayı Görüntüle";
             this.btnViewCertificate.UseVisualStyleBackColor = true;
@@ -249,7 +249,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(632, 433);
+            this.ClientSize = new System.Drawing.Size(678, 433);
             this.Controls.Add(this.btnViewCertificate);
             this.Controls.Add(this.pbProductImage);
             this.Controls.Add(this.grpAuction);

@@ -26,6 +26,11 @@ namespace RetroLab.Forms
             this.btnApproveSeller = new System.Windows.Forms.Button();
             this.btnRejectSeller = new System.Windows.Forms.Button();
             this.tabRare = new System.Windows.Forms.TabPage();
+            this.btnRevokeCertificate = new System.Windows.Forms.Button();
+            this.chkCritImages = new System.Windows.Forms.CheckBox();
+            this.chkCritValue = new System.Windows.Forms.CheckBox();
+            this.chkCritExpert = new System.Windows.Forms.CheckBox();
+            this.chkCritOrigin = new System.Windows.Forms.CheckBox();
             this.dgvRare = new System.Windows.Forms.DataGridView();
             this.lblCert = new System.Windows.Forms.Label();
             this.txtCertificate = new System.Windows.Forms.TextBox();
@@ -47,11 +52,6 @@ namespace RetroLab.Forms
             this.txtAdminEmail = new System.Windows.Forms.TextBox();
             this.txtAdminName = new System.Windows.Forms.TextBox();
             this.dgvAdmins = new System.Windows.Forms.DataGridView();
-            this.chkCritOrigin = new System.Windows.Forms.CheckBox();
-            this.chkCritExpert = new System.Windows.Forms.CheckBox();
-            this.chkCritValue = new System.Windows.Forms.CheckBox();
-            this.chkCritImages = new System.Windows.Forms.CheckBox();
-            this.btnRevokeCertificate = new System.Windows.Forms.Button();
             this.tabAuditLogs = new System.Windows.Forms.TabPage();
             this.dgvAuditLogs = new System.Windows.Forms.DataGridView();
             this.tabMain.SuspendLayout();
@@ -189,6 +189,55 @@ namespace RetroLab.Forms
             this.tabRare.Text = "Nadir Eser Onayları";
             this.tabRare.UseVisualStyleBackColor = true;
             // 
+            // btnRevokeCertificate
+            // 
+            this.btnRevokeCertificate.Location = new System.Drawing.Point(458, 456);
+            this.btnRevokeCertificate.Name = "btnRevokeCertificate";
+            this.btnRevokeCertificate.Size = new System.Drawing.Size(162, 51);
+            this.btnRevokeCertificate.TabIndex = 9;
+            this.btnRevokeCertificate.Text = "Onaylı Sertifikayı İptal Et";
+            this.btnRevokeCertificate.UseVisualStyleBackColor = true;
+            // 
+            // chkCritImages
+            // 
+            this.chkCritImages.AutoSize = true;
+            this.chkCritImages.Location = new System.Drawing.Point(9, 456);
+            this.chkCritImages.Name = "chkCritImages";
+            this.chkCritImages.Size = new System.Drawing.Size(244, 20);
+            this.chkCritImages.TabIndex = 8;
+            this.chkCritImages.Text = "4. Durum ve Özgünlük Görseli Yeterli";
+            this.chkCritImages.UseVisualStyleBackColor = true;
+            // 
+            // chkCritValue
+            // 
+            this.chkCritValue.AutoSize = true;
+            this.chkCritValue.Location = new System.Drawing.Point(9, 430);
+            this.chkCritValue.Name = "chkCritValue";
+            this.chkCritValue.Size = new System.Drawing.Size(207, 20);
+            this.chkCritValue.TabIndex = 7;
+            this.chkCritValue.Text = "3. Değer Tespiti ve Gerekçesi";
+            this.chkCritValue.UseVisualStyleBackColor = true;
+            // 
+            // chkCritExpert
+            // 
+            this.chkCritExpert.AutoSize = true;
+            this.chkCritExpert.Location = new System.Drawing.Point(9, 404);
+            this.chkCritExpert.Name = "chkCritExpert";
+            this.chkCritExpert.Size = new System.Drawing.Size(145, 20);
+            this.chkCritExpert.TabIndex = 6;
+            this.chkCritExpert.Text = "2. Ekspertiz Raporu";
+            this.chkCritExpert.UseVisualStyleBackColor = true;
+            // 
+            // chkCritOrigin
+            // 
+            this.chkCritOrigin.AutoSize = true;
+            this.chkCritOrigin.Location = new System.Drawing.Point(9, 378);
+            this.chkCritOrigin.Name = "chkCritOrigin";
+            this.chkCritOrigin.Size = new System.Drawing.Size(163, 20);
+            this.chkCritOrigin.TabIndex = 5;
+            this.chkCritOrigin.Text = "1. Menşe Doğrulaması";
+            this.chkCritOrigin.UseVisualStyleBackColor = true;
+            // 
             // dgvRare
             // 
             this.dgvRare.AllowUserToAddRows = false;
@@ -213,7 +262,7 @@ namespace RetroLab.Forms
             // 
             this.lblCert.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblCert.AutoSize = true;
-            this.lblCert.Location = new System.Drawing.Point(3, 502);
+            this.lblCert.Location = new System.Drawing.Point(522, 393);
             this.lblCert.Name = "lblCert";
             this.lblCert.Size = new System.Drawing.Size(195, 16);
             this.lblCert.TabIndex = 1;
@@ -222,7 +271,7 @@ namespace RetroLab.Forms
             // txtCertificate
             // 
             this.txtCertificate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.txtCertificate.Location = new System.Drawing.Point(204, 499);
+            this.txtCertificate.Location = new System.Drawing.Point(736, 390);
             this.txtCertificate.MaxLength = 50;
             this.txtCertificate.Name = "txtCertificate";
             this.txtCertificate.Size = new System.Drawing.Size(220, 22);
@@ -231,9 +280,9 @@ namespace RetroLab.Forms
             // btnApproveRare
             // 
             this.btnApproveRare.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnApproveRare.Location = new System.Drawing.Point(626, 481);
+            this.btnApproveRare.Location = new System.Drawing.Point(626, 456);
             this.btnApproveRare.Name = "btnApproveRare";
-            this.btnApproveRare.Size = new System.Drawing.Size(162, 40);
+            this.btnApproveRare.Size = new System.Drawing.Size(162, 51);
             this.btnApproveRare.TabIndex = 3;
             this.btnApproveRare.Text = "Nadir Eser Olarak Onayla";
             this.btnApproveRare.UseVisualStyleBackColor = true;
@@ -242,11 +291,11 @@ namespace RetroLab.Forms
             // btnRejectRare
             // 
             this.btnRejectRare.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnRejectRare.Location = new System.Drawing.Point(794, 478);
+            this.btnRejectRare.Location = new System.Drawing.Point(794, 456);
             this.btnRejectRare.Name = "btnRejectRare";
-            this.btnRejectRare.Size = new System.Drawing.Size(162, 40);
+            this.btnRejectRare.Size = new System.Drawing.Size(162, 51);
             this.btnRejectRare.TabIndex = 4;
-            this.btnRejectRare.Text = "Nadir Talebini Reddet";
+            this.btnRejectRare.Text = "Nadirlik Talebini Reddet";
             this.btnRejectRare.UseVisualStyleBackColor = true;
             this.btnRejectRare.Click += new System.EventHandler(this.btnRejectRare_Click);
             // 
@@ -412,55 +461,6 @@ namespace RetroLab.Forms
             this.dgvAdmins.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvAdmins.Size = new System.Drawing.Size(956, 387);
             this.dgvAdmins.TabIndex = 0;
-            // 
-            // chkCritOrigin
-            // 
-            this.chkCritOrigin.AutoSize = true;
-            this.chkCritOrigin.Location = new System.Drawing.Point(9, 378);
-            this.chkCritOrigin.Name = "chkCritOrigin";
-            this.chkCritOrigin.Size = new System.Drawing.Size(163, 20);
-            this.chkCritOrigin.TabIndex = 5;
-            this.chkCritOrigin.Text = "1. Menşe Doğrulaması";
-            this.chkCritOrigin.UseVisualStyleBackColor = true;
-            // 
-            // chkCritExpert
-            // 
-            this.chkCritExpert.AutoSize = true;
-            this.chkCritExpert.Location = new System.Drawing.Point(9, 404);
-            this.chkCritExpert.Name = "chkCritExpert";
-            this.chkCritExpert.Size = new System.Drawing.Size(145, 20);
-            this.chkCritExpert.TabIndex = 6;
-            this.chkCritExpert.Text = "2. Ekspertiz Raporu";
-            this.chkCritExpert.UseVisualStyleBackColor = true;
-            // 
-            // chkCritValue
-            // 
-            this.chkCritValue.AutoSize = true;
-            this.chkCritValue.Location = new System.Drawing.Point(9, 430);
-            this.chkCritValue.Name = "chkCritValue";
-            this.chkCritValue.Size = new System.Drawing.Size(207, 20);
-            this.chkCritValue.TabIndex = 7;
-            this.chkCritValue.Text = "3. Değer Tespiti ve Gerekçesi";
-            this.chkCritValue.UseVisualStyleBackColor = true;
-            // 
-            // chkCritImages
-            // 
-            this.chkCritImages.AutoSize = true;
-            this.chkCritImages.Location = new System.Drawing.Point(9, 456);
-            this.chkCritImages.Name = "chkCritImages";
-            this.chkCritImages.Size = new System.Drawing.Size(244, 20);
-            this.chkCritImages.TabIndex = 8;
-            this.chkCritImages.Text = "4. Durum ve Özgünlük Görseli Yeterli";
-            this.chkCritImages.UseVisualStyleBackColor = true;
-            // 
-            // btnRevokeCertificate
-            // 
-            this.btnRevokeCertificate.Location = new System.Drawing.Point(458, 481);
-            this.btnRevokeCertificate.Name = "btnRevokeCertificate";
-            this.btnRevokeCertificate.Size = new System.Drawing.Size(162, 40);
-            this.btnRevokeCertificate.TabIndex = 9;
-            this.btnRevokeCertificate.Text = "Onaylı Sertifikayı İptal Et";
-            this.btnRevokeCertificate.UseVisualStyleBackColor = true;
             // 
             // tabAuditLogs
             // 
