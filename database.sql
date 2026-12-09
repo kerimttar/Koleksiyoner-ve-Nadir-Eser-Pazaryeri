@@ -1,14 +1,14 @@
--- ==========================================
--- RETROLAB TEMİZ VERİTABANI KURULUM SCRIPTI (GÜNCEL)
--- ==========================================
+-- ============================================================================
+-- RETROLAB - ANTİKA VE KOLEKSİYON PAZARYERİ VERİTABANI ŞEMASI (POSTGRESQL)
+-- ============================================================================
 
--- 1. KULLANICILAR TABLOSU
-CREATE TABLE users (
+-- 1. KULLANICILAR TABLOSU (Tekil Hesap + Granüler Admin Rolleri + Askıya Alma)
+CREATE TABLE IF NOT EXISTS users (
     user_id SERIAL PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role VARCHAR(20) DEFAULT 'User',          -- 'User', 'SuperAdmin', 'CuratorAdmin', 'AuctionAdmin'
+    role VARCHAR(20) DEFAULT 'User',          -- 'User', 'SuperAdmin', 'CuratorAdmin', 'AuctionAdmin', 'Banned'
     seller_status VARCHAR(20) DEFAULT 'None', -- 'None', 'Pending', 'Approved', 'Rejected'
     iban VARCHAR(34),
     store_name VARCHAR(100),
@@ -16,20 +16,20 @@ CREATE TABLE users (
 );
 
 -- 2. ÜRÜNLER, NADİR ESERLER VE MÜZAYEDE TABLOSU
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
     product_id SERIAL PRIMARY KEY,
-    seller_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    seller_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     title VARCHAR(150) NOT NULL,
     description TEXT,
     category VARCHAR(50) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     stock INT DEFAULT 1,
     image_path VARCHAR(255),
-    is_rare_request BOOLEAN DEFAULT FALSE,
-    rare_approved BOOLEAN DEFAULT FALSE,
-    origin_country VARCHAR(100),
-    estimated_value DECIMAL(10, 2),
-    certificate_code VARCHAR(50),
+    is_rare_request BOOLEAN DEFAULT FALSE,    -- Satıcı nadir eser onayı istedi mi?
+    rare_approved BOOLEAN DEFAULT FALSE,      -- Ekspertiz admini onayladı mı?
+    origin_country VARCHAR(100),              -- Menşei
+    estimated_value DECIMAL(10, 2),           -- Eksper / Tahmini Değer
+    certificate_code VARCHAR(50),             -- Onaylanınca üretilen sertifika kodu
     sale_type VARCHAR(20) DEFAULT 'direct',   -- 'direct' (Sabit Fiyat) veya 'auction' (Müzayede)
     current_bid DECIMAL(10, 2) DEFAULT 0,
     highest_bidder_id INT NULL REFERENCES users(user_id),
@@ -38,16 +38,17 @@ CREATE TABLE products (
 );
 
 -- 3. SİPARİŞLER TABLOSU
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
     order_id SERIAL PRIMARY KEY,
     buyer_id INT NOT NULL REFERENCES users(user_id),
     total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+    shipping_address TEXT,
     status VARCHAR(30) NOT NULL DEFAULT 'Completed',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 4. SİPARİŞ DETAYLARI TABLOSU (Sepetteki ürünler)
-CREATE TABLE order_items (
+-- 4. SİPARİŞ KALEMLERİ TABLOSU (Sepet Bazlı Çoklu Ürün Siparişi)
+CREATE TABLE IF NOT EXISTS order_items (
     order_item_id SERIAL PRIMARY KEY,
     order_id INT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
     product_id INT NOT NULL REFERENCES products(product_id),
@@ -55,36 +56,48 @@ CREATE TABLE order_items (
     unit_price NUMERIC(10, 2) NOT NULL
 );
 
--- 5. PAZARLIK (TEKLİF) TABLOSU
-CREATE TABLE offers (
+-- 5. PAZARLIK TEKLİFLERİ TABLOSU
+CREATE TABLE IF NOT EXISTS offers (
     offer_id SERIAL PRIMARY KEY,
-    product_id INT REFERENCES products(product_id) ON DELETE CASCADE,
-    buyer_id INT REFERENCES users(user_id),
+    product_id INT NOT NULL REFERENCES products(product_id) ON DELETE CASCADE,
+    buyer_id INT NOT NULL REFERENCES users(user_id),
     offered_price DECIMAL(10, 2) NOT NULL,
     status VARCHAR(20) DEFAULT 'pending',     -- 'pending', 'accepted', 'rejected', 'used'
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 6. MÜZAYEDE PEY GEÇMİŞİ TABLOSU
-CREATE TABLE bids (
+-- 6. CANLI MÜZAYEDE PEY GEÇMİŞİ TABLOSU
+CREATE TABLE IF NOT EXISTS bids (
     bid_id SERIAL PRIMARY KEY,
-    product_id INT REFERENCES products(product_id) ON DELETE CASCADE,
-    bidder_id INT REFERENCES users(user_id),
+    product_id INT NOT NULL REFERENCES products(product_id) ON DELETE CASCADE,
+    bidder_id INT NOT NULL REFERENCES users(user_id),
     bid_amount DECIMAL(10, 2) NOT NULL,
     bid_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ==========================================
--- BAŞLANGIÇ TEST VERİLERİ (SEED DATA)
--- ==========================================
+-- 7. ADMIN DENETİM KAYITLARI (AUDIT LOGS) TABLOSU
+CREATE TABLE IF NOT EXISTS audit_logs (
+    log_id SERIAL PRIMARY KEY,
+    admin_id INT REFERENCES users(user_id),
+    admin_name VARCHAR(100),
+    admin_role VARCHAR(50),
+    action_type VARCHAR(100),
+    target_info VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================================
+-- ÖRNEK BAŞLANGIÇ VERİLERİ (SEED DATA)
+-- ============================================================================
 INSERT INTO users (full_name, email, password_hash, role, seller_status, store_name, iban) VALUES
 ('Genel Yönetici', 'admin@retrolab.com', '1234', 'SuperAdmin', 'Approved', 'RetroLab Merkez', 'TR000000000000000000000001'),
 ('Zeynep Eksper', 'eksper@retrolab.com', '1234', 'CuratorAdmin', 'None', NULL, NULL),
 ('Murat Müzayede', 'muzayede@retrolab.com', '1234', 'AuctionAdmin', 'None', NULL, NULL),
 ('Ahmet Antikacı', 'satici@retrolab.com', '1234', 'User', 'Approved', 'Kadıköy Antika Evi', 'TR120006200000001234567890'),
-('Kerim Koleksiyoner', 'alici@retrolab.com', '1234', 'User', 'None', NULL, NULL);
+('Kerim Koleksiyoner', 'alici@retrolab.com', '1234', 'User', 'None', NULL, NULL)
+ON CONFLICT (email) DO NOTHING;
 
-INSERT INTO products (seller_id, title, description, category, price, stock, is_rare_request, rare_approved, origin_country, estimated_value, certificate_code, sale_type, current_bid, auction_end_time) VALUES
-(4, '1920 Model Kurmalı Cep Saati', 'Gümüş kasa, çalışır durumda koleksiyonluk cep saati.', 'Saat & Aksesuar', 14500.00, 1, TRUE, TRUE, 'İsviçre', 18000.00, 'RL-CERT-1920-884', 'auction', 14500.00, CURRENT_TIMESTAMP + INTERVAL '24 hours'),
-(4, 'Bakır İşlemeli Osmanlı Kahve Cezvesi', 'El dövmesi, dönem işi antika cezve.', 'Ev & Dekorasyon', 3200.00, 1, TRUE, FALSE, 'Anadolu', 4500.00, NULL, 'direct', 0, NULL),
-(4, '1985 Retro Walkman Kasetçalar', 'Temiz kondisyonda nostaljik müzik çalar.', 'Elektronik', 1850.00, 3, FALSE, FALSE, 'Japonya', NULL, NULL, 'direct', 0, NULL);
+INSERT INTO products (seller_id, title, description, category, price, stock, is_rare_request, rare_approved, origin_country, estimated_value, certificate_code, sale_type) VALUES
+(4, '1920 Model Kurmalı Cep Saati', 'Gümüş kasa, çalışır durumda koleksiyonluk cep saati.', 'Saat & Aksesuar', 14500.00, 1, TRUE, TRUE, 'İsviçre', 18000.00, 'RL-CERT-1920-884', 'direct'),
+(4, 'Bakır İşlemeli Osmanlı Kahve Cezvesi', 'El dövmesi, dönem işi antika cezve.', 'Ev & Dekorasyon', 3200.00, 1, TRUE, FALSE, 'Anadolu', 4500.00, NULL, 'direct'),
+(4, '1985 Retro Walkman Kasetçalar', 'Temiz kondisyonda nostaljik müzik çalar.', 'Elektronik', 1850.00, 3, FALSE, FALSE, 'Japonya', NULL, NULL, 'direct');
