@@ -167,14 +167,14 @@
             // 
             this.txtBidAmount.Location = new System.Drawing.Point(9, 104);
             this.txtBidAmount.Name = "txtBidAmount";
-            this.txtBidAmount.Size = new System.Drawing.Size(100, 22);
+            this.txtBidAmount.Size = new System.Drawing.Size(114, 22);
             this.txtBidAmount.TabIndex = 11;
             // 
             // btnPlaceBid
             // 
             this.btnPlaceBid.Location = new System.Drawing.Point(9, 132);
             this.btnPlaceBid.Name = "btnPlaceBid";
-            this.btnPlaceBid.Size = new System.Drawing.Size(75, 23);
+            this.btnPlaceBid.Size = new System.Drawing.Size(114, 33);
             this.btnPlaceBid.TabIndex = 12;
             this.btnPlaceBid.Text = "Pey Ver";
             this.btnPlaceBid.UseVisualStyleBackColor = true;
@@ -187,14 +187,14 @@
             // 
             // txtOfferPrice
             // 
-            this.txtOfferPrice.Location = new System.Drawing.Point(15, 44);
+            this.txtOfferPrice.Location = new System.Drawing.Point(9, 42);
             this.txtOfferPrice.Name = "txtOfferPrice";
-            this.txtOfferPrice.Size = new System.Drawing.Size(100, 22);
+            this.txtOfferPrice.Size = new System.Drawing.Size(174, 22);
             this.txtOfferPrice.TabIndex = 13;
             // 
             // btnSendOffer
             // 
-            this.btnSendOffer.Location = new System.Drawing.Point(15, 104);
+            this.btnSendOffer.Location = new System.Drawing.Point(10, 123);
             this.btnSendOffer.Name = "btnSendOffer";
             this.btnSendOffer.Size = new System.Drawing.Size(110, 23);
             this.btnSendOffer.TabIndex = 14;
@@ -208,7 +208,7 @@
             this.grpOffer.Controls.Add(this.btnSendOffer);
             this.grpOffer.Location = new System.Drawing.Point(6, 244);
             this.grpOffer.Name = "grpOffer";
-            this.grpOffer.Size = new System.Drawing.Size(142, 177);
+            this.grpOffer.Size = new System.Drawing.Size(205, 177);
             this.grpOffer.TabIndex = 15;
             this.grpOffer.TabStop = false;
             this.grpOffer.Text = "Pazarlık Teklifi Ver";
@@ -219,9 +219,9 @@
             this.grpAuction.Controls.Add(this.lblRemainingTime);
             this.grpAuction.Controls.Add(this.btnPlaceBid);
             this.grpAuction.Controls.Add(this.txtBidAmount);
-            this.grpAuction.Location = new System.Drawing.Point(154, 244);
+            this.grpAuction.Location = new System.Drawing.Point(232, 244);
             this.grpAuction.Name = "grpAuction";
-            this.grpAuction.Size = new System.Drawing.Size(165, 177);
+            this.grpAuction.Size = new System.Drawing.Size(292, 177);
             this.grpAuction.TabIndex = 16;
             this.grpAuction.TabStop = false;
             this.grpAuction.Text = "Canlı Müzayede";

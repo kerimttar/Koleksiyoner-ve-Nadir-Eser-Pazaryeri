@@ -58,15 +58,15 @@ namespace RetroLab.Forms
             this.dgvMyProducts.RowHeadersWidth = 51;
             this.dgvMyProducts.RowTemplate.Height = 24;
             this.dgvMyProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvMyProducts.Size = new System.Drawing.Size(856, 165);
+            this.dgvMyProducts.Size = new System.Drawing.Size(856, 169);
             this.dgvMyProducts.TabIndex = 2;
             // 
             // btnAddProduct
             // 
             this.btnAddProduct.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnAddProduct.Location = new System.Drawing.Point(12, 450);
+            this.btnAddProduct.Location = new System.Drawing.Point(12, 227);
             this.btnAddProduct.Name = "btnAddProduct";
-            this.btnAddProduct.Size = new System.Drawing.Size(160, 40);
+            this.btnAddProduct.Size = new System.Drawing.Size(160, 29);
             this.btnAddProduct.TabIndex = 3;
             this.btnAddProduct.Text = "Yeni Ürün Ekle";
             this.btnAddProduct.UseVisualStyleBackColor = true;
@@ -75,9 +75,9 @@ namespace RetroLab.Forms
             // btnDelete
             // 
             this.btnDelete.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnDelete.Location = new System.Drawing.Point(182, 450);
+            this.btnDelete.Location = new System.Drawing.Point(178, 227);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(160, 40);
+            this.btnDelete.Size = new System.Drawing.Size(160, 27);
             this.btnDelete.TabIndex = 4;
             this.btnDelete.Text = "Seçili Ürünü Sil";
             this.btnDelete.UseVisualStyleBackColor = true;
@@ -86,9 +86,9 @@ namespace RetroLab.Forms
             // btnRefresh
             // 
             this.btnRefresh.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnRefresh.Location = new System.Drawing.Point(352, 450);
+            this.btnRefresh.Location = new System.Drawing.Point(602, 10);
             this.btnRefresh.Name = "btnRefresh";
-            this.btnRefresh.Size = new System.Drawing.Size(120, 40);
+            this.btnRefresh.Size = new System.Drawing.Size(130, 32);
             this.btnRefresh.TabIndex = 5;
             this.btnRefresh.Text = "Yenile";
             this.btnRefresh.UseVisualStyleBackColor = true;
@@ -108,7 +108,7 @@ namespace RetroLab.Forms
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(12, 261);
+            this.label1.Location = new System.Drawing.Point(12, 268);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(148, 16);
             this.label1.TabIndex = 6;
@@ -117,18 +117,18 @@ namespace RetroLab.Forms
             // dgvOffers
             // 
             this.dgvOffers.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvOffers.Location = new System.Drawing.Point(15, 280);
+            this.dgvOffers.Location = new System.Drawing.Point(15, 287);
             this.dgvOffers.Name = "dgvOffers";
             this.dgvOffers.ReadOnly = true;
             this.dgvOffers.RowHeadersWidth = 51;
             this.dgvOffers.RowTemplate.Height = 24;
             this.dgvOffers.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvOffers.Size = new System.Drawing.Size(856, 143);
+            this.dgvOffers.Size = new System.Drawing.Size(856, 157);
             this.dgvOffers.TabIndex = 7;
             // 
             // btnAcceptOffer
             // 
-            this.btnAcceptOffer.Location = new System.Drawing.Point(478, 450);
+            this.btnAcceptOffer.Location = new System.Drawing.Point(15, 450);
             this.btnAcceptOffer.Name = "btnAcceptOffer";
             this.btnAcceptOffer.Size = new System.Drawing.Size(120, 40);
             this.btnAcceptOffer.TabIndex = 8;
@@ -138,7 +138,7 @@ namespace RetroLab.Forms
             // 
             // btnRejectOffer
             // 
-            this.btnRejectOffer.Location = new System.Drawing.Point(604, 450);
+            this.btnRejectOffer.Location = new System.Drawing.Point(156, 450);
             this.btnRejectOffer.Name = "btnRejectOffer";
             this.btnRejectOffer.Size = new System.Drawing.Size(120, 40);
             this.btnRejectOffer.TabIndex = 9;
@@ -148,9 +148,9 @@ namespace RetroLab.Forms
             // 
             // btnUpdateStock
             // 
-            this.btnUpdateStock.Location = new System.Drawing.Point(738, 450);
+            this.btnUpdateStock.Location = new System.Drawing.Point(344, 227);
             this.btnUpdateStock.Name = "btnUpdateStock";
-            this.btnUpdateStock.Size = new System.Drawing.Size(120, 40);
+            this.btnUpdateStock.Size = new System.Drawing.Size(160, 27);
             this.btnUpdateStock.TabIndex = 10;
             this.btnUpdateStock.Text = "Stok Güncelle";
             this.btnUpdateStock.UseVisualStyleBackColor = true;
