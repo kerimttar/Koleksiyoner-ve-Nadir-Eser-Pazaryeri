@@ -1,5 +1,5 @@
 -- ==========================================
--- RETROLAB TEMİZ VERİTABANI KURULUM SCRIPTI
+-- RETROLAB TEMİZ VERİTABANI KURULUM SCRIPTI (GÜNCEL)
 -- ==========================================
 
 -- 1. KULLANICILAR TABLOSU
@@ -15,7 +15,7 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. ÜRÜNLER VE NADİR ESERLER TABLOSU
+-- 2. ÜRÜNLER, NADİR ESERLER VE MÜZAYEDE TABLOSU
 CREATE TABLE products (
     product_id SERIAL PRIMARY KEY,
     seller_id INT REFERENCES users(user_id) ON DELETE CASCADE,
@@ -30,10 +30,14 @@ CREATE TABLE products (
     origin_country VARCHAR(100),
     estimated_value DECIMAL(10, 2),
     certificate_code VARCHAR(50),
+    sale_type VARCHAR(20) DEFAULT 'direct',   -- 'direct' (Sabit Fiyat) veya 'auction' (Müzayede)
+    current_bid DECIMAL(10, 2) DEFAULT 0,
+    highest_bidder_id INT NULL REFERENCES users(user_id),
+    auction_end_time TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. SİPARİŞLER TABLOSU (C# CartForm ile tam uyumlu)
+-- 3. SİPARİŞLER TABLOSU
 CREATE TABLE orders (
     order_id SERIAL PRIMARY KEY,
     buyer_id INT NOT NULL REFERENCES users(user_id),
@@ -51,14 +55,23 @@ CREATE TABLE order_items (
     unit_price NUMERIC(10, 2) NOT NULL
 );
 
--- 5. TEKLİF / MÜZAYEDE TABLOSU
+-- 5. PAZARLIK (TEKLİF) TABLOSU
 CREATE TABLE offers (
     offer_id SERIAL PRIMARY KEY,
     product_id INT REFERENCES products(product_id) ON DELETE CASCADE,
     buyer_id INT REFERENCES users(user_id),
     offered_price DECIMAL(10, 2) NOT NULL,
-    status VARCHAR(20) DEFAULT 'Pending',
+    status VARCHAR(20) DEFAULT 'pending',     -- 'pending', 'accepted', 'rejected', 'used'
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 6. MÜZAYEDE PEY GEÇMİŞİ TABLOSU
+CREATE TABLE bids (
+    bid_id SERIAL PRIMARY KEY,
+    product_id INT REFERENCES products(product_id) ON DELETE CASCADE,
+    bidder_id INT REFERENCES users(user_id),
+    bid_amount DECIMAL(10, 2) NOT NULL,
+    bid_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ==========================================
@@ -71,7 +84,7 @@ INSERT INTO users (full_name, email, password_hash, role, seller_status, store_n
 ('Ahmet Antikacı', 'satici@retrolab.com', '1234', 'User', 'Approved', 'Kadıköy Antika Evi', 'TR120006200000001234567890'),
 ('Kerim Koleksiyoner', 'alici@retrolab.com', '1234', 'User', 'None', NULL, NULL);
 
-INSERT INTO products (seller_id, title, description, category, price, stock, is_rare_request, rare_approved, origin_country, estimated_value, certificate_code) VALUES
-(4, '1920 Model Kurmalı Cep Saati', 'Gümüş kasa, çalışır durumda koleksiyonluk cep saati.', 'Saat & Aksesuar', 14500.00, 1, TRUE, TRUE, 'İsviçre', 18000.00, 'RL-CERT-1920-884'),
-(4, 'Bakır İşlemeli Osmanlı Kahve Cezvesi', 'El dövmesi, dönem işi antika cezve.', 'Ev & Dekorasyon', 3200.00, 1, TRUE, FALSE, 'Anadolu', 4500.00, NULL),
-(4, '1985 Retro Walkman Kasetçalar', 'Temiz kondisyonda nostaljik müzik çalar.', 'Elektronik', 1850.00, 3, FALSE, FALSE, 'Japonya', NULL, NULL);
+INSERT INTO products (seller_id, title, description, category, price, stock, is_rare_request, rare_approved, origin_country, estimated_value, certificate_code, sale_type, current_bid, auction_end_time) VALUES
+(4, '1920 Model Kurmalı Cep Saati', 'Gümüş kasa, çalışır durumda koleksiyonluk cep saati.', 'Saat & Aksesuar', 14500.00, 1, TRUE, TRUE, 'İsviçre', 18000.00, 'RL-CERT-1920-884', 'auction', 14500.00, CURRENT_TIMESTAMP + INTERVAL '24 hours'),
+(4, 'Bakır İşlemeli Osmanlı Kahve Cezvesi', 'El dövmesi, dönem işi antika cezve.', 'Ev & Dekorasyon', 3200.00, 1, TRUE, FALSE, 'Anadolu', 4500.00, NULL, 'direct', 0, NULL),
+(4, '1985 Retro Walkman Kasetçalar', 'Temiz kondisyonda nostaljik müzik çalar.', 'Elektronik', 1850.00, 3, FALSE, FALSE, 'Japonya', NULL, NULL, 'direct', 0, NULL);
