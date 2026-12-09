@@ -36,6 +36,10 @@
             this.btnLogout = new System.Windows.Forms.Button();
             this.dgvProducts = new System.Windows.Forms.DataGridView();
             this.btnViewDetail = new System.Windows.Forms.Button();
+            this.btnMyActivity = new System.Windows.Forms.Button();
+            this.chkOnlyAuctions = new System.Windows.Forms.CheckBox();
+            this.txtSearch = new System.Windows.Forms.TextBox();
+            this.label1 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.dgvProducts)).BeginInit();
             this.SuspendLayout();
             // 
@@ -51,7 +55,7 @@
             // chkOnlyRare
             // 
             this.chkOnlyRare.AutoSize = true;
-            this.chkOnlyRare.Location = new System.Drawing.Point(134, 30);
+            this.chkOnlyRare.Location = new System.Drawing.Point(15, 73);
             this.chkOnlyRare.Name = "chkOnlyRare";
             this.chkOnlyRare.Size = new System.Drawing.Size(205, 20);
             this.chkOnlyRare.TabIndex = 1;
@@ -68,7 +72,7 @@
             "Ev & Dekorasyon",
             "Elektronik",
             "Sanat & Antika"});
-            this.cmbCategory.Location = new System.Drawing.Point(359, 26);
+            this.cmbCategory.Location = new System.Drawing.Point(486, 69);
             this.cmbCategory.Name = "cmbCategory";
             this.cmbCategory.Size = new System.Drawing.Size(121, 24);
             this.cmbCategory.TabIndex = 2;
@@ -109,18 +113,18 @@
             this.dgvProducts.AllowUserToAddRows = false;
             this.dgvProducts.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvProducts.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvProducts.Location = new System.Drawing.Point(6, 82);
+            this.dgvProducts.Location = new System.Drawing.Point(6, 111);
             this.dgvProducts.Name = "dgvProducts";
             this.dgvProducts.ReadOnly = true;
             this.dgvProducts.RowHeadersWidth = 51;
             this.dgvProducts.RowTemplate.Height = 24;
             this.dgvProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvProducts.Size = new System.Drawing.Size(1113, 469);
+            this.dgvProducts.Size = new System.Drawing.Size(1113, 513);
             this.dgvProducts.TabIndex = 6;
             // 
             // btnViewDetail
             // 
-            this.btnViewDetail.Location = new System.Drawing.Point(977, 560);
+            this.btnViewDetail.Location = new System.Drawing.Point(978, 630);
             this.btnViewDetail.Name = "btnViewDetail";
             this.btnViewDetail.Size = new System.Drawing.Size(142, 61);
             this.btnViewDetail.TabIndex = 7;
@@ -128,11 +132,51 @@
             this.btnViewDetail.UseVisualStyleBackColor = true;
             this.btnViewDetail.Click += new System.EventHandler(this.btnViewDetail_Click_1);
             // 
+            // btnMyActivity
+            // 
+            this.btnMyActivity.Location = new System.Drawing.Point(647, 12);
+            this.btnMyActivity.Name = "btnMyActivity";
+            this.btnMyActivity.Size = new System.Drawing.Size(112, 48);
+            this.btnMyActivity.TabIndex = 8;
+            this.btnMyActivity.Text = "Siparişlerim ve Tekliflerim";
+            this.btnMyActivity.UseVisualStyleBackColor = true;
+            this.btnMyActivity.Click += new System.EventHandler(this.btnMyActivity_Click);
+            // 
+            // chkOnlyAuctions
+            // 
+            this.chkOnlyAuctions.AutoSize = true;
+            this.chkOnlyAuctions.Location = new System.Drawing.Point(258, 73);
+            this.chkOnlyAuctions.Name = "chkOnlyAuctions";
+            this.chkOnlyAuctions.Size = new System.Drawing.Size(158, 20);
+            this.chkOnlyAuctions.TabIndex = 9;
+            this.chkOnlyAuctions.Text = "Sadece Müzayedeler";
+            this.chkOnlyAuctions.UseVisualStyleBackColor = true;
+            // 
+            // txtSearch
+            // 
+            this.txtSearch.Location = new System.Drawing.Point(333, 20);
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Size = new System.Drawing.Size(274, 22);
+            this.txtSearch.TabIndex = 10;
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(296, 23);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(31, 16);
+            this.label1.TabIndex = 11;
+            this.label1.Text = "Ara:";
+            // 
             // HomeForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1132, 633);
+            this.ClientSize = new System.Drawing.Size(1132, 703);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.txtSearch);
+            this.Controls.Add(this.chkOnlyAuctions);
+            this.Controls.Add(this.btnMyActivity);
             this.Controls.Add(this.btnViewDetail);
             this.Controls.Add(this.dgvProducts);
             this.Controls.Add(this.btnLogout);
@@ -162,5 +206,9 @@
         private System.Windows.Forms.Button btnLogout;
         private System.Windows.Forms.DataGridView dgvProducts;
         private System.Windows.Forms.Button btnViewDetail;
+        private System.Windows.Forms.Button btnMyActivity;
+        private System.Windows.Forms.CheckBox chkOnlyAuctions;
+        private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.Label label1;
     }
 }

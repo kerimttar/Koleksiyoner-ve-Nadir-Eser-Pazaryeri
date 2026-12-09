@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Linq;
 using System.Windows.Forms;
 using Npgsql;
 using RetroLab.Data;
@@ -8,22 +9,66 @@ namespace RetroLab.Forms
 {
     public partial class HomeForm : Form
     {
+        private bool IsGuest => CurrentUser.UserId == 0 || CurrentUser.Role == "Guest";
+
         public HomeForm()
         {
             InitializeComponent();
+            chkOnlyAuctions.CheckedChanged += (s, e) => LoadProducts();
+            txtSearch.TextChanged += (s, e) => LoadProducts();
         }
 
         private void HomeForm_Load(object sender, EventArgs e)
         {
-            lblWelcome.Text = $"Hoş geldin, {CurrentUser.FullName}";
-            cmbCategory.SelectedIndex = 0; // "Tümü" seçili gelsin
+            if (IsGuest)
+            {
+                lblWelcome.Text = "Hoş geldin, Ziyaretçi (Salt Okunur Vitrin)";
+                btnLogout.Text = "Giriş Yap / Kayıt Ol";
+            }
+            else
+            {
+                lblWelcome.Text = $"Hoş geldin, {CurrentUser.FullName}";
+                btnLogout.Text = "Çıkış Yap";
+            }
+
+            cmbCategory.SelectedIndex = 0;
             UpdateSellerButton();
             LoadProducts();
         }
 
-        // TEKİL HESAP: Kullanıcının satıcı durumuna göre sağ üstteki butonu günceller
+        private bool RequireLogin(string actionName)
+        {
+            if (!IsGuest) return true;
+
+            var ans = MessageBox.Show(
+                $"{actionName} işlemi için giriş yapmanız gerekmektedir. Giriş ekranına gitmek ister misiniz?",
+                "Giriş Gerekli", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+
+            if (ans == DialogResult.Yes)
+            {
+                RedirectToLogin();
+            }
+            return false;
+        }
+
+        private void RedirectToLogin()
+        {
+            CurrentUser.Clear();
+            var login = Application.OpenForms.OfType<LoginForm>().FirstOrDefault();
+            if (login != null) login.Show();
+            else new LoginForm().Show();
+            this.Close();
+        }
+
         private void UpdateSellerButton()
         {
+            if (IsGuest)
+            {
+                btnSellerAction.Text = "Mağaza Aç (Giriş Gerekli)";
+                btnSellerAction.Enabled = true;
+                return;
+            }
+
             if (CurrentUser.SellerStatus == "Approved")
             {
                 btnSellerAction.Text = "Satıcı Paneline Geç";
@@ -39,34 +84,51 @@ namespace RetroLab.Forms
             }
         }
 
-        // VİTRİN ÜRÜNLERİNİ VERİTABANINDAN ÇEKME VE FİLTRELEME
         private void LoadProducts()
         {
             try
             {
                 using (var conn = DbHelper.GetConnection())
                 {
+                    // Askıya alınmış (Banned) satıcıların ilanları vitrinde gösterilmez
                     string query = @"
                         SELECT 
                             p.product_id AS ""ID"",
                             p.title AS ""Ürün Adı"",
                             p.category AS ""Kategori"",
-                            p.price AS ""Fiyat (₺)"",
+                            CASE WHEN p.sale_type = 'auction' THEN 'Müzayede' ELSE 'Sabit Fiyat' END AS ""Satış Türü"",
+                            CASE 
+                                WHEN p.sale_type = 'auction' AND COALESCE(p.current_bid, 0) > 0 THEN p.current_bid 
+                                ELSE p.price 
+                            END AS ""Fiyat / Güncel Pey (₺)"",
                             p.stock AS ""Stok"",
-                            CASE WHEN p.rare_approved = TRUE THEN 'Nadir Eser (Sertifikalı)' ELSE 'Standart Ürün' END AS ""Durum"",
-                            u.store_name AS ""Satıcı Mağaza""
+                            CASE WHEN p.rare_approved = TRUE THEN 'Nadir Eser (Sertifikalı)' ELSE 'Standart Ürün' END AS ""Sertifika"",
+                            u.store_name AS ""Satıcı Mağaza"",
+                            p.auction_end_time AS ""Müzayede Bitiş""
                         FROM products p
                         JOIN users u ON p.seller_id = u.user_id
-                        WHERE p.stock > 0";
+                        WHERE p.stock > 0
+                          AND u.role <> 'Banned'
+                          AND (COALESCE(p.sale_type, 'direct') <> 'auction' OR p.auction_end_time > CURRENT_TIMESTAMP)";
 
                     if (chkOnlyRare.Checked)
                     {
                         query += " AND p.rare_approved = TRUE";
                     }
 
+                    if (chkOnlyAuctions.Checked)
+                    {
+                        query += " AND p.sale_type = 'auction'";
+                    }
+
                     if (cmbCategory.SelectedIndex > 0)
                     {
                         query += " AND p.category = @cat";
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(txtSearch.Text))
+                    {
+                        query += " AND p.title ILIKE @search";
                     }
 
                     query += " ORDER BY p.created_at DESC";
@@ -76,6 +138,11 @@ namespace RetroLab.Forms
                         if (cmbCategory.SelectedIndex > 0)
                         {
                             cmd.Parameters.AddWithValue("@cat", cmbCategory.SelectedItem.ToString());
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(txtSearch.Text))
+                        {
+                            cmd.Parameters.AddWithValue("@search", "%" + txtSearch.Text.Trim() + "%");
                         }
 
                         using (var adapter = new NpgsqlDataAdapter(cmd))
@@ -93,13 +160,13 @@ namespace RetroLab.Forms
             }
         }
 
-        // Filtreler değişince listeyi yenile
         private void chkOnlyRare_CheckedChanged(object sender, EventArgs e) => LoadProducts();
         private void cmbCategory_SelectedIndexChanged(object sender, EventArgs e) => LoadProducts();
 
-        // TEKİL HESAP: Satıcı Olma Başvurusu veya Satıcı Paneline Geçiş
         private void btnSellerAction_Click(object sender, EventArgs e)
         {
+            if (!RequireLogin("Mağaza açma")) return;
+
             if (CurrentUser.SellerStatus == "Approved")
             {
                 SellerDashboardForm sellerForm = new SellerDashboardForm();
@@ -139,7 +206,6 @@ namespace RetroLab.Forms
             }
         }
 
-        // Seçili ürünün detayına git
         private void btnViewDetail_Click(object sender, EventArgs e)
         {
             if (dgvProducts.SelectedRows.Count == 0)
@@ -156,6 +222,8 @@ namespace RetroLab.Forms
 
         private void btnCart_Click(object sender, EventArgs e)
         {
+            if (!RequireLogin("Sepet")) return;
+
             CartForm cartForm = new CartForm();
             cartForm.ShowDialog();
             LoadProducts();
@@ -163,13 +231,9 @@ namespace RetroLab.Forms
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            CurrentUser.Clear();
-            LoginForm login = new LoginForm();
-            login.Show();
-            this.Close();
+            RedirectToLogin();
         }
 
-        // Tasarım ekranının bağladığı _1 olaylarını asıl metotlara yönlendiriyoruz
         private void chkOnlyRare_CheckedChanged_1(object sender, EventArgs e) => chkOnlyRare_CheckedChanged(sender, e);
         private void cmbCategory_SelectedIndexChanged_1(object sender, EventArgs e) => cmbCategory_SelectedIndexChanged(sender, e);
         private void btnSellerAction_Click_1(object sender, EventArgs e) => btnSellerAction_Click(sender, e);
@@ -179,10 +243,19 @@ namespace RetroLab.Forms
 
         private void HomeForm_FormClosed(object sender, FormClosedEventArgs e)
         {
-            if (CurrentUser.UserId != 0)
+            if (CurrentUser.UserId != 0 || CurrentUser.Role == "Guest")
             {
                 Application.Exit();
             }
+        }
+
+        private void btnMyActivity_Click(object sender, EventArgs e)
+        {
+            if (!RequireLogin("Sipariş ve teklif takibi")) return;
+
+            MyActivityForm activityForm = new MyActivityForm();
+            activityForm.ShowDialog();
+            LoadProducts();
         }
     }
 }

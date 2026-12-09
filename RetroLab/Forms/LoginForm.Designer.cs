@@ -29,19 +29,20 @@
         private void InitializeComponent()
         {
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.groupBox2 = new System.Windows.Forms.GroupBox();
-            this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.txtLoginEmail = new System.Windows.Forms.TextBox();
-            this.txtLoginPass = new System.Windows.Forms.TextBox();
             this.btnLogin = new System.Windows.Forms.Button();
-            this.label3 = new System.Windows.Forms.Label();
-            this.txtRegName = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
-            this.txtRegEmail = new System.Windows.Forms.TextBox();
-            this.txtRegPass = new System.Windows.Forms.TextBox();
+            this.txtLoginPass = new System.Windows.Forms.TextBox();
+            this.txtLoginEmail = new System.Windows.Forms.TextBox();
+            this.label2 = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.btnRegister = new System.Windows.Forms.Button();
+            this.txtRegPass = new System.Windows.Forms.TextBox();
+            this.txtRegEmail = new System.Windows.Forms.TextBox();
+            this.label5 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
+            this.txtRegName = new System.Windows.Forms.TextBox();
+            this.label3 = new System.Windows.Forms.Label();
+            this.btnGuestBrowse = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.SuspendLayout();
@@ -55,35 +56,35 @@
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Location = new System.Drawing.Point(12, 12);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(390, 429);
+            this.groupBox1.Size = new System.Drawing.Size(300, 429);
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Giriş Yap";
             // 
-            // groupBox2
+            // btnLogin
             // 
-            this.groupBox2.Controls.Add(this.btnRegister);
-            this.groupBox2.Controls.Add(this.txtRegPass);
-            this.groupBox2.Controls.Add(this.txtRegEmail);
-            this.groupBox2.Controls.Add(this.label5);
-            this.groupBox2.Controls.Add(this.label4);
-            this.groupBox2.Controls.Add(this.txtRegName);
-            this.groupBox2.Controls.Add(this.label3);
-            this.groupBox2.Location = new System.Drawing.Point(430, 12);
-            this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(390, 429);
-            this.groupBox2.TabIndex = 1;
-            this.groupBox2.TabStop = false;
-            this.groupBox2.Text = "Kayıt Ol";
+            this.btnLogin.Location = new System.Drawing.Point(62, 281);
+            this.btnLogin.Name = "btnLogin";
+            this.btnLogin.Size = new System.Drawing.Size(152, 76);
+            this.btnLogin.TabIndex = 4;
+            this.btnLogin.Text = "Giriş Yap";
+            this.btnLogin.UseVisualStyleBackColor = true;
+            this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
             // 
-            // label1
+            // txtLoginPass
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(6, 41);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(55, 16);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "E-Posta";
+            this.txtLoginPass.Location = new System.Drawing.Point(6, 141);
+            this.txtLoginPass.Name = "txtLoginPass";
+            this.txtLoginPass.Size = new System.Drawing.Size(171, 22);
+            this.txtLoginPass.TabIndex = 3;
+            this.txtLoginPass.UseSystemPasswordChar = true;
+            // 
+            // txtLoginEmail
+            // 
+            this.txtLoginEmail.Location = new System.Drawing.Point(9, 60);
+            this.txtLoginEmail.Name = "txtLoginEmail";
+            this.txtLoginEmail.Size = new System.Drawing.Size(171, 22);
+            this.txtLoginEmail.TabIndex = 2;
             // 
             // label2
             // 
@@ -94,55 +95,55 @@
             this.label2.TabIndex = 1;
             this.label2.Text = "Şifre";
             // 
-            // txtLoginEmail
+            // label1
             // 
-            this.txtLoginEmail.Location = new System.Drawing.Point(9, 60);
-            this.txtLoginEmail.Name = "txtLoginEmail";
-            this.txtLoginEmail.Size = new System.Drawing.Size(171, 22);
-            this.txtLoginEmail.TabIndex = 2;
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(6, 41);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(55, 16);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "E-Posta";
             // 
-            // txtLoginPass
+            // groupBox2
             // 
-            this.txtLoginPass.Location = new System.Drawing.Point(6, 141);
-            this.txtLoginPass.Name = "txtLoginPass";
-            this.txtLoginPass.Size = new System.Drawing.Size(171, 22);
-            this.txtLoginPass.TabIndex = 3;
-            this.txtLoginPass.UseSystemPasswordChar = true;
+            this.groupBox2.Controls.Add(this.btnRegister);
+            this.groupBox2.Controls.Add(this.txtRegPass);
+            this.groupBox2.Controls.Add(this.txtRegEmail);
+            this.groupBox2.Controls.Add(this.label5);
+            this.groupBox2.Controls.Add(this.label4);
+            this.groupBox2.Controls.Add(this.txtRegName);
+            this.groupBox2.Controls.Add(this.label3);
+            this.groupBox2.Location = new System.Drawing.Point(499, 12);
+            this.groupBox2.Name = "groupBox2";
+            this.groupBox2.Size = new System.Drawing.Size(321, 429);
+            this.groupBox2.TabIndex = 1;
+            this.groupBox2.TabStop = false;
+            this.groupBox2.Text = "Kayıt Ol";
             // 
-            // btnLogin
+            // btnRegister
             // 
-            this.btnLogin.Location = new System.Drawing.Point(108, 281);
-            this.btnLogin.Name = "btnLogin";
-            this.btnLogin.Size = new System.Drawing.Size(152, 76);
-            this.btnLogin.TabIndex = 4;
-            this.btnLogin.Text = "Giriş Yap";
-            this.btnLogin.UseVisualStyleBackColor = true;
-            this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
+            this.btnRegister.Location = new System.Drawing.Point(103, 281);
+            this.btnRegister.Name = "btnRegister";
+            this.btnRegister.Size = new System.Drawing.Size(138, 76);
+            this.btnRegister.TabIndex = 6;
+            this.btnRegister.Text = "Kayıt Ol";
+            this.btnRegister.UseVisualStyleBackColor = true;
+            this.btnRegister.Click += new System.EventHandler(this.btnRegister_Click);
             // 
-            // label3
+            // txtRegPass
             // 
-            this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(17, 41);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(67, 16);
-            this.label3.TabIndex = 0;
-            this.label3.Text = "Ad Soyad";
+            this.txtRegPass.Location = new System.Drawing.Point(20, 189);
+            this.txtRegPass.Name = "txtRegPass";
+            this.txtRegPass.Size = new System.Drawing.Size(212, 22);
+            this.txtRegPass.TabIndex = 5;
+            this.txtRegPass.UseSystemPasswordChar = true;
             // 
-            // txtRegName
+            // txtRegEmail
             // 
-            this.txtRegName.Location = new System.Drawing.Point(20, 60);
-            this.txtRegName.Name = "txtRegName";
-            this.txtRegName.Size = new System.Drawing.Size(212, 22);
-            this.txtRegName.TabIndex = 1;
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(17, 106);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(55, 16);
-            this.label4.TabIndex = 2;
-            this.label4.Text = "E-Posta";
+            this.txtRegEmail.Location = new System.Drawing.Point(20, 125);
+            this.txtRegEmail.Name = "txtRegEmail";
+            this.txtRegEmail.Size = new System.Drawing.Size(212, 22);
+            this.txtRegEmail.TabIndex = 4;
             // 
             // label5
             // 
@@ -153,36 +154,46 @@
             this.label5.TabIndex = 3;
             this.label5.Text = "Şifre";
             // 
-            // txtRegEmail
+            // label4
             // 
-            this.txtRegEmail.Location = new System.Drawing.Point(20, 125);
-            this.txtRegEmail.Name = "txtRegEmail";
-            this.txtRegEmail.Size = new System.Drawing.Size(212, 22);
-            this.txtRegEmail.TabIndex = 4;
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(17, 106);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(55, 16);
+            this.label4.TabIndex = 2;
+            this.label4.Text = "E-Posta";
             // 
-            // txtRegPass
+            // txtRegName
             // 
-            this.txtRegPass.Location = new System.Drawing.Point(20, 189);
-            this.txtRegPass.Name = "txtRegPass";
-            this.txtRegPass.Size = new System.Drawing.Size(212, 22);
-            this.txtRegPass.TabIndex = 5;
-            this.txtRegPass.UseSystemPasswordChar = true;
+            this.txtRegName.Location = new System.Drawing.Point(20, 60);
+            this.txtRegName.Name = "txtRegName";
+            this.txtRegName.Size = new System.Drawing.Size(212, 22);
+            this.txtRegName.TabIndex = 1;
             // 
-            // btnRegister
+            // label3
             // 
-            this.btnRegister.Location = new System.Drawing.Point(119, 281);
-            this.btnRegister.Name = "btnRegister";
-            this.btnRegister.Size = new System.Drawing.Size(138, 76);
-            this.btnRegister.TabIndex = 6;
-            this.btnRegister.Text = "Kayıt Ol";
-            this.btnRegister.UseVisualStyleBackColor = true;
-            this.btnRegister.Click += new System.EventHandler(this.btnRegister_Click);
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(17, 41);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(67, 16);
+            this.label3.TabIndex = 0;
+            this.label3.Text = "Ad Soyad";
+            // 
+            // btnGuestBrowse
+            // 
+            this.btnGuestBrowse.Location = new System.Drawing.Point(338, 182);
+            this.btnGuestBrowse.Name = "btnGuestBrowse";
+            this.btnGuestBrowse.Size = new System.Drawing.Size(143, 75);
+            this.btnGuestBrowse.TabIndex = 2;
+            this.btnGuestBrowse.Text = "Giriş Yapmadan Vitrini Gez (Ziyaretçi)";
+            this.btnGuestBrowse.UseVisualStyleBackColor = true;
             // 
             // LoginForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(832, 453);
+            this.Controls.Add(this.btnGuestBrowse);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
@@ -214,5 +225,6 @@
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.TextBox txtRegName;
         private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Button btnGuestBrowse;
     }
 }

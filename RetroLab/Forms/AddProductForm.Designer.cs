@@ -37,10 +37,13 @@ namespace RetroLab.Forms
             this.cmbSaleType = new System.Windows.Forms.ComboBox();
             this.numAuctionHours = new System.Windows.Forms.NumericUpDown();
             this.lblAuctionDuration = new System.Windows.Forms.Label();
+            this.pbPreview = new System.Windows.Forms.PictureBox();
+            this.btnSelectImage = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.nudPrice)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudStock)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudEstimated)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numAuctionHours)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbPreview)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -95,7 +98,7 @@ namespace RetroLab.Forms
             // nudPrice
             // 
             this.nudPrice.DecimalPlaces = 2;
-            this.nudPrice.Location = new System.Drawing.Point(20, 150);
+            this.nudPrice.Location = new System.Drawing.Point(20, 156);
             this.nudPrice.Maximum = new decimal(new int[] {
             99999999,
             0,
@@ -140,7 +143,7 @@ namespace RetroLab.Forms
             // lblDescription
             // 
             this.lblDescription.AutoSize = true;
-            this.lblDescription.Location = new System.Drawing.Point(20, 184);
+            this.lblDescription.Location = new System.Drawing.Point(20, 215);
             this.lblDescription.Name = "lblDescription";
             this.lblDescription.Size = new System.Drawing.Size(63, 16);
             this.lblDescription.TabIndex = 8;
@@ -148,7 +151,7 @@ namespace RetroLab.Forms
             // 
             // txtDescription
             // 
-            this.txtDescription.Location = new System.Drawing.Point(20, 206);
+            this.txtDescription.Location = new System.Drawing.Point(20, 234);
             this.txtDescription.Multiline = true;
             this.txtDescription.Name = "txtDescription";
             this.txtDescription.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
@@ -158,7 +161,7 @@ namespace RetroLab.Forms
             // chkRare
             // 
             this.chkRare.AutoSize = true;
-            this.chkRare.Location = new System.Drawing.Point(20, 300);
+            this.chkRare.Location = new System.Drawing.Point(20, 347);
             this.chkRare.Name = "chkRare";
             this.chkRare.Size = new System.Drawing.Size(353, 20);
             this.chkRare.TabIndex = 10;
@@ -169,7 +172,7 @@ namespace RetroLab.Forms
             // lblOrigin
             // 
             this.lblOrigin.AutoSize = true;
-            this.lblOrigin.Location = new System.Drawing.Point(20, 330);
+            this.lblOrigin.Location = new System.Drawing.Point(20, 406);
             this.lblOrigin.Name = "lblOrigin";
             this.lblOrigin.Size = new System.Drawing.Size(90, 16);
             this.lblOrigin.TabIndex = 11;
@@ -178,7 +181,7 @@ namespace RetroLab.Forms
             // txtOrigin
             // 
             this.txtOrigin.Enabled = false;
-            this.txtOrigin.Location = new System.Drawing.Point(20, 352);
+            this.txtOrigin.Location = new System.Drawing.Point(20, 425);
             this.txtOrigin.MaxLength = 100;
             this.txtOrigin.Name = "txtOrigin";
             this.txtOrigin.Size = new System.Drawing.Size(400, 22);
@@ -187,7 +190,7 @@ namespace RetroLab.Forms
             // lblEstimated
             // 
             this.lblEstimated.AutoSize = true;
-            this.lblEstimated.Location = new System.Drawing.Point(20, 384);
+            this.lblEstimated.Location = new System.Drawing.Point(20, 467);
             this.lblEstimated.Name = "lblEstimated";
             this.lblEstimated.Size = new System.Drawing.Size(114, 16);
             this.lblEstimated.TabIndex = 13;
@@ -197,7 +200,7 @@ namespace RetroLab.Forms
             // 
             this.nudEstimated.DecimalPlaces = 2;
             this.nudEstimated.Enabled = false;
-            this.nudEstimated.Location = new System.Drawing.Point(20, 406);
+            this.nudEstimated.Location = new System.Drawing.Point(23, 498);
             this.nudEstimated.Maximum = new decimal(new int[] {
             99999999,
             0,
@@ -210,7 +213,7 @@ namespace RetroLab.Forms
             // 
             // btnSave
             // 
-            this.btnSave.Location = new System.Drawing.Point(180, 450);
+            this.btnSave.Location = new System.Drawing.Point(429, 574);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(120, 40);
             this.btnSave.TabIndex = 15;
@@ -221,7 +224,7 @@ namespace RetroLab.Forms
             // btnCancel
             // 
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Location = new System.Drawing.Point(310, 450);
+            this.btnCancel.Location = new System.Drawing.Point(570, 574);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(110, 40);
             this.btnCancel.TabIndex = 16;
@@ -234,7 +237,7 @@ namespace RetroLab.Forms
             this.cmbSaleType.Items.AddRange(new object[] {
             "Sabit Fiyat",
             "Müzayede"});
-            this.cmbSaleType.Location = new System.Drawing.Point(20, 459);
+            this.cmbSaleType.Location = new System.Drawing.Point(20, 553);
             this.cmbSaleType.Name = "cmbSaleType";
             this.cmbSaleType.Size = new System.Drawing.Size(122, 24);
             this.cmbSaleType.TabIndex = 17;
@@ -242,7 +245,7 @@ namespace RetroLab.Forms
             // 
             // numAuctionHours
             // 
-            this.numAuctionHours.Location = new System.Drawing.Point(283, 403);
+            this.numAuctionHours.Location = new System.Drawing.Point(438, 498);
             this.numAuctionHours.Maximum = new decimal(new int[] {
             168,
             0,
@@ -265,11 +268,30 @@ namespace RetroLab.Forms
             // lblAuctionDuration
             // 
             this.lblAuctionDuration.AutoSize = true;
-            this.lblAuctionDuration.Location = new System.Drawing.Point(280, 384);
+            this.lblAuctionDuration.Location = new System.Drawing.Point(435, 467);
             this.lblAuctionDuration.Name = "lblAuctionDuration";
             this.lblAuctionDuration.Size = new System.Drawing.Size(150, 16);
             this.lblAuctionDuration.TabIndex = 19;
             this.lblAuctionDuration.Text = "Müzayede Süresi (Saat)";
+            // 
+            // pbPreview
+            // 
+            this.pbPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pbPreview.Location = new System.Drawing.Point(463, 38);
+            this.pbPreview.Name = "pbPreview";
+            this.pbPreview.Size = new System.Drawing.Size(206, 140);
+            this.pbPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbPreview.TabIndex = 20;
+            this.pbPreview.TabStop = false;
+            // 
+            // btnSelectImage
+            // 
+            this.btnSelectImage.Location = new System.Drawing.Point(557, 195);
+            this.btnSelectImage.Name = "btnSelectImage";
+            this.btnSelectImage.Size = new System.Drawing.Size(112, 36);
+            this.btnSelectImage.TabIndex = 21;
+            this.btnSelectImage.Text = "Görsel Seç...";
+            this.btnSelectImage.UseVisualStyleBackColor = true;
             // 
             // AddProductFormcs
             // 
@@ -277,7 +299,9 @@ namespace RetroLab.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(445, 510);
+            this.ClientSize = new System.Drawing.Size(692, 626);
+            this.Controls.Add(this.btnSelectImage);
+            this.Controls.Add(this.pbPreview);
             this.Controls.Add(this.lblAuctionDuration);
             this.Controls.Add(this.numAuctionHours);
             this.Controls.Add(this.cmbSaleType);
@@ -309,6 +333,7 @@ namespace RetroLab.Forms
             ((System.ComponentModel.ISupportInitialize)(this.nudStock)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudEstimated)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numAuctionHours)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbPreview)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -336,5 +361,7 @@ namespace RetroLab.Forms
         private System.Windows.Forms.ComboBox cmbSaleType;
         private System.Windows.Forms.NumericUpDown numAuctionHours;
         private System.Windows.Forms.Label lblAuctionDuration;
+        private System.Windows.Forms.PictureBox pbPreview;
+        private System.Windows.Forms.Button btnSelectImage;
     }
 }

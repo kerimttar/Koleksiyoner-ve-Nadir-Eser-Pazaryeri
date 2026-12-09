@@ -10,6 +10,21 @@ namespace RetroLab.Forms
         public LoginForm()
         {
             InitializeComponent();
+            btnGuestBrowse.Click += btnGuestBrowse_Click;
+        }
+
+        // ZİYARETÇİ MODU: Giriş yapmadan vitrini ve ürün detaylarını salt okunur gezme
+        private void btnGuestBrowse_Click(object sender, EventArgs e)
+        {
+            CurrentUser.Clear();
+            CurrentUser.UserId = 0;
+            CurrentUser.FullName = "Ziyaretçi";
+            CurrentUser.Role = "Guest";
+            CurrentUser.SellerStatus = "None";
+
+            HomeForm homeForm = new HomeForm();
+            homeForm.Show();
+            this.Hide();
         }
 
         // GİRİŞ YAP BUTONU
@@ -38,15 +53,22 @@ namespace RetroLab.Forms
                         {
                             if (reader.Read())
                             {
+                                string role = reader.GetString(3);
+
+                                if (role == "Banned")
+                                {
+                                    MessageBox.Show("Hesabınız yönetici tarafından askıya alınmıştır. Sisteme giriş yapamazsınız.", "Erişim Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                                    return;
+                                }
+
                                 CurrentUser.UserId = reader.GetInt32(0);
                                 CurrentUser.FullName = reader.GetString(1);
                                 CurrentUser.Email = reader.GetString(2);
-                                CurrentUser.Role = reader.GetString(3);
+                                CurrentUser.Role = role;
                                 CurrentUser.SellerStatus = reader.GetString(4);
 
                                 MessageBox.Show($"Hoş geldin, {CurrentUser.FullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                                // Rol bazlı yönlendirme
                                 if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "CuratorAdmin" || CurrentUser.Role == "AuctionAdmin")
                                 {
                                     AdminPanelForm adminForm = new AdminPanelForm();

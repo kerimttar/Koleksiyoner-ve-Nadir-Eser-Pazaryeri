@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using Npgsql;
 using RetroLab.Data;
@@ -8,6 +10,7 @@ namespace RetroLab.Forms
     public partial class ProductDetailForm : Form
     {
         private int _productId;
+        private int _sellerId;
         private string _title;
         private decimal _price;
         private int _stock;
@@ -16,22 +19,48 @@ namespace RetroLab.Forms
         // Müzayede değişkenleri
         private string _saleType = "direct";
         private decimal _currentBid = 0;
+        private int? _highestBidderId = null;
         private DateTime? _auctionEndTime = null;
+
+        // Nadir eser & sertifika bilgileri
+        private bool _isRareApproved = false;
+        private string _certificateCode = null;
+        private string _originCountry = null;
+        private decimal? _estimatedValue = null;
+        private string _storeName = null;
+
+        private bool IsGuest => CurrentUser.UserId == 0 || CurrentUser.Role == "Guest";
+        private bool IsOwnProduct => !IsGuest && _sellerId == CurrentUser.UserId;
 
         public ProductDetailForm()
         {
             InitializeComponent();
+            btnViewCertificate.Click += btnViewCertificate_Click;
         }
 
-        public ProductDetailForm(int productId)
+        public ProductDetailForm(int productId) : this()
         {
-            InitializeComponent();
             _productId = productId;
         }
 
         private void ProductDetailForm_Load(object sender, EventArgs e)
         {
             LoadProductDetail();
+        }
+
+        // RAPOR EK TABLO: Kademeli asgari pey artışı hesabı
+        private decimal GetMinBidIncrement(decimal currentPrice)
+        {
+            if (currentPrice < 1000m) return 50m;
+            if (currentPrice < 10000m) return 250m;
+            if (currentPrice < 50000m) return 1000m;
+            return 2500m;
+        }
+
+        private void UpdateAuctionLabels()
+        {
+            decimal minNextBid = _currentBid + GetMinBidIncrement(_currentBid);
+            lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺  |  En Az Yeni Pey: {minNextBid:N2} ₺";
         }
 
         private void LoadProductDetail()
@@ -41,18 +70,24 @@ namespace RetroLab.Forms
                 using (var conn = DbHelper.GetConnection())
                 {
                     string query = @"
-                SELECT p.title, p.description, p.category, p.price, p.stock, p.rare_approved, u.store_name,
-                       COALESCE(p.sale_type, 'direct') AS sale_type,
-                       COALESCE(p.current_bid, 0) AS current_bid,
-                       p.auction_end_time,
-                       (SELECT offered_price FROM offers 
-                        WHERE product_id = p.product_id 
-                          AND buyer_id = @uid 
-                          AND status = 'accepted' 
-                        ORDER BY offer_id DESC LIMIT 1) AS accepted_offer
-                FROM products p
-                JOIN users u ON p.seller_id = u.user_id
-                WHERE p.product_id = @id";
+                        SELECT p.title, p.description, p.category, p.price, p.stock, p.rare_approved, u.store_name,
+                               COALESCE(p.sale_type, 'direct') AS sale_type,
+                               COALESCE(p.current_bid, 0) AS current_bid,
+                               p.auction_end_time,
+                               p.highest_bidder_id,
+                               (SELECT offered_price FROM offers 
+                                WHERE product_id = p.product_id 
+                                  AND buyer_id = @uid 
+                                  AND status = 'accepted' 
+                                ORDER BY offer_id DESC LIMIT 1) AS accepted_offer,
+                               p.image_path,
+                               p.certificate_code,
+                               p.origin_country,
+                               p.estimated_value,
+                               p.seller_id
+                        FROM products p
+                        JOIN users u ON p.seller_id = u.user_id
+                        WHERE p.product_id = @id";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
@@ -68,27 +103,37 @@ namespace RetroLab.Forms
                                 string cat = reader.GetString(2);
                                 decimal listPrice = reader.GetDecimal(3);
                                 _stock = reader.GetInt32(4);
-                                bool isRare = reader.GetBoolean(5);
-                                string store = reader.GetString(6);
+                                _isRareApproved = reader.GetBoolean(5);
+                                _storeName = reader.GetString(6);
                                 _saleType = reader.GetString(7);
                                 _currentBid = reader.GetDecimal(8);
                                 _auctionEndTime = reader.IsDBNull(9) ? (DateTime?)null : reader.GetDateTime(9);
-                                decimal? acceptedOffer = reader.IsDBNull(10) ? (decimal?)null : reader.GetDecimal(10);
+                                _highestBidderId = reader.IsDBNull(10) ? (int?)null : reader.GetInt32(10);
+                                decimal? acceptedOffer = reader.IsDBNull(11) ? (decimal?)null : reader.GetDecimal(11);
+                                string imagePath = reader.IsDBNull(12) ? null : reader.GetString(12);
+                                _certificateCode = reader.IsDBNull(13) ? null : reader.GetString(13);
+                                _originCountry = reader.IsDBNull(14) ? null : reader.GetString(14);
+                                _estimatedValue = reader.IsDBNull(15) ? (decimal?)null : reader.GetDecimal(15);
+                                _sellerId = reader.GetInt32(16);
 
-                                // Onaylanmış pazarlık teklifi varsa aktif fiyatı o yap
+                                LoadProductImage(imagePath);
+
                                 _hasDiscount = (_saleType != "auction" && acceptedOffer.HasValue);
                                 _price = _hasDiscount ? acceptedOffer.Value : listPrice;
 
                                 lblTitle.Text = _title;
                                 txtDescription.Text = desc;
                                 lblCategory.Text = "Kategori: " + cat;
-                                lblSeller.Text = "Satıcı Mağaza: " + store;
+                                lblSeller.Text = "Satıcı Mağaza: " + _storeName;
                                 lblStock.Text = $"Stok: {_stock} adet";
-                                lblRareStatus.Text = isRare ? "Sertifika: Nadir Eser Onaylı" : "Sertifika: Standart Ürün";
+                                lblRareStatus.Text = _isRareApproved
+                                    ? $"Sertifika: Nadir Eser Onaylı ({_certificateCode})"
+                                    : "Sertifika: Standart Ürün";
+
+                                btnViewCertificate.Visible = (_isRareApproved && !string.IsNullOrEmpty(_certificateCode));
 
                                 SetupSaleModeUI();
 
-                                // Onaylı teklif varsa fiyat etiketini vurgula, adedi 1'e kilitle ve tekrar teklif vermeyi kapat
                                 if (_hasDiscount)
                                 {
                                     lblPrice.Text = $"Size Özel Teklif Fiyatı: {_price:N2} ₺ (Liste: {listPrice:N2} ₺)";
@@ -97,6 +142,18 @@ namespace RetroLab.Forms
                                     txtOfferPrice.Enabled = false;
                                     btnSendOffer.Enabled = false;
                                     btnSendOffer.Text = "Teklif Onaylandı";
+                                }
+
+                                // RAPOR MADDE 10 & 24: Satıcı kendi ürününe teklif veremez, satın alamaz
+                                if (IsOwnProduct)
+                                {
+                                    btnAddToCart.Enabled = false;
+                                    btnAddToCart.Text = "Kendi İlanınız";
+                                    btnSendOffer.Enabled = false;
+                                    txtOfferPrice.Enabled = false;
+                                    btnPlaceBid.Enabled = false;
+                                    btnPlaceBid.Text = "Kendi İlanınız";
+                                    txtBidAmount.Enabled = false;
                                 }
                             }
                         }
@@ -109,6 +166,35 @@ namespace RetroLab.Forms
             }
         }
 
+        private void btnViewCertificate_Click(object sender, EventArgs e)
+        {
+            if (!_isRareApproved || string.IsNullOrEmpty(_certificateCode)) return;
+
+            using (var certForm = new CertificateForm(_title, _certificateCode, _originCountry, _estimatedValue, _storeName))
+            {
+                certForm.ShowDialog();
+            }
+        }
+
+        private void LoadProductImage(string relativePath)
+        {
+            pbProductImage.Image = null;
+            if (string.IsNullOrEmpty(relativePath)) return;
+
+            string fullPath = Path.Combine(Application.StartupPath, relativePath);
+            if (!File.Exists(fullPath)) return;
+
+            try
+            {
+                byte[] bytes = File.ReadAllBytes(fullPath);
+                using (MemoryStream ms = new MemoryStream(bytes))
+                {
+                    pbProductImage.Image = Image.FromStream(ms);
+                }
+            }
+            catch { }
+        }
+
         private void SetupSaleModeUI()
         {
             bool isAuction = (_saleType == "auction");
@@ -118,34 +204,37 @@ namespace RetroLab.Forms
                 if (_currentBid <= 0) _currentBid = _price;
 
                 lblPrice.Text = $"Başlangıç Fiyatı: {_price:N2} ₺";
-                lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺";
+                UpdateAuctionLabels();
 
-                // Sepete Ekle ve Pazarlık gizlenir
                 nudQuantity.Visible = false;
                 btnAddToCart.Visible = false;
                 txtOfferPrice.Visible = false;
                 btnSendOffer.Visible = false;
 
-                // Müzayede kontrolleri açılır
                 lblAuctionInfo.Visible = true;
                 lblRemainingTime.Visible = true;
                 txtBidAmount.Visible = true;
                 btnPlaceBid.Visible = true;
 
-                timerAuction.Start();
+                if (_auctionEndTime.HasValue && (_auctionEndTime.Value - DateTime.Now).TotalSeconds <= 0)
+                {
+                    FinishAuction();
+                }
+                else
+                {
+                    timerAuction.Start();
+                }
             }
             else
             {
                 lblPrice.Text = $"Fiyat: {_price:N2} ₺";
 
-                // Müzayede gizlenir
                 lblAuctionInfo.Visible = false;
                 lblRemainingTime.Visible = false;
                 txtBidAmount.Visible = false;
                 btnPlaceBid.Visible = false;
                 timerAuction.Stop();
 
-                // Sepete Ekle ve Pazarlık açılır
                 nudQuantity.Visible = true;
                 btnAddToCart.Visible = true;
                 txtOfferPrice.Visible = true;
@@ -153,12 +242,42 @@ namespace RetroLab.Forms
 
                 nudQuantity.Enabled = true;
                 nudQuantity.Maximum = _stock > 0 ? _stock : 1;
+                btnAddToCart.Text = "Sepete Ekle";
                 btnAddToCart.Enabled = _stock > 0;
                 btnSendOffer.Enabled = _stock > 0;
             }
         }
 
-        // CANLI GERİ SAYIM
+        private void FinishAuction()
+        {
+            timerAuction.Stop();
+            btnPlaceBid.Enabled = false;
+            txtBidAmount.Enabled = false;
+
+            if (_stock <= 0)
+            {
+                lblRemainingTime.Text = "Müzayede Sona Erdi (Satıldı)";
+                btnAddToCart.Visible = false;
+                return;
+            }
+
+            if (!IsGuest && _highestBidderId.HasValue && _highestBidderId.Value == CurrentUser.UserId)
+            {
+                lblRemainingTime.Text = "Tebrikler! Müzayedeyi Kazandınız!";
+                _price = _currentBid;
+                _hasDiscount = true;
+
+                btnAddToCart.Text = "Kazandığın Ürünü Sepete Ekle";
+                btnAddToCart.Visible = true;
+                btnAddToCart.Enabled = true;
+            }
+            else
+            {
+                lblRemainingTime.Text = "Kalan Süre: Müzayede Sona Erdi!";
+                btnAddToCart.Visible = false;
+            }
+        }
+
         private void timerAuction_Tick(object sender, EventArgs e)
         {
             if (_auctionEndTime == null) return;
@@ -166,10 +285,7 @@ namespace RetroLab.Forms
             TimeSpan kalan = _auctionEndTime.Value - DateTime.Now;
             if (kalan.TotalSeconds <= 0)
             {
-                timerAuction.Stop();
-                lblRemainingTime.Text = "Kalan Süre: Müzayede Sona Erdi!";
-                btnPlaceBid.Enabled = false;
-                txtBidAmount.Enabled = false;
+                FinishAuction();
             }
             else
             {
@@ -177,13 +293,34 @@ namespace RetroLab.Forms
             }
         }
 
-        // MÜZAYEDEYE PEY SÜRME
+        // MÜZAYEDEYE PEY SÜRME (Kademeli Artış + Son 5 Dakika Uzatma)
         private void btnPlaceBid_Click(object sender, EventArgs e)
         {
-            if (!decimal.TryParse(txtBidAmount.Text.Trim(), out decimal yeniPey) || yeniPey <= _currentBid)
+            if (IsGuest)
             {
-                MessageBox.Show($"Pey tutarınız mevcut güncel tekliften ({_currentBid:N2} ₺) yüksek olmalıdır!", "Geçersiz Teklif", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Müzayedeye pey vermek için giriş yapmalısınız.", "Ziyaretçi Modu", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
+            }
+            if (IsOwnProduct) return;
+
+            decimal minIncrement = GetMinBidIncrement(_currentBid);
+            decimal minRequired = _currentBid + minIncrement;
+
+            if (!decimal.TryParse(txtBidAmount.Text.Trim(), out decimal yeniPey) || yeniPey < minRequired)
+            {
+                MessageBox.Show(
+                    $"Kademeli artış kuralına göre en az {minIncrement:N2} ₺ artış yapmalısınız.\nVerebileceğiniz minimum pey: {minRequired:N2} ₺",
+                    "Yetersiz Pey Tutarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // RAPOR MADDE 24: Son 5 dakika içinde geçerli pey gelirse müzayede +5 dakika uzar
+            bool extended = false;
+            DateTime newEndTime = _auctionEndTime ?? DateTime.Now;
+            if (_auctionEndTime.HasValue && (_auctionEndTime.Value - DateTime.Now).TotalMinutes <= 5)
+            {
+                newEndTime = _auctionEndTime.Value.AddMinutes(5);
+                extended = true;
             }
 
             try
@@ -201,12 +338,16 @@ namespace RetroLab.Forms
                             cmd1.ExecuteNonQuery();
                         }
 
-                        string updateProd = "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid WHERE product_id = @pid";
+                        string updateProd = extended
+                            ? "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid, auction_end_time = @endTime WHERE product_id = @pid"
+                            : "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid WHERE product_id = @pid";
+
                         using (var cmd2 = new NpgsqlCommand(updateProd, conn, trans))
                         {
                             cmd2.Parameters.AddWithValue("@amount", yeniPey);
                             cmd2.Parameters.AddWithValue("@uid", CurrentUser.UserId);
                             cmd2.Parameters.AddWithValue("@pid", _productId);
+                            if (extended) cmd2.Parameters.AddWithValue("@endTime", newEndTime);
                             cmd2.ExecuteNonQuery();
                         }
 
@@ -215,9 +356,16 @@ namespace RetroLab.Forms
                 }
 
                 _currentBid = yeniPey;
-                lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺";
+                _highestBidderId = CurrentUser.UserId;
+                if (extended) _auctionEndTime = newEndTime;
+
+                UpdateAuctionLabels();
                 txtBidAmount.Clear();
-                MessageBox.Show("Peyiniz başarıyla kaydedildi!", "Canlı Müzayede", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                string infoMsg = extended
+                    ? "Peyiniz kaydedildi! Son 5 dakika içinde teklif geldiği için müzayede süresi +5 dakika uzatıldı."
+                    : "Peyiniz başarıyla kaydedildi!";
+                MessageBox.Show(infoMsg, "Canlı Müzayede", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -228,6 +376,13 @@ namespace RetroLab.Forms
         // PAZARLIK TEKLİFİ GÖNDERME
         private void btnSendOffer_Click(object sender, EventArgs e)
         {
+            if (IsGuest)
+            {
+                MessageBox.Show("Pazarlık teklifi göndermek için giriş yapmalısınız.", "Ziyaretçi Modu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (IsOwnProduct) return;
+
             if (!decimal.TryParse(txtOfferPrice.Text.Trim(), out decimal teklifFiyati) || teklifFiyati <= 0)
             {
                 MessageBox.Show("Lütfen geçerli bir teklif fiyatı girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -265,6 +420,13 @@ namespace RetroLab.Forms
 
         private void btnAddToCart_Click(object sender, EventArgs e)
         {
+            if (IsGuest)
+            {
+                MessageBox.Show("Ürünü sepete eklemek için giriş yapmalısınız.", "Ziyaretçi Modu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (IsOwnProduct) return;
+
             int qty = _hasDiscount ? 1 : (int)nudQuantity.Value;
 
             CartManager.AddItem(new CartItem

@@ -47,9 +47,12 @@
             this.btnSendOffer = new System.Windows.Forms.Button();
             this.grpOffer = new System.Windows.Forms.GroupBox();
             this.grpAuction = new System.Windows.Forms.GroupBox();
+            this.pbProductImage = new System.Windows.Forms.PictureBox();
+            this.btnViewCertificate = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.nudQuantity)).BeginInit();
             this.grpOffer.SuspendLayout();
             this.grpAuction.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbProductImage)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -108,11 +111,11 @@
             // 
             // txtDescription
             // 
-            this.txtDescription.Location = new System.Drawing.Point(418, 12);
+            this.txtDescription.Location = new System.Drawing.Point(465, 12);
             this.txtDescription.Multiline = true;
             this.txtDescription.Name = "txtDescription";
             this.txtDescription.ReadOnly = true;
-            this.txtDescription.Size = new System.Drawing.Size(200, 200);
+            this.txtDescription.Size = new System.Drawing.Size(153, 200);
             this.txtDescription.TabIndex = 6;
             // 
             // nudQuantity
@@ -223,11 +226,32 @@
             this.grpAuction.TabStop = false;
             this.grpAuction.Text = "Canlı Müzayede";
             // 
+            // pbProductImage
+            // 
+            this.pbProductImage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pbProductImage.Location = new System.Drawing.Point(268, 12);
+            this.pbProductImage.Name = "pbProductImage";
+            this.pbProductImage.Size = new System.Drawing.Size(158, 200);
+            this.pbProductImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbProductImage.TabIndex = 17;
+            this.pbProductImage.TabStop = false;
+            // 
+            // btnViewCertificate
+            // 
+            this.btnViewCertificate.Location = new System.Drawing.Point(500, 376);
+            this.btnViewCertificate.Name = "btnViewCertificate";
+            this.btnViewCertificate.Size = new System.Drawing.Size(125, 40);
+            this.btnViewCertificate.TabIndex = 18;
+            this.btnViewCertificate.Text = "Sertifikayı Görüntüle";
+            this.btnViewCertificate.UseVisualStyleBackColor = true;
+            // 
             // ProductDetailForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(632, 433);
+            this.Controls.Add(this.btnViewCertificate);
+            this.Controls.Add(this.pbProductImage);
             this.Controls.Add(this.grpAuction);
             this.Controls.Add(this.grpOffer);
             this.Controls.Add(this.btnAddToCart);
@@ -248,6 +272,7 @@
             this.grpOffer.PerformLayout();
             this.grpAuction.ResumeLayout(false);
             this.grpAuction.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbProductImage)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -273,5 +298,7 @@
         private System.Windows.Forms.Button btnSendOffer;
         private System.Windows.Forms.GroupBox grpOffer;
         private System.Windows.Forms.GroupBox grpAuction;
+        private System.Windows.Forms.PictureBox pbProductImage;
+        private System.Windows.Forms.Button btnViewCertificate;
     }
 }

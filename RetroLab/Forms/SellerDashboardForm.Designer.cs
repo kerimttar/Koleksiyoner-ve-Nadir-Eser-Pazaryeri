@@ -27,6 +27,7 @@ namespace RetroLab.Forms
             this.dgvOffers = new System.Windows.Forms.DataGridView();
             this.btnAcceptOffer = new System.Windows.Forms.Button();
             this.btnRejectOffer = new System.Windows.Forms.Button();
+            this.btnUpdateStock = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvMyProducts)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvOffers)).BeginInit();
             this.SuspendLayout();
@@ -145,11 +146,21 @@ namespace RetroLab.Forms
             this.btnRejectOffer.UseVisualStyleBackColor = true;
             this.btnRejectOffer.Click += new System.EventHandler(this.btnRejectOffer_Click);
             // 
+            // btnUpdateStock
+            // 
+            this.btnUpdateStock.Location = new System.Drawing.Point(738, 450);
+            this.btnUpdateStock.Name = "btnUpdateStock";
+            this.btnUpdateStock.Size = new System.Drawing.Size(120, 40);
+            this.btnUpdateStock.TabIndex = 10;
+            this.btnUpdateStock.Text = "Stok Güncelle";
+            this.btnUpdateStock.UseVisualStyleBackColor = true;
+            // 
             // SellerDashboardForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(880, 505);
+            this.Controls.Add(this.btnUpdateStock);
             this.Controls.Add(this.btnRejectOffer);
             this.Controls.Add(this.btnAcceptOffer);
             this.Controls.Add(this.dgvOffers);
@@ -184,5 +195,6 @@ namespace RetroLab.Forms
         private System.Windows.Forms.DataGridView dgvOffers;
         private System.Windows.Forms.Button btnAcceptOffer;
         private System.Windows.Forms.Button btnRejectOffer;
+        private System.Windows.Forms.Button btnUpdateStock;
     }
 }

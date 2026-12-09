@@ -12,6 +12,7 @@ namespace RetroLab.Forms
         public SellerDashboardForm()
         {
             InitializeComponent();
+            btnUpdateStock.Click += btnUpdateStock_Click;
         }
 
         private void SellerDashboardForm_Load(object sender, EventArgs e)
@@ -105,6 +106,59 @@ namespace RetroLab.Forms
             }
         }
 
+        // STOK GÜNCELLEME (Sabit fiyatlı ürünler için)
+        private void btnUpdateStock_Click(object sender, EventArgs e)
+        {
+            if (dgvMyProducts.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Lütfen stoğunu güncellemek istediğiniz ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string saleType = Convert.ToString(dgvMyProducts.SelectedRows[0].Cells["Satış Türü"].Value);
+            if (saleType == "Müzayede")
+            {
+                MessageBox.Show("Müzayede ürünlerinin stoğu 1 adet ile sınırlıdır, değiştirilemez.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int productId = Convert.ToInt32(dgvMyProducts.SelectedRows[0].Cells["ID"].Value);
+            string title = Convert.ToString(dgvMyProducts.SelectedRows[0].Cells["Ürün Adı"].Value);
+            int currentStock = Convert.ToInt32(dgvMyProducts.SelectedRows[0].Cells["Stok"].Value);
+
+            string input = Microsoft.VisualBasic.Interaction.InputBox(
+                $"'{title}' ürünü için yeni stok miktarını girin (0 girerseniz ürün vitrinden gizlenir):",
+                "Stok Güncelle",
+                currentStock.ToString());
+
+            if (string.IsNullOrWhiteSpace(input)) return;
+
+            if (!int.TryParse(input.Trim(), out int newStock) || newStock < 0)
+            {
+                MessageBox.Show("Lütfen 0 veya pozitif bir tam sayı girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand("UPDATE products SET stock = @stock WHERE product_id = @id AND seller_id = @sid", conn))
+                {
+                    cmd.Parameters.AddWithValue("@stock", newStock);
+                    cmd.Parameters.AddWithValue("@id", productId);
+                    cmd.Parameters.AddWithValue("@sid", CurrentUser.UserId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                MessageBox.Show($"Stok miktarı {newStock} adet olarak güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadMyProducts();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Stok güncellenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         // Teklif Onayla / Reddet Ortak Metodu
         private void UpdateOfferStatus(string newStatus)
         {
@@ -146,15 +200,8 @@ namespace RetroLab.Forms
             }
         }
 
-        private void btnAcceptOffer_Click(object sender, EventArgs e)
-        {
-            UpdateOfferStatus("accepted");
-        }
-
-        private void btnRejectOffer_Click(object sender, EventArgs e)
-        {
-            UpdateOfferStatus("rejected");
-        }
+        private void btnAcceptOffer_Click(object sender, EventArgs e) => UpdateOfferStatus("accepted");
+        private void btnRejectOffer_Click(object sender, EventArgs e) => UpdateOfferStatus("rejected");
 
         private void btnAddProduct_Click(object sender, EventArgs e)
         {
@@ -193,7 +240,22 @@ namespace RetroLab.Forms
             }
             catch (PostgresException pgEx) when (pgEx.SqlState == "23503")
             {
-                MessageBox.Show("Bu ürün daha önce satıldığı için silinemez (sipariş kaydı var).", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                // Sipariş veya teklif kaydı varsa fiziksel silme yerine stoğu 0'a çekerek yayından kaldırma seçeneği sun
+                var archiveAnswer = MessageBox.Show(
+                    "Bu ürünün geçmiş sipariş/teklif kayıtları bulunduğu için tamamen silinemiyor.\n\nStoğunu 0 yaparak vitrinden (yayından) kaldırmak ister misiniz?",
+                    "Yayından Kaldır", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+
+                if (archiveAnswer == DialogResult.Yes)
+                {
+                    using (var conn = DbHelper.GetConnection())
+                    using (var cmd = new NpgsqlCommand("UPDATE products SET stock = 0 WHERE product_id = @id AND seller_id = @sid", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", productId);
+                        cmd.Parameters.AddWithValue("@sid", CurrentUser.UserId);
+                        cmd.ExecuteNonQuery();
+                    }
+                    LoadMyProducts();
+                }
             }
             catch (Exception ex)
             {
