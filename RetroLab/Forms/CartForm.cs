@@ -88,7 +88,6 @@ namespace RetroLab.Forms
                 {
                     try
                     {
-                        // 1. Ana siparişi Escrow (Güvende) statüsünde oluştur ve 3 günlük kargolama süresi tanımla
                         string orderSql = @"
                             INSERT INTO orders (buyer_id, total_amount, status, ship_deadline) 
                             VALUES (@buyer, @total, 'Escrow (Güvende)', CURRENT_TIMESTAMP + INTERVAL '3 days') 
@@ -101,7 +100,6 @@ namespace RetroLab.Forms
                             orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
                         }
 
-                        // 2. Sepetteki her ürünü order_items tablosuna yaz, stok düş, kilidi temizle ve teklifleri güncelle
                         foreach (var item in CartManager.Items)
                         {
                             string itemSql = "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (@oid, @pid, @qty, @price)";
@@ -130,6 +128,18 @@ namespace RetroLab.Forms
                                 int affected = cmdStock.ExecuteNonQuery();
                                 if (affected == 0)
                                     throw new Exception($"'{item.Title}' ürünü için stok kalmadı veya ödeme kilidi süresi doldu!");
+                            }
+
+                            // Müzayede ürünü ise kazananın teminatını 'Applied', diğer katılımcıların teminatını 'Released' yap
+                            string depSql = @"
+                                UPDATE auction_deposits
+                                SET status = CASE WHEN user_id = @buyer THEN 'Applied' ELSE 'Released' END
+                                WHERE product_id = @pid AND status = 'Blocked'";
+                            using (var cmdDep = new NpgsqlCommand(depSql, conn, trans))
+                            {
+                                cmdDep.Parameters.AddWithValue("@buyer", CurrentUser.UserId);
+                                cmdDep.Parameters.AddWithValue("@pid", item.ProductId);
+                                cmdDep.ExecuteNonQuery();
                             }
 
                             string offerSql = "UPDATE offers SET status = 'used' WHERE product_id = @pid AND buyer_id = @buyer AND status = 'accepted'";

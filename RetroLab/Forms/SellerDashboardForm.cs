@@ -15,13 +15,67 @@ namespace RetroLab.Forms
             btnUpdateStock.Click += btnUpdateStock_Click;
             dgvMyProducts.CellDoubleClick += dgvMyProducts_CellDoubleClick;
             dgvOffers.CellDoubleClick += dgvOffers_CellDoubleClick;
+            dgvMyProducts.SelectionChanged += (s, e) => UpdateProductActionButton();
         }
 
         private void SellerDashboardForm_Load(object sender, EventArgs e)
         {
-            lblTitle.Text = $"Satıcı Paneli - {CurrentUser.FullName} (İpucu: Satılan ürüne çift tıklayarak Kargo Takip No girebilirsiniz)";
+            LoadSellerSummary();
             LoadMyProducts();
             LoadIncomingOffers();
+            UpdateProductActionButton();
+        }
+
+        // Satıcının Escrow'da bekleyen ve tamamlanan toplam bakiyesini üst başlıkta gösterir
+        private void LoadSellerSummary()
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                {
+                    string sql = @"
+                        SELECT 
+                            COALESCE(SUM(CASE WHEN o.status IN ('Escrow (Güvende)', 'Kargoda') THEN oi.quantity * oi.unit_price ELSE 0 END), 0) AS escrow_total,
+                            COALESCE(SUM(CASE WHEN o.status IN ('Tamamlandı', 'Completed') THEN oi.quantity * oi.unit_price ELSE 0 END), 0) AS released_total
+                        FROM orders o
+                        JOIN order_items oi ON o.order_id = oi.order_id
+                        JOIN products p ON oi.product_id = p.product_id
+                        WHERE p.seller_id = @sid";
+
+                    using (var cmd = new NpgsqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@sid", CurrentUser.UserId);
+                        using (var r = cmd.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                decimal escrowTotal = r.GetDecimal(0);
+                                decimal releasedTotal = r.GetDecimal(1);
+                                lblTitle.Text = $"Satıcı Paneli - {CurrentUser.FullName} | Escrow Havuzu: {escrowTotal:N2} ₺ | Aktarılan Kazanç: {releasedTotal:N2} ₺";
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            lblTitle.Text = $"Satıcı Paneli - {CurrentUser.FullName}";
+        }
+
+        // Seçili ürünün durumuna göre butonu dinamik olarak 'Kargo Takip No Gir' veya 'Stok Güncelle' yapar
+        private void UpdateProductActionButton()
+        {
+            if (dgvMyProducts.SelectedRows.Count > 0)
+            {
+                string status = Convert.ToString(dgvMyProducts.SelectedRows[0].Cells["Durum / Escrow"].Value);
+                if (status.StartsWith("Escrow") || status.StartsWith("Kargoda"))
+                {
+                    btnUpdateStock.Text = "Kargo Takip No Gir";
+                    return;
+                }
+            }
+            btnUpdateStock.Text = "Stok Güncelle";
         }
 
         private void LoadMyProducts()
@@ -114,7 +168,6 @@ namespace RetroLab.Forms
             }
         }
 
-        // RAPOR MADDE 14: Satıcının Escrow'daki sipariş için Kargo Takip Numarası girmesi
         private void ShipOrderForProduct(int productId, string productTitle)
         {
             try
@@ -183,7 +236,9 @@ namespace RetroLab.Forms
                     }
 
                     MessageBox.Show($"Kargo takip numarası ({trackingNo.Trim()}) kaydedildi! Sipariş 'Kargoda' durumuna güncellendi.", "Kargo Güncellendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadSellerSummary();
                     LoadMyProducts();
+                    UpdateProductActionButton();
                 }
             }
             catch (Exception ex)
@@ -208,12 +263,21 @@ namespace RetroLab.Forms
             ShipOrderForProduct(productId, title);
         }
 
-        // STOK GÜNCELLEME
         private void btnUpdateStock_Click(object sender, EventArgs e)
         {
             if (dgvMyProducts.SelectedRows.Count == 0)
             {
-                MessageBox.Show("Lütfen stoğunu güncellemek istediğiniz ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lütfen listeden bir ürün seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int productId = Convert.ToInt32(dgvMyProducts.SelectedRows[0].Cells["ID"].Value);
+            string title = Convert.ToString(dgvMyProducts.SelectedRows[0].Cells["Ürün Adı"].Value);
+            string status = Convert.ToString(dgvMyProducts.SelectedRows[0].Cells["Durum / Escrow"].Value);
+
+            if (status.StartsWith("Escrow") || status.StartsWith("Kargoda"))
+            {
+                ShipOrderForProduct(productId, title);
                 return;
             }
 
@@ -224,8 +288,6 @@ namespace RetroLab.Forms
                 return;
             }
 
-            int productId = Convert.ToInt32(dgvMyProducts.SelectedRows[0].Cells["ID"].Value);
-            string title = Convert.ToString(dgvMyProducts.SelectedRows[0].Cells["Ürün Adı"].Value);
             int currentStock = Convert.ToInt32(dgvMyProducts.SelectedRows[0].Cells["Stok"].Value);
 
             string input = Microsoft.VisualBasic.Interaction.InputBox(
@@ -310,6 +372,7 @@ namespace RetroLab.Forms
             {
                 addForm.ShowDialog();
             }
+            LoadSellerSummary();
             LoadMyProducts();
         }
 
@@ -365,8 +428,10 @@ namespace RetroLab.Forms
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
+            LoadSellerSummary();
             LoadMyProducts();
             LoadIncomingOffers();
+            UpdateProductActionButton();
         }
 
         private void btnBackHome_Click(object sender, EventArgs e)

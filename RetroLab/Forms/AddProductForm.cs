@@ -15,6 +15,8 @@ namespace RetroLab.Forms
         {
             InitializeComponent();
             btnSelectImage.Click += btnSelectImage_Click;
+            var tip = new ToolTip();
+            tip.SetToolTip(nudEstimated, "Nadir eserde Tahmini Değer; Müzayedede opsiyonel Gizli Rezerv Fiyat olarak kullanılır (0 = Rezervsiz).");
         }
 
         private void AddProductFormcs_Load(object sender, EventArgs e)

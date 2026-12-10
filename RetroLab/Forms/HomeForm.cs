@@ -150,6 +150,10 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvProducts.DataSource = dt;
+                            if (dgvProducts.Columns.Contains("ID"))
+                                dgvProducts.Columns["ID"].Width = 45;
+                            if (dgvProducts.Columns.Contains("Fiyat / Güncel Pey (₺)"))
+                                dgvProducts.Columns["Fiyat / Güncel Pey (₺)"].DefaultCellStyle.Format = "N2";
                         }
                     }
                 }
