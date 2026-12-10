@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows.Forms;
 using Npgsql;
 using RetroLab.Data;
@@ -11,6 +13,21 @@ namespace RetroLab.Forms
         {
             InitializeComponent();
             btnGuestBrowse.Click += btnGuestBrowse_Click;
+        }
+
+        // RAPOR BÖLÜM 10: Şifrelerin özetlenerek (SHA-256) saklanması
+        private static string ComputeSha256(string rawData)
+        {
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(rawData));
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < bytes.Length; i++)
+                {
+                    builder.Append(bytes[i].ToString("x2"));
+                }
+                return builder.ToString();
+            }
         }
 
         // ZİYARETÇİ MODU: Giriş yapmadan vitrini ve ürün detaylarını salt okunur gezme
@@ -27,7 +44,7 @@ namespace RetroLab.Forms
             this.Hide();
         }
 
-        // GİRİŞ YAP BUTONU
+        // GİRİŞ YAP BUTONU (SHA-256 + Eski Düz Metin Test Hesapları İle Geriye Dönük Uyumlu)
         private void btnLogin_Click(object sender, EventArgs e)
         {
             string email = txtLoginEmail.Text.Trim();
@@ -39,54 +56,92 @@ namespace RetroLab.Forms
                 return;
             }
 
+            string hashedPass = ComputeSha256(pass);
+
             try
             {
                 using (var conn = DbHelper.GetConnection())
                 {
-                    string query = "SELECT user_id, full_name, email, role, seller_status FROM users WHERE email = @email AND password_hash = @pass";
+                    string query = "SELECT user_id, full_name, email, role, seller_status, password_hash FROM users WHERE email = @email";
+                    int userId = 0;
+                    string fullName = "";
+                    string userEmail = "";
+                    string role = "";
+                    string sellerStatus = "";
+                    string storedHash = "";
+                    bool authenticated = false;
+                    bool needsMigration = false;
+
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@email", email);
-                        cmd.Parameters.AddWithValue("@pass", pass);
 
                         using (var reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
                             {
-                                string role = reader.GetString(3);
+                                userId = reader.GetInt32(0);
+                                fullName = reader.GetString(1);
+                                userEmail = reader.GetString(2);
+                                role = reader.GetString(3);
+                                sellerStatus = reader.GetString(4);
+                                storedHash = reader.IsDBNull(5) ? "" : reader.GetString(5);
 
-                                if (role == "Banned")
+                                if (string.Equals(storedHash, hashedPass, StringComparison.OrdinalIgnoreCase))
                                 {
-                                    MessageBox.Show("Hesabınız yönetici tarafından askıya alınmıştır. Sisteme giriş yapamazsınız.", "Erişim Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                                    return;
+                                    authenticated = true;
                                 }
-
-                                CurrentUser.UserId = reader.GetInt32(0);
-                                CurrentUser.FullName = reader.GetString(1);
-                                CurrentUser.Email = reader.GetString(2);
-                                CurrentUser.Role = role;
-                                CurrentUser.SellerStatus = reader.GetString(4);
-
-                                MessageBox.Show($"Hoş geldin, {CurrentUser.FullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                                if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "CuratorAdmin" || CurrentUser.Role == "AuctionAdmin")
+                                else if (storedHash == pass)
                                 {
-                                    AdminPanelForm adminForm = new AdminPanelForm();
-                                    adminForm.Show();
+                                    // Eski test hesapları (1234) ilk girişte otomatik SHA-256'ya yükseltilir
+                                    authenticated = true;
+                                    needsMigration = true;
                                 }
-                                else
-                                {
-                                    HomeForm homeForm = new HomeForm();
-                                    homeForm.Show();
-                                }
-                                this.Hide();
-                            }
-                            else
-                            {
-                                MessageBox.Show("Hatalı e-posta veya şifre!", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
                         }
                     }
+
+                    if (!authenticated)
+                    {
+                        MessageBox.Show("Hatalı e-posta veya şifre!", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    if (role == "Banned")
+                    {
+                        MessageBox.Show("Hesabınız yönetici tarafından askıya alınmıştır. Sisteme giriş yapamazsınız.", "Erişim Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                        return;
+                    }
+
+                    if (needsMigration)
+                    {
+                        using (var upCmd = new NpgsqlCommand("UPDATE users SET password_hash = @hash WHERE user_id = @uid", conn))
+                        {
+                            upCmd.Parameters.AddWithValue("@hash", hashedPass);
+                            upCmd.Parameters.AddWithValue("@uid", userId);
+                            upCmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    CurrentUser.UserId = userId;
+                    CurrentUser.FullName = fullName;
+                    CurrentUser.Email = userEmail;
+                    CurrentUser.Role = role;
+                    CurrentUser.SellerStatus = sellerStatus;
+
+                    MessageBox.Show($"Hoş geldin, {CurrentUser.FullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "CuratorAdmin" || CurrentUser.Role == "AuctionAdmin")
+                    {
+                        AdminPanelForm adminForm = new AdminPanelForm();
+                        adminForm.Show();
+                    }
+                    else
+                    {
+                        HomeForm homeForm = new HomeForm();
+                        homeForm.Show();
+                    }
+                    this.Hide();
                 }
             }
             catch (Exception ex)
@@ -108,6 +163,14 @@ namespace RetroLab.Forms
                 return;
             }
 
+            if (!email.Contains("@") || !email.Contains("."))
+            {
+                MessageBox.Show("Lütfen geçerli bir e-posta adresi girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string hashedPass = ComputeSha256(pass);
+
             try
             {
                 using (var conn = DbHelper.GetConnection())
@@ -117,7 +180,7 @@ namespace RetroLab.Forms
                     {
                         cmd.Parameters.AddWithValue("@name", fullName);
                         cmd.Parameters.AddWithValue("@email", email);
-                        cmd.Parameters.AddWithValue("@pass", pass);
+                        cmd.Parameters.AddWithValue("@pass", hashedPass);
                         cmd.ExecuteNonQuery();
                     }
                 }

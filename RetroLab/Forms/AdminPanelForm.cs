@@ -1,6 +1,9 @@
 using System;
 using System.Data;
+using System.Diagnostics;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows.Forms;
 using Npgsql;
 using RetroLab.Data;
@@ -19,6 +22,20 @@ namespace RetroLab.Forms
             btnChangeRole.Click += btnChangeRole_Click;
             btnRevokeAdmin.Click += btnRevokeAdmin_Click;
             btnRevokeCertificate.Click += btnRevokeCertificate_Click;
+        }
+
+        private static string ComputeSha256(string rawData)
+        {
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(rawData));
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < bytes.Length; i++)
+                {
+                    builder.Append(bytes[i].ToString("x2"));
+                }
+                return builder.ToString();
+            }
         }
 
         private void AdminPanelForm_Load(object sender, EventArgs e)
@@ -59,7 +76,6 @@ namespace RetroLab.Forms
                 tc.TabPages.Remove(tabAdmins);
                 tc.TabPages.Remove(tabAuditLogs);
             }
-            // SuperAdmin tüm 5 sekmeyi de görür
         }
 
         private void RefreshAll()
@@ -96,9 +112,9 @@ namespace RetroLab.Forms
                     LoadAuditLogs();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Log hatası ana admin işlemini durdurmasın
+                Debug.WriteLine("Audit log yazma hatası: " + ex.Message);
             }
         }
 
@@ -118,7 +134,6 @@ namespace RetroLab.Forms
             FillGrid(dgvSellers, sql);
         }
 
-        // Hem onay bekleyen hem de sertifikası iptal edilebilecek onaylı nadir eserleri gösterir
         private void LoadRareRequests()
         {
             string sql = @"
@@ -477,12 +492,14 @@ namespace RetroLab.Forms
                                 return;
                             }
 
+                            string hashedPass = ComputeSha256(pass);
+
                             using (var insCmd = new NpgsqlCommand(
                                 "INSERT INTO users (full_name, email, password_hash, role, seller_status) VALUES (@name, @mail, @pass, @role, 'None')", conn))
                             {
                                 insCmd.Parameters.AddWithValue("@name", name);
                                 insCmd.Parameters.AddWithValue("@mail", email);
-                                insCmd.Parameters.AddWithValue("@pass", pass);
+                                insCmd.Parameters.AddWithValue("@pass", hashedPass);
                                 insCmd.Parameters.AddWithValue("@role", roleCode);
                                 insCmd.ExecuteNonQuery();
                             }

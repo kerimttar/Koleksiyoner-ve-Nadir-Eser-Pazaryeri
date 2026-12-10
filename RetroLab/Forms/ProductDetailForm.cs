@@ -21,6 +21,7 @@ namespace RetroLab.Forms
         private decimal _currentBid = 0;
         private int? _highestBidderId = null;
         private DateTime? _auctionEndTime = null;
+        private DateTime? _initialEndTime = null;
 
         // Nadir eser & sertifika bilgileri
         private bool _isRareApproved = false;
@@ -84,7 +85,8 @@ namespace RetroLab.Forms
                                p.certificate_code,
                                p.origin_country,
                                p.estimated_value,
-                               p.seller_id
+                               p.seller_id,
+                               p.initial_end_time
                         FROM products p
                         JOIN users u ON p.seller_id = u.user_id
                         WHERE p.product_id = @id";
@@ -115,6 +117,7 @@ namespace RetroLab.Forms
                                 _originCountry = reader.IsDBNull(14) ? null : reader.GetString(14);
                                 _estimatedValue = reader.IsDBNull(15) ? (decimal?)null : reader.GetDecimal(15);
                                 _sellerId = reader.GetInt32(16);
+                                _initialEndTime = reader.IsDBNull(17) ? _auctionEndTime : reader.GetDateTime(17);
 
                                 LoadProductImage(imagePath);
 
@@ -293,7 +296,7 @@ namespace RetroLab.Forms
             }
         }
 
-        // MÜZAYEDEYE PEY SÜRME (Kademeli Artış + Son 5 Dakika Uzatma)
+        // MÜZAYEDEYE PEY SÜRME (Kademeli Artış + Son 5 Dakika Uzatma / Maks 2 Saat)
         private void btnPlaceBid_Click(object sender, EventArgs e)
         {
             if (IsGuest)
@@ -314,13 +317,26 @@ namespace RetroLab.Forms
                 return;
             }
 
-            // RAPOR MADDE 24: Son 5 dakika içinde geçerli pey gelirse müzayede +5 dakika uzar
+            // RAPOR MADDE 24: Son 5 dakika içinde geçerli pey gelirse müzayede +5 dakika uzar (toplam en çok 2 saat)
             bool extended = false;
+            bool maxExtensionReached = false;
             DateTime newEndTime = _auctionEndTime ?? DateTime.Now;
+
             if (_auctionEndTime.HasValue && (_auctionEndTime.Value - DateTime.Now).TotalMinutes <= 5)
             {
-                newEndTime = _auctionEndTime.Value.AddMinutes(5);
-                extended = true;
+                DateTime baseEnd = _initialEndTime ?? _auctionEndTime.Value;
+                DateTime maxAllowedEnd = baseEnd.AddHours(2);
+
+                if (_auctionEndTime.Value < maxAllowedEnd)
+                {
+                    newEndTime = _auctionEndTime.Value.AddMinutes(5);
+                    if (newEndTime > maxAllowedEnd) newEndTime = maxAllowedEnd;
+                    extended = true;
+                }
+                else
+                {
+                    maxExtensionReached = true;
+                }
             }
 
             try
@@ -364,7 +380,9 @@ namespace RetroLab.Forms
 
                 string infoMsg = extended
                     ? "Peyiniz kaydedildi! Son 5 dakika içinde teklif geldiği için müzayede süresi +5 dakika uzatıldı."
-                    : "Peyiniz başarıyla kaydedildi!";
+                    : (maxExtensionReached
+                        ? "Peyiniz kaydedildi! (Maksimum 2 saatlik uzatma sınırına ulaşıldığı için süre uzatılmadı.)"
+                        : "Peyiniz başarıyla kaydedildi!");
                 MessageBox.Show(infoMsg, "Canlı Müzayede", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)

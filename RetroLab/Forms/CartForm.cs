@@ -77,7 +77,7 @@ namespace RetroLab.Forms
                             orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
                         }
 
-                        // 2. Sepetteki her ürünü order_items tablosuna yaz, stok düş ve varsa onaylı pazarlık teklifini tüket
+                        // 2. Sepetteki her ürünü order_items tablosuna yaz, stok düş ve teklifleri güncelle
                         foreach (var item in CartManager.Items)
                         {
                             string itemSql = "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (@oid, @pid, @qty, @price)";
@@ -100,13 +100,25 @@ namespace RetroLab.Forms
                                     throw new Exception($"'{item.Title}' ürünü için yeterli stok kalmadı!");
                             }
 
-                            // Varsa bu ürün için onaylanmış pazarlık teklifini 'used' yap (tekrar kullanılmasın)
+                            // Varsa bu ürün için onaylanmış pazarlık teklifini 'used' yap
                             string offerSql = "UPDATE offers SET status = 'used' WHERE product_id = @pid AND buyer_id = @buyer AND status = 'accepted'";
                             using (var cmdOffer = new NpgsqlCommand(offerSql, conn, trans))
                             {
                                 cmdOffer.Parameters.AddWithValue("@pid", item.ProductId);
                                 cmdOffer.Parameters.AddWithValue("@buyer", CurrentUser.UserId);
                                 cmdOffer.ExecuteNonQuery();
+                            }
+
+                            // RAPOR MADDE 12: Ürün tükendiyse diğer alıcıların bekleyen tekliflerini iptal et
+                            string cancelOthersSql = @"
+                                UPDATE offers SET status = 'rejected' 
+                                WHERE product_id = @pid 
+                                  AND status = 'pending' 
+                                  AND (SELECT stock FROM products WHERE product_id = @pid) <= 0";
+                            using (var cmdCancelOthers = new NpgsqlCommand(cancelOthersSql, conn, trans))
+                            {
+                                cmdCancelOthers.Parameters.AddWithValue("@pid", item.ProductId);
+                                cmdCancelOthers.ExecuteNonQuery();
                             }
                         }
 
