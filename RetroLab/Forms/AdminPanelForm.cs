@@ -40,20 +40,34 @@ namespace RetroLab.Forms
 
         private void AdminPanelForm_Load(object sender, EventArgs e)
         {
-            lblAdmin.Text = $"Yönetici: {CurrentUser.FullName} ({CurrentUser.Role})";
+            lblAdmin.Text = $"Yönetici: {CurrentUser.FullName} ({GetRoleDisplayName(CurrentUser.Role)})";
 
             cmbAdminRole.Items.Clear();
             cmbAdminRole.Items.Add("Standart Üye (User)");
-            cmbAdminRole.Items.Add("Nadir Eser Eksperi (CuratorAdmin)");
-            cmbAdminRole.Items.Add("Müzayede Yöneticisi (AuctionAdmin)");
-            cmbAdminRole.Items.Add("Genel Yönetici (SuperAdmin)");
+            cmbAdminRole.Items.Add("Müzayede & Ekspertiz Admini (AuctionAdmin)");
+            cmbAdminRole.Items.Add("Muhasebe Admini (AccountingAdmin)");
+            cmbAdminRole.Items.Add("Moderasyon / Destek Admini (ModerationAdmin)");
+            cmbAdminRole.Items.Add("Ana Admin (SuperAdmin)");
             cmbAdminRole.SelectedIndex = 1;
 
             ApplyRoleTabs();
             RefreshAll();
         }
 
-        // ROL BAZLI SEKME GÖRÜNÜRLÜĞÜ
+        private string GetRoleDisplayName(string role)
+        {
+            switch (role)
+            {
+                case "SuperAdmin": return "Ana Admin";
+                case "AuctionAdmin": return "Müzayede Admini";
+                case "CuratorAdmin": return "Nadir Eser Eksperi";
+                case "AccountingAdmin": return "Muhasebe Admini";
+                case "ModerationAdmin": return "Moderasyon Admini";
+                default: return role;
+            }
+        }
+
+        // RAPOR BÖLÜM 2 & 5: 4 ADMIN ALT ROLÜNE GÖRE SEKME VE YETKİ MATRİSİ
         private void ApplyRoleTabs()
         {
             string role = CurrentUser.Role;
@@ -71,10 +85,31 @@ namespace RetroLab.Forms
             }
             else if (role == "AuctionAdmin")
             {
+                // Rapor Matrisi: Müzayede Admini -> Nadir Eser Denetimi (19) + Müzayede Yönetimi (26)
                 tc.TabPages.Remove(tabSellers);
-                tc.TabPages.Remove(tabRare);
                 tc.TabPages.Remove(tabAdmins);
                 tc.TabPages.Remove(tabAuditLogs);
+            }
+            else if (role == "AccountingAdmin")
+            {
+                // Rapor Matrisi: Muhasebe Admini -> IBAN/Mağaza inceleme (18 - salt okunur) + Kayıt/Raporlar (22)
+                tc.TabPages.Remove(tabRare);
+                tc.TabPages.Remove(tabAuctions);
+                tc.TabPages.Remove(tabAdmins);
+
+                btnApproveSeller.Enabled = false;
+                btnRejectSeller.Enabled = false;
+            }
+            else if (role == "ModerationAdmin")
+            {
+                // Rapor Matrisi: Moderasyon Admini -> Başvuru/Kullanıcı Yönetimi (18) + Moderasyon
+                tc.TabPages.Remove(tabRare);
+                tc.TabPages.Remove(tabAuctions);
+                tc.TabPages.Remove(tabAuditLogs);
+
+                // Alt admin atama yetkisi yalnızca Ana Admin'dedir (Rapor Madde 18)
+                btnAddAdmin.Enabled = false;
+                btnChangeRole.Enabled = false;
             }
         }
 
@@ -83,9 +118,12 @@ namespace RetroLab.Forms
             LoadSellerApplications();
             LoadRareRequests();
             LoadActiveAuctions();
-            if (CurrentUser.Role == "SuperAdmin")
+            if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "ModerationAdmin")
             {
                 LoadAllUsers();
+            }
+            if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "AccountingAdmin")
+            {
                 LoadAuditLogs();
             }
         }
@@ -107,7 +145,7 @@ namespace RetroLab.Forms
                     cmd.ExecuteNonQuery();
                 }
 
-                if (CurrentUser.Role == "SuperAdmin")
+                if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "AccountingAdmin")
                 {
                     LoadAuditLogs();
                 }
@@ -179,9 +217,11 @@ namespace RetroLab.Forms
                        email AS ""E-posta"",
                        role AS ""Sistem Rolü"",
                        CASE role
-                            WHEN 'SuperAdmin' THEN 'Genel Yönetici (Tüm Sekmeler)'
+                            WHEN 'SuperAdmin' THEN 'Ana Admin (Tüm Yetkiler)'
+                            WHEN 'AuctionAdmin' THEN 'Müzayede & Ekspertiz Admini'
                             WHEN 'CuratorAdmin' THEN 'Nadir Eser Eksperi'
-                            WHEN 'AuctionAdmin' THEN 'Müzayede Yöneticisi'
+                            WHEN 'AccountingAdmin' THEN 'Muhasebe Admini'
+                            WHEN 'ModerationAdmin' THEN 'Moderasyon / Destek Admini'
                             WHEN 'Banned' THEN 'ASKIYA ALINDI (Giriş Engelli)'
                             ELSE 'Standart Üye' END AS ""Hesap Durumu / Yetki"",
                        seller_status AS ""Satıcı Durumu""
@@ -189,10 +229,12 @@ namespace RetroLab.Forms
                 ORDER BY 
                     CASE role 
                         WHEN 'SuperAdmin' THEN 1 
-                        WHEN 'CuratorAdmin' THEN 2 
-                        WHEN 'AuctionAdmin' THEN 3 
-                        WHEN 'User' THEN 4 
-                        ELSE 5 END, user_id";
+                        WHEN 'AuctionAdmin' THEN 2 
+                        WHEN 'AccountingAdmin' THEN 3 
+                        WHEN 'ModerationAdmin' THEN 4
+                        WHEN 'CuratorAdmin' THEN 5
+                        WHEN 'User' THEN 6 
+                        ELSE 7 END, user_id";
             FillGrid(dgvAdmins, sql);
         }
 
@@ -286,7 +328,6 @@ namespace RetroLab.Forms
                 return;
             }
 
-            // RAPOR MADDE 19: Dört rozet kriterinin tamamı onaylanmadan sertifika verilmez
             if (!chkCritOrigin.Checked || !chkCritExpert.Checked || !chkCritValue.Checked || !chkCritImages.Checked)
             {
                 MessageBox.Show(
@@ -364,7 +405,6 @@ namespace RetroLab.Forms
             }
         }
 
-        // RAPOR MADDE 19: Onaylı sertifikayı iptal etme ve eseri yayından kaldırma
         private void btnRevokeCertificate_Click(object sender, EventArgs e)
         {
             int? id = GetSelectedId(dgvRare);
@@ -445,14 +485,24 @@ namespace RetroLab.Forms
 
         private string GetSelectedRoleCode()
         {
-            if (cmbAdminRole.SelectedIndex == 0) return "User";
-            if (cmbAdminRole.SelectedIndex == 1) return "CuratorAdmin";
-            if (cmbAdminRole.SelectedIndex == 2) return "AuctionAdmin";
-            return "SuperAdmin";
+            switch (cmbAdminRole.SelectedIndex)
+            {
+                case 0: return "User";
+                case 1: return "AuctionAdmin";
+                case 2: return "AccountingAdmin";
+                case 3: return "ModerationAdmin";
+                default: return "SuperAdmin";
+            }
         }
 
         private void btnAddAdmin_Click(object sender, EventArgs e)
         {
+            if (CurrentUser.Role != "SuperAdmin")
+            {
+                MessageBox.Show("Alt admin atama yetkisi yalnızca Ana Admin'e aittir.", "Yetki Engeli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string email = txtAdminEmail.Text.Trim();
             string name = txtAdminName.Text.Trim();
             string pass = txtAdminPass.Text.Trim();
@@ -522,6 +572,12 @@ namespace RetroLab.Forms
 
         private void btnChangeRole_Click(object sender, EventArgs e)
         {
+            if (CurrentUser.Role != "SuperAdmin")
+            {
+                MessageBox.Show("Rol değiştirme yetkisi yalnızca Ana Admin'e aittir.", "Yetki Engeli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             int? id = GetSelectedId(dgvAdmins);
             if (id == null) return;
 
@@ -574,7 +630,14 @@ namespace RetroLab.Forms
                 return;
             }
 
-            bool isAdmin = (currentRole == "SuperAdmin" || currentRole == "CuratorAdmin" || currentRole == "AuctionAdmin");
+            bool isAdmin = (currentRole == "SuperAdmin" || currentRole == "CuratorAdmin" || currentRole == "AuctionAdmin" || currentRole == "AccountingAdmin" || currentRole == "ModerationAdmin");
+
+            if (isAdmin && CurrentUser.Role != "SuperAdmin")
+            {
+                MessageBox.Show("Yönetici yetkisini geri alma işlemi yalnızca Ana Admin tarafından yapılabilir.", "Yetki Engeli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string targetRole = isAdmin ? "User" : "Banned";
             string msg = isAdmin
                 ? "Seçili kişinin yönetici yetkisini alıp standart üyeye düşürmek istiyor musunuz?"

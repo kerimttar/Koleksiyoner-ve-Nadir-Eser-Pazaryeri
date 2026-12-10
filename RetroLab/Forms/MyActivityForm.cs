@@ -14,16 +14,38 @@ namespace RetroLab.Forms
             this.Load += MyActivityForm_Load;
             btnRefresh.Click += btnRefresh_Click;
             btnGoToProduct.Click += btnGoToProduct_Click;
+            dgvOrders.CellDoubleClick += dgvOrders_CellDoubleClick;
         }
 
         private void MyActivityForm_Load(object sender, EventArgs e)
         {
+            ProcessAutoEscrowReleases();
             LoadAllData();
         }
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
+            ProcessAutoEscrowReleases();
             LoadAllData();
+        }
+
+        // RAPOR MADDE 14: Kargoya verildikten sonra 7 gün içinde itiraz edilmezse Escrow otomatik serbest bırakılır
+        private void ProcessAutoEscrowReleases()
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand(@"
+                    UPDATE orders 
+                    SET status = 'Tamamlandı' 
+                    WHERE status = 'Kargoda' 
+                      AND escrow_release_at IS NOT NULL 
+                      AND escrow_release_at <= CURRENT_TIMESTAMP", conn))
+                {
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch { }
         }
 
         private void LoadAllData()
@@ -33,7 +55,7 @@ namespace RetroLab.Forms
             LoadMyBids();
         }
 
-        // 1. GEÇMİŞ SİPARİŞLERİM
+        // 1. GEÇMİŞ SİPARİŞLERİM (Escrow & Kargo Takip Durumu)
         private void LoadMyOrders()
         {
             try
@@ -45,9 +67,9 @@ namespace RetroLab.Forms
                                p.product_id AS ""Ürün ID"",
                                p.title AS ""Ürün Adı"",
                                oi.quantity AS ""Adet"",
-                               oi.unit_price AS ""Birim Fiyat (₺)"",
                                (oi.quantity * oi.unit_price) AS ""Toplam (₺)"",
-                               o.status AS ""Durum"",
+                               o.status AS ""Escrow / Sipariş Durumu"",
+                               COALESCE(o.tracking_number, 'Kargo Bekleniyor') AS ""Kargo Takip No"",
                                o.created_at AS ""Sipariş Tarihi""
                         FROM orders o
                         JOIN order_items oi ON o.order_id = oi.order_id
@@ -116,7 +138,7 @@ namespace RetroLab.Forms
             }
         }
 
-        // 3. MÜZAYEDE TEKLİFLERİM (Pey Geçmişi & Liderlik Durumu)
+        // 3. MÜZAYEDE TEKLİFLERİM
         private void LoadMyBids()
         {
             try
@@ -159,11 +181,79 @@ namespace RetroLab.Forms
             }
         }
 
-        // AKTİF SEKMEDEKİ SEÇİLİ ÜRÜNÜN DETAY SAYFASINI AÇ
+        private void ConfirmDeliveryForSelectedOrder()
+        {
+            if (dgvOrders.SelectedRows.Count == 0) return;
+
+            int orderId = Convert.ToInt32(dgvOrders.SelectedRows[0].Cells["Sipariş No"].Value);
+            string status = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Escrow / Sipariş Durumu"].Value);
+            string title = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Ürün Adı"].Value);
+
+            if (status == "Tamamlandı" || status == "Completed")
+            {
+                MessageBox.Show("Bu siparişin teslimatı zaten onaylanmış ve Escrow ödemesi satıcıya aktarılmıştır.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (status == "Escrow (Güvende)")
+            {
+                MessageBox.Show("Satıcı henüz kargo takip numarası girmemiştir. Kargoya verildikten sonra teslimat onayı verebilirsiniz.", "Kargo Bekleniyor", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var ans = MessageBox.Show(
+                $"#{orderId} numaralı '{title}' siparişini sorunsuz teslim aldığınızı onaylıyor musunuz?\n\nOnayladığınızda Escrow havuzundaki tutar satıcı hesabına aktarılacaktır.",
+                "Teslimat & Escrow Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (ans != DialogResult.Yes) return;
+
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand("UPDATE orders SET status = 'Tamamlandı' WHERE order_id = @oid AND buyer_id = @uid", conn))
+                {
+                    cmd.Parameters.AddWithValue("@oid", orderId);
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                MessageBox.Show("Teslimat onaylandı! Escrow ödemesi satıcıya serbest bırakıldı.", "İşlem Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadMyOrders();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Teslimat onay hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void dgvOrders_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                ConfirmDeliveryForSelectedOrder();
+            }
+        }
+
+        // AKTİF SEKMEDEKİ SEÇİLİ ÜRÜNÜN DETAY SAYFASINI AÇ VEYA TESLİMATI ONAYLA
         private void btnGoToProduct_Click(object sender, EventArgs e)
         {
-            DataGridView activeGrid = null;
+            if (tabControl1.SelectedIndex == 0)
+            {
+                if (dgvOrders.SelectedRows.Count == 0)
+                {
+                    MessageBox.Show("Lütfen listeden bir sipariş seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
+                string status = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Escrow / Sipariş Durumu"].Value);
+                if (status == "Kargoda")
+                {
+                    ConfirmDeliveryForSelectedOrder();
+                    return;
+                }
+            }
+
+            DataGridView activeGrid = null;
             if (tabControl1.SelectedIndex == 0) activeGrid = dgvOrders;
             else if (tabControl1.SelectedIndex == 1) activeGrid = dgvOffers;
             else if (tabControl1.SelectedIndex == 2) activeGrid = dgvBids;

@@ -13,16 +13,17 @@ namespace RetroLab.Forms
         {
             InitializeComponent();
             btnUpdateStock.Click += btnUpdateStock_Click;
+            dgvMyProducts.CellDoubleClick += dgvMyProducts_CellDoubleClick;
+            dgvOffers.CellDoubleClick += dgvOffers_CellDoubleClick;
         }
 
         private void SellerDashboardForm_Load(object sender, EventArgs e)
         {
-            lblTitle.Text = $"Satıcı Paneli - {CurrentUser.FullName}";
+            lblTitle.Text = $"Satıcı Paneli - {CurrentUser.FullName} (İpucu: Satılan ürüne çift tıklayarak Kargo Takip No girebilirsiniz)";
             LoadMyProducts();
             LoadIncomingOffers();
         }
 
-        // Sadece giriş yapan satıcıya ait ürünler
         private void LoadMyProducts()
         {
             try
@@ -30,20 +31,27 @@ namespace RetroLab.Forms
                 using (var conn = DbHelper.GetConnection())
                 {
                     string query = @"
-                        SELECT product_id AS ""ID"",
-                               title AS ""Ürün Adı"",
-                               category AS ""Kategori"",
-                               CASE WHEN COALESCE(sale_type, 'direct') = 'auction' THEN 'Müzayede' ELSE 'Sabit Fiyat' END AS ""Satış Türü"",
-                               price AS ""Fiyat (₺)"",
-                               COALESCE(current_bid, 0) AS ""Güncel Pey (₺)"",
-                               stock AS ""Stok"",
-                               CASE WHEN rare_approved = TRUE THEN 'Nadir Eser (Onaylı)'
-                                    WHEN is_rare_request = TRUE THEN 'Nadir Onayı Bekliyor'
-                                    ELSE 'Standart Ürün' END AS ""Durum"",
-                               certificate_code AS ""Sertifika Kodu""
-                        FROM products
-                        WHERE seller_id = @sid
-                        ORDER BY product_id DESC";
+                        SELECT p.product_id AS ""ID"",
+                               p.title AS ""Ürün Adı"",
+                               p.category AS ""Kategori"",
+                               CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN 'Müzayede' ELSE 'Sabit Fiyat' END AS ""Satış Türü"",
+                               p.price AS ""Fiyat (₺)"",
+                               COALESCE(p.current_bid, 0) AS ""Güncel Pey (₺)"",
+                               p.stock AS ""Stok"",
+                               COALESCE(
+                                   (SELECT o.status || COALESCE(' (' || o.tracking_number || ')', '')
+                                    FROM orders o 
+                                    JOIN order_items oi ON o.order_id = oi.order_id 
+                                    WHERE oi.product_id = p.product_id 
+                                    ORDER BY o.order_id DESC LIMIT 1),
+                                   CASE WHEN p.rare_approved = TRUE THEN 'Nadir Eser (Onaylı)'
+                                        WHEN p.is_rare_request = TRUE THEN 'Nadir Onayı Bekliyor'
+                                        ELSE 'Satışta' END
+                               ) AS ""Durum / Escrow"",
+                               p.certificate_code AS ""Sertifika Kodu""
+                        FROM products p
+                        WHERE p.seller_id = @sid
+                        ORDER BY p.product_id DESC";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
@@ -63,7 +71,6 @@ namespace RetroLab.Forms
             }
         }
 
-        // Satıcının ürünlerine gelen pazarlık tekliflerini listele
         private void LoadIncomingOffers()
         {
             try
@@ -72,6 +79,7 @@ namespace RetroLab.Forms
                 {
                     string query = @"
                         SELECT o.offer_id AS ""Teklif ID"",
+                               p.product_id AS ""Ürün ID"",
                                p.title AS ""Ürün Adı"",
                                u.full_name AS ""Alıcı"",
                                p.price AS ""Liste Fiyatı (₺)"",
@@ -106,7 +114,101 @@ namespace RetroLab.Forms
             }
         }
 
-        // STOK GÜNCELLEME (Sabit fiyatlı ürünler için)
+        // RAPOR MADDE 14: Satıcının Escrow'daki sipariş için Kargo Takip Numarası girmesi
+        private void ShipOrderForProduct(int productId, string productTitle)
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                {
+                    string findOrderSql = @"
+                        SELECT o.order_id, o.status, o.tracking_number
+                        FROM orders o
+                        JOIN order_items oi ON o.order_id = oi.order_id
+                        JOIN products p ON oi.product_id = p.product_id
+                        WHERE p.product_id = @pid AND p.seller_id = @sid
+                        ORDER BY o.order_id DESC LIMIT 1";
+
+                    int orderId = 0;
+                    string orderStatus = null;
+                    string currentTracking = null;
+
+                    using (var cmd = new NpgsqlCommand(findOrderSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@pid", productId);
+                        cmd.Parameters.AddWithValue("@sid", CurrentUser.UserId);
+                        using (var r = cmd.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                orderId = r.GetInt32(0);
+                                orderStatus = r.GetString(1);
+                                currentTracking = r.IsDBNull(2) ? "" : r.GetString(2);
+                            }
+                        }
+                    }
+
+                    if (orderId == 0)
+                    {
+                        MessageBox.Show("Bu ürün için henüz oluşturulmuş bir sipariş bulunmuyor.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    if (orderStatus == "Tamamlandı" || orderStatus == "Completed")
+                    {
+                        MessageBox.Show($"#{orderId} numaralı sipariş zaten teslim edildi ve Escrow ödemesi tamamlandı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    string trackingNo = Microsoft.VisualBasic.Interaction.InputBox(
+                        $"Sipariş #{orderId} ('{productTitle}') için Kargo Takip Numarasını girin:\n(Kargoya verildiğinde alıcının 7 günlük teslimat onay süresi başlar.)",
+                        "Kargo Bilgisi Gir",
+                        string.IsNullOrEmpty(currentTracking) ? "YK-" + DateTime.Now.ToString("yyMMdd") + "-" + orderId : currentTracking);
+
+                    if (string.IsNullOrWhiteSpace(trackingNo)) return;
+
+                    string shipSql = @"
+                        UPDATE orders 
+                        SET status = 'Kargoda',
+                            tracking_number = @track,
+                            shipped_at = CURRENT_TIMESTAMP,
+                            escrow_release_at = CURRENT_TIMESTAMP + INTERVAL '7 days'
+                        WHERE order_id = @oid";
+
+                    using (var upCmd = new NpgsqlCommand(shipSql, conn))
+                    {
+                        upCmd.Parameters.AddWithValue("@track", trackingNo.Trim());
+                        upCmd.Parameters.AddWithValue("@oid", orderId);
+                        upCmd.ExecuteNonQuery();
+                    }
+
+                    MessageBox.Show($"Kargo takip numarası ({trackingNo.Trim()}) kaydedildi! Sipariş 'Kargoda' durumuna güncellendi.", "Kargo Güncellendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadMyProducts();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Kargo bilgisi güncellenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void dgvMyProducts_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            int productId = Convert.ToInt32(dgvMyProducts.Rows[e.RowIndex].Cells["ID"].Value);
+            string title = Convert.ToString(dgvMyProducts.Rows[e.RowIndex].Cells["Ürün Adı"].Value);
+            ShipOrderForProduct(productId, title);
+        }
+
+        private void dgvOffers_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            int productId = Convert.ToInt32(dgvOffers.Rows[e.RowIndex].Cells["Ürün ID"].Value);
+            string title = Convert.ToString(dgvOffers.Rows[e.RowIndex].Cells["Ürün Adı"].Value);
+            ShipOrderForProduct(productId, title);
+        }
+
+        // STOK GÜNCELLEME
         private void btnUpdateStock_Click(object sender, EventArgs e)
         {
             if (dgvMyProducts.SelectedRows.Count == 0)
@@ -159,7 +261,6 @@ namespace RetroLab.Forms
             }
         }
 
-        // Teklif Onayla / Reddet Ortak Metodu
         private void UpdateOfferStatus(string newStatus)
         {
             if (dgvOffers.SelectedRows.Count == 0)
@@ -240,7 +341,6 @@ namespace RetroLab.Forms
             }
             catch (PostgresException pgEx) when (pgEx.SqlState == "23503")
             {
-                // Sipariş veya teklif kaydı varsa fiziksel silme yerine stoğu 0'a çekerek yayından kaldırma seçeneği sun
                 var archiveAnswer = MessageBox.Show(
                     "Bu ürünün geçmiş sipariş/teklif kayıtları bulunduğu için tamamen silinemiyor.\n\nStoğunu 0 yaparak vitrinden (yayından) kaldırmak ister misiniz?",
                     "Yayından Kaldır", MessageBoxButtons.YesNo, MessageBoxIcon.Information);

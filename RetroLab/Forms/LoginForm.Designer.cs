@@ -43,6 +43,7 @@
             this.txtRegName = new System.Windows.Forms.TextBox();
             this.label3 = new System.Windows.Forms.Label();
             this.btnGuestBrowse = new System.Windows.Forms.Button();
+            this.chkKvkk = new System.Windows.Forms.CheckBox();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.SuspendLayout();
@@ -106,6 +107,7 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.chkKvkk);
             this.groupBox2.Controls.Add(this.btnRegister);
             this.groupBox2.Controls.Add(this.txtRegPass);
             this.groupBox2.Controls.Add(this.txtRegEmail);
@@ -113,16 +115,16 @@
             this.groupBox2.Controls.Add(this.label4);
             this.groupBox2.Controls.Add(this.txtRegName);
             this.groupBox2.Controls.Add(this.label3);
-            this.groupBox2.Location = new System.Drawing.Point(499, 12);
+            this.groupBox2.Location = new System.Drawing.Point(581, 12);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(321, 429);
+            this.groupBox2.Size = new System.Drawing.Size(478, 429);
             this.groupBox2.TabIndex = 1;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Kayıt Ol";
             // 
             // btnRegister
             // 
-            this.btnRegister.Location = new System.Drawing.Point(103, 281);
+            this.btnRegister.Location = new System.Drawing.Point(172, 281);
             this.btnRegister.Name = "btnRegister";
             this.btnRegister.Size = new System.Drawing.Size(138, 76);
             this.btnRegister.TabIndex = 6;
@@ -181,18 +183,28 @@
             // 
             // btnGuestBrowse
             // 
-            this.btnGuestBrowse.Location = new System.Drawing.Point(338, 182);
+            this.btnGuestBrowse.Location = new System.Drawing.Point(372, 182);
             this.btnGuestBrowse.Name = "btnGuestBrowse";
             this.btnGuestBrowse.Size = new System.Drawing.Size(143, 75);
             this.btnGuestBrowse.TabIndex = 2;
             this.btnGuestBrowse.Text = "Giriş Yapmadan Vitrini Gez (Ziyaretçi)";
             this.btnGuestBrowse.UseVisualStyleBackColor = true;
             // 
+            // chkKvkk
+            // 
+            this.chkKvkk.AutoSize = true;
+            this.chkKvkk.Location = new System.Drawing.Point(20, 239);
+            this.chkKvkk.Name = "chkKvkk";
+            this.chkKvkk.Size = new System.Drawing.Size(443, 20);
+            this.chkKvkk.TabIndex = 7;
+            this.chkKvkk.Text = "Kullanım koşullarını ve KVKK aydınlatma metnini okudum, onaylıyorum.";
+            this.chkKvkk.UseVisualStyleBackColor = true;
+            // 
             // LoginForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(832, 453);
+            this.ClientSize = new System.Drawing.Size(1071, 453);
             this.Controls.Add(this.btnGuestBrowse);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
@@ -226,5 +238,6 @@
         private System.Windows.Forms.TextBox txtRegName;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button btnGuestBrowse;
+        private System.Windows.Forms.CheckBox chkKvkk;
     }
 }

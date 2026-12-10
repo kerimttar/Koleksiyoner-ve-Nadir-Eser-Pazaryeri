@@ -35,6 +35,22 @@ namespace RetroLab.Forms
             btnCheckout.Enabled = CartManager.Items.Count > 0;
         }
 
+        private void ReleaseProductLock(int productId)
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand(
+                    "UPDATE products SET locked_by = NULL, lock_expires_at = NULL WHERE product_id = @pid AND locked_by = @uid", conn))
+                {
+                    cmd.Parameters.AddWithValue("@pid", productId);
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch { }
+        }
+
         private void btnRemoveItem_Click(object sender, EventArgs e)
         {
             if (dgvCart.SelectedRows.Count == 0) return;
@@ -43,6 +59,7 @@ namespace RetroLab.Forms
             var item = CartManager.Items.FirstOrDefault(x => x.ProductId == prodId);
             if (item != null)
             {
+                ReleaseProductLock(prodId);
                 CartManager.Items.Remove(item);
                 RefreshCart();
             }
@@ -50,6 +67,10 @@ namespace RetroLab.Forms
 
         private void btnClearCart_Click(object sender, EventArgs e)
         {
+            foreach (var item in CartManager.Items)
+            {
+                ReleaseProductLock(item.ProductId);
+            }
             CartManager.Clear();
             RefreshCart();
         }
@@ -67,8 +88,11 @@ namespace RetroLab.Forms
                 {
                     try
                     {
-                        // 1. Ana siparişi orders tablosuna ekle ve oluşan order_id'yi al
-                        string orderSql = "INSERT INTO orders (buyer_id, total_amount, status) VALUES (@buyer, @total, 'Completed') RETURNING order_id";
+                        // 1. Ana siparişi Escrow (Güvende) statüsünde oluştur ve 3 günlük kargolama süresi tanımla
+                        string orderSql = @"
+                            INSERT INTO orders (buyer_id, total_amount, status, ship_deadline) 
+                            VALUES (@buyer, @total, 'Escrow (Güvende)', CURRENT_TIMESTAMP + INTERVAL '3 days') 
+                            RETURNING order_id";
                         int orderId;
                         using (var cmdOrder = new NpgsqlCommand(orderSql, conn, trans))
                         {
@@ -77,7 +101,7 @@ namespace RetroLab.Forms
                             orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
                         }
 
-                        // 2. Sepetteki her ürünü order_items tablosuna yaz, stok düş ve teklifleri güncelle
+                        // 2. Sepetteki her ürünü order_items tablosuna yaz, stok düş, kilidi temizle ve teklifleri güncelle
                         foreach (var item in CartManager.Items)
                         {
                             string itemSql = "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (@oid, @pid, @qty, @price)";
@@ -90,17 +114,24 @@ namespace RetroLab.Forms
                                 cmdItem.ExecuteNonQuery();
                             }
 
-                            string stockSql = "UPDATE products SET stock = stock - @qty WHERE product_id = @pid AND stock >= @qty";
+                            string stockSql = @"
+                                UPDATE products 
+                                SET stock = stock - @qty,
+                                    locked_by = NULL,
+                                    lock_expires_at = NULL
+                                WHERE product_id = @pid 
+                                  AND stock >= @qty
+                                  AND (locked_by IS NULL OR locked_by = @buyer OR lock_expires_at <= CURRENT_TIMESTAMP)";
                             using (var cmdStock = new NpgsqlCommand(stockSql, conn, trans))
                             {
                                 cmdStock.Parameters.AddWithValue("@qty", item.Quantity);
                                 cmdStock.Parameters.AddWithValue("@pid", item.ProductId);
+                                cmdStock.Parameters.AddWithValue("@buyer", CurrentUser.UserId);
                                 int affected = cmdStock.ExecuteNonQuery();
                                 if (affected == 0)
-                                    throw new Exception($"'{item.Title}' ürünü için yeterli stok kalmadı!");
+                                    throw new Exception($"'{item.Title}' ürünü için stok kalmadı veya ödeme kilidi süresi doldu!");
                             }
 
-                            // Varsa bu ürün için onaylanmış pazarlık teklifini 'used' yap
                             string offerSql = "UPDATE offers SET status = 'used' WHERE product_id = @pid AND buyer_id = @buyer AND status = 'accepted'";
                             using (var cmdOffer = new NpgsqlCommand(offerSql, conn, trans))
                             {
@@ -109,7 +140,6 @@ namespace RetroLab.Forms
                                 cmdOffer.ExecuteNonQuery();
                             }
 
-                            // RAPOR MADDE 12: Ürün tükendiyse diğer alıcıların bekleyen tekliflerini iptal et
                             string cancelOthersSql = @"
                                 UPDATE offers SET status = 'rejected' 
                                 WHERE product_id = @pid 
@@ -124,7 +154,9 @@ namespace RetroLab.Forms
 
                         trans.Commit();
                         CartManager.Clear();
-                        MessageBox.Show($"Siparişiniz başarıyla oluşturuldu! (Sipariş No: #{orderId})", "Sipariş Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(
+                            $"Ödemeniz Escrow (Güvende) havuzuna alındı! (Sipariş No: #{orderId})\nSatıcının 3 iş günü içinde kargo takip numarası girmesi beklenmektedir.",
+                            "Sipariş Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Close();
                     }
                     catch

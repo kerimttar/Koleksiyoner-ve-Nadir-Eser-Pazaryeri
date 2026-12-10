@@ -13,12 +13,15 @@ namespace RetroLab.Forms
         private int _sellerId;
         private string _title;
         private decimal _price;
+        private decimal _startingPrice;
         private int _stock;
         private bool _hasDiscount = false;
 
         // Müzayede değişkenleri
         private string _saleType = "direct";
         private decimal _currentBid = 0;
+        private decimal _highestMaxBid = 0;
+        private decimal? _reservePrice = null;
         private int? _highestBidderId = null;
         private DateTime? _auctionEndTime = null;
         private DateTime? _initialEndTime = null;
@@ -61,7 +64,17 @@ namespace RetroLab.Forms
         private void UpdateAuctionLabels()
         {
             decimal minNextBid = _currentBid + GetMinBidIncrement(_currentBid);
-            lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺  |  En Az Yeni Pey: {minNextBid:N2} ₺";
+            string reserveInfo = "";
+            if (_reservePrice.HasValue && _reservePrice.Value > 0)
+            {
+                reserveInfo = _currentBid >= _reservePrice.Value ? " | Rezerv: Aşıldı" : " | Rezerv: Bekleniyor";
+            }
+
+            string myMaxInfo = (!IsGuest && _highestBidderId == CurrentUser.UserId && _highestMaxBid > _currentBid)
+                ? $" (Oto-Üst Limitiniz: {_highestMaxBid:N2} ₺)"
+                : "";
+
+            lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺{myMaxInfo} | En Az Yeni Pey: {minNextBid:N2} ₺{reserveInfo}";
         }
 
         private void LoadProductDetail()
@@ -86,7 +99,9 @@ namespace RetroLab.Forms
                                p.origin_country,
                                p.estimated_value,
                                p.seller_id,
-                               p.initial_end_time
+                               p.initial_end_time,
+                               p.reserve_price,
+                               COALESCE(p.highest_max_bid, 0) AS highest_max_bid
                         FROM products p
                         JOIN users u ON p.seller_id = u.user_id
                         WHERE p.product_id = @id";
@@ -104,6 +119,7 @@ namespace RetroLab.Forms
                                 string desc = reader.IsDBNull(1) ? "Açıklama yok." : reader.GetString(1);
                                 string cat = reader.GetString(2);
                                 decimal listPrice = reader.GetDecimal(3);
+                                _startingPrice = listPrice;
                                 _stock = reader.GetInt32(4);
                                 _isRareApproved = reader.GetBoolean(5);
                                 _storeName = reader.GetString(6);
@@ -118,6 +134,10 @@ namespace RetroLab.Forms
                                 _estimatedValue = reader.IsDBNull(15) ? (decimal?)null : reader.GetDecimal(15);
                                 _sellerId = reader.GetInt32(16);
                                 _initialEndTime = reader.IsDBNull(17) ? _auctionEndTime : reader.GetDateTime(17);
+                                _reservePrice = reader.IsDBNull(18) ? (decimal?)null : reader.GetDecimal(18);
+                                _highestMaxBid = reader.GetDecimal(19);
+
+                                if (_highestMaxBid <= 0) _highestMaxBid = _currentBid;
 
                                 LoadProductImage(imagePath);
 
@@ -206,7 +226,8 @@ namespace RetroLab.Forms
             {
                 if (_currentBid <= 0) _currentBid = _price;
 
-                lblPrice.Text = $"Başlangıç Fiyatı: {_price:N2} ₺";
+                decimal depositAmount = Math.Round(_startingPrice * 0.10m, 2);
+                lblPrice.Text = $"Başlangıç: {_startingPrice:N2} ₺ (Katılım Teminatı %10: {depositAmount:N2} ₺)";
                 UpdateAuctionLabels();
 
                 nudQuantity.Visible = false;
@@ -264,6 +285,14 @@ namespace RetroLab.Forms
                 return;
             }
 
+            // RAPOR MADDE 25: Gizli rezerv fiyat kontrolü
+            if (_reservePrice.HasValue && _reservePrice.Value > 0 && _currentBid < _reservePrice.Value)
+            {
+                lblRemainingTime.Text = "Müzayede Sona Erdi (Gizli Rezerv Fiyata Ulaşılamadı)";
+                btnAddToCart.Visible = false;
+                return;
+            }
+
             if (!IsGuest && _highestBidderId.HasValue && _highestBidderId.Value == CurrentUser.UserId)
             {
                 lblRemainingTime.Text = "Tebrikler! Müzayedeyi Kazandınız!";
@@ -296,7 +325,7 @@ namespace RetroLab.Forms
             }
         }
 
-        // MÜZAYEDEYE PEY SÜRME (Kademeli Artış + Son 5 Dakika Uzatma / Maks 2 Saat)
+        // MÜZAYEDEYE PEY SÜRME (%10 Teminat Blokesi + Gizli Otomatik Teklif Motoru + Son 5 Dk Uzatma)
         private void btnPlaceBid_Click(object sender, EventArgs e)
         {
             if (IsGuest)
@@ -309,59 +338,155 @@ namespace RetroLab.Forms
             decimal minIncrement = GetMinBidIncrement(_currentBid);
             decimal minRequired = _currentBid + minIncrement;
 
-            if (!decimal.TryParse(txtBidAmount.Text.Trim(), out decimal yeniPey) || yeniPey < minRequired)
+            if (!decimal.TryParse(txtBidAmount.Text.Trim(), out decimal userMaxBid) || userMaxBid < minRequired)
             {
                 MessageBox.Show(
-                    $"Kademeli artış kuralına göre en az {minIncrement:N2} ₺ artış yapmalısınız.\nVerebileceğiniz minimum pey: {minRequired:N2} ₺",
+                    $"Kademeli artış kuralına göre en az {minIncrement:N2} ₺ artış yapmalısınız.\nVerebileceğiniz minimum pey (veya oto-üst limit): {minRequired:N2} ₺",
                     "Yetersiz Pey Tutarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
-            }
-
-            // RAPOR MADDE 24: Son 5 dakika içinde geçerli pey gelirse müzayede +5 dakika uzar (toplam en çok 2 saat)
-            bool extended = false;
-            bool maxExtensionReached = false;
-            DateTime newEndTime = _auctionEndTime ?? DateTime.Now;
-
-            if (_auctionEndTime.HasValue && (_auctionEndTime.Value - DateTime.Now).TotalMinutes <= 5)
-            {
-                DateTime baseEnd = _initialEndTime ?? _auctionEndTime.Value;
-                DateTime maxAllowedEnd = baseEnd.AddHours(2);
-
-                if (_auctionEndTime.Value < maxAllowedEnd)
-                {
-                    newEndTime = _auctionEndTime.Value.AddMinutes(5);
-                    if (newEndTime > maxAllowedEnd) newEndTime = maxAllowedEnd;
-                    extended = true;
-                }
-                else
-                {
-                    maxExtensionReached = true;
-                }
             }
 
             try
             {
                 using (var conn = DbHelper.GetConnection())
                 {
+                    // 1. RAPOR MADDE 23: İlk kez katılıyorsa %10 Katılım Teminatı Blokesi onayı al
+                    bool hasDeposit = false;
+                    using (var chkDep = new NpgsqlCommand("SELECT COUNT(1) FROM auction_deposits WHERE product_id = @pid AND user_id = @uid", conn))
+                    {
+                        chkDep.Parameters.AddWithValue("@pid", _productId);
+                        chkDep.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                        hasDeposit = Convert.ToInt64(chkDep.ExecuteScalar()) > 0;
+                    }
+
+                    decimal depositAmount = Math.Round(_startingPrice * 0.10m, 2);
+                    if (!hasDeposit)
+                    {
+                        var depConfirm = MessageBox.Show(
+                            $"Müzayede katılım kuralı gereği başlangıç fiyatının %10'u ({depositAmount:N2} ₺) tutarında geçici teminat blokesi uygulanacaktır.\n" +
+                            "Kazanamazsanız teminatınız otomatik iade edilir. Onaylıyor musunuz?",
+                            "Katılım Teminatı Blokesi (%10)", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                        if (depConfirm != DialogResult.Yes) return;
+                    }
+
+                    // 2. RAPOR MADDE 24: Son 5 dakika içinde geçerli pey gelirse müzayede +5 dakika uzar (toplam en çok 2 saat)
+                    bool extended = false;
+                    bool maxExtensionReached = false;
+                    DateTime newEndTime = _auctionEndTime ?? DateTime.Now;
+
+                    if (_auctionEndTime.HasValue && (_auctionEndTime.Value - DateTime.Now).TotalMinutes <= 5)
+                    {
+                        DateTime baseEnd = _initialEndTime ?? _auctionEndTime.Value;
+                        DateTime maxAllowedEnd = baseEnd.AddHours(2);
+
+                        if (_auctionEndTime.Value < maxAllowedEnd)
+                        {
+                            newEndTime = _auctionEndTime.Value.AddMinutes(5);
+                            if (newEndTime > maxAllowedEnd) newEndTime = maxAllowedEnd;
+                            extended = true;
+                        }
+                        else
+                        {
+                            maxExtensionReached = true;
+                        }
+                    }
+
+                    // 3. RAPOR MADDE 23 & 24: Gizli Üst Limitli Otomatik Teklif (Proxy Bidding) Hesabı
+                    int newLeaderId;
+                    decimal newVisibleBid;
+                    decimal newLeaderMaxBid;
+                    string resultExplanation;
+
+                    if (!_highestBidderId.HasValue)
+                    {
+                        // İlk teklif: Görünen pey minimum artış kadar olur, fazlası gizli üst limit olarak saklanır
+                        newLeaderId = CurrentUser.UserId;
+                        newVisibleBid = minRequired;
+                        newLeaderMaxBid = userMaxBid;
+                        resultExplanation = userMaxBid > minRequired
+                            ? $"Peyiniz {newVisibleBid:N2} ₺ olarak işlendi! ({userMaxBid:N2} ₺ gizli üst limitiniz aktif edildi.)"
+                            : $"Peyiniz {newVisibleBid:N2} ₺ olarak başarıyla kaydedildi!";
+                    }
+                    else if (_highestBidderId.Value == CurrentUser.UserId)
+                    {
+                        // Mevcut lider kendi gizli üst limitini güncelliyor
+                        newLeaderId = CurrentUser.UserId;
+                        newVisibleBid = _currentBid;
+                        newLeaderMaxBid = Math.Max(_highestMaxBid, userMaxBid);
+                        resultExplanation = $"Liderliğiniz devam ediyor. Otomatik teklif üst limitiniz {newLeaderMaxBid:N2} ₺ olarak güncellendi!";
+                    }
+                    else
+                    {
+                        // Farklı bir kullanıcı teklif veriyor -> mevcut liderin gizli üst limiti ile karşılaştır
+                        if (userMaxBid > _highestMaxBid)
+                        {
+                            // Yeni teklif sahibi mevcut liderin gizli limitini geçti
+                            newLeaderId = CurrentUser.UserId;
+                            decimal stepOverPrev = _highestMaxBid + GetMinBidIncrement(_highestMaxBid);
+                            newVisibleBid = Math.Min(userMaxBid, Math.Max(minRequired, stepOverPrev));
+                            newLeaderMaxBid = userMaxBid;
+                            resultExplanation = $"Önceki liderin otomatik teklif limitini geçtiniz! Güncel lider teklifiniz: {newVisibleBid:N2} ₺";
+                        }
+                        else
+                        {
+                            // Mevcut liderin gizli otomatik teklifi yeni teklifi karşıladı!
+                            newLeaderId = _highestBidderId.Value;
+                            decimal autoReply = userMaxBid + GetMinBidIncrement(userMaxBid);
+                            newVisibleBid = Math.Min(_highestMaxBid, autoReply);
+                            newLeaderMaxBid = _highestMaxBid;
+                            resultExplanation = $"Mevcut liderin gizli otomatik teklif limiti devreye girdi ve fiyatı {newVisibleBid:N2} ₺ seviyesine çıkardı!";
+                        }
+                    }
+
                     using (var trans = conn.BeginTransaction())
                     {
-                        string insertBid = "INSERT INTO bids (product_id, bidder_id, bid_amount) VALUES (@pid, @uid, @amount)";
-                        using (var cmd1 = new NpgsqlCommand(insertBid, conn, trans))
+                        if (!hasDeposit)
+                        {
+                            string insDep = "INSERT INTO auction_deposits (product_id, user_id, deposit_amount, status) VALUES (@pid, @uid, @dep, 'Blocked')";
+                            using (var cmdDep = new NpgsqlCommand(insDep, conn, trans))
+                            {
+                                cmdDep.Parameters.AddWithValue("@pid", _productId);
+                                cmdDep.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                                cmdDep.Parameters.AddWithValue("@dep", depositAmount);
+                                cmdDep.ExecuteNonQuery();
+                            }
+                        }
+
+                        // Kullanıcının verdiği pey kaydı
+                        string insertUserBid = "INSERT INTO bids (product_id, bidder_id, bid_amount, max_auto_bid, is_auto_bid) VALUES (@pid, @uid, @amount, @maxBid, FALSE)";
+                        using (var cmd1 = new NpgsqlCommand(insertUserBid, conn, trans))
                         {
                             cmd1.Parameters.AddWithValue("@pid", _productId);
                             cmd1.Parameters.AddWithValue("@uid", CurrentUser.UserId);
-                            cmd1.Parameters.AddWithValue("@amount", yeniPey);
+                            cmd1.Parameters.AddWithValue("@amount", Math.Min(userMaxBid, newVisibleBid));
+                            cmd1.Parameters.AddWithValue("@maxBid", userMaxBid);
                             cmd1.ExecuteNonQuery();
                         }
 
+                        // Eğer önceki liderin otomatik teklifi karşı pey ürettiyse onu da geçmişe yaz
+                        if (newLeaderId != CurrentUser.UserId)
+                        {
+                            string insertAutoBid = "INSERT INTO bids (product_id, bidder_id, bid_amount, max_auto_bid, is_auto_bid) VALUES (@pid, @leaderId, @amount, @maxBid, TRUE)";
+                            using (var cmdAuto = new NpgsqlCommand(insertAutoBid, conn, trans))
+                            {
+                                cmdAuto.Parameters.AddWithValue("@pid", _productId);
+                                cmdAuto.Parameters.AddWithValue("@leaderId", newLeaderId);
+                                cmdAuto.Parameters.AddWithValue("@amount", newVisibleBid);
+                                cmdAuto.Parameters.AddWithValue("@maxBid", newLeaderMaxBid);
+                                cmdAuto.ExecuteNonQuery();
+                            }
+                        }
+
                         string updateProd = extended
-                            ? "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid, auction_end_time = @endTime WHERE product_id = @pid"
-                            : "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid WHERE product_id = @pid";
+                            ? "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid, highest_max_bid = @maxBid, auction_end_time = @endTime WHERE product_id = @pid"
+                            : "UPDATE products SET current_bid = @amount, highest_bidder_id = @uid, highest_max_bid = @maxBid WHERE product_id = @pid";
 
                         using (var cmd2 = new NpgsqlCommand(updateProd, conn, trans))
                         {
-                            cmd2.Parameters.AddWithValue("@amount", yeniPey);
-                            cmd2.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                            cmd2.Parameters.AddWithValue("@amount", newVisibleBid);
+                            cmd2.Parameters.AddWithValue("@uid", newLeaderId);
+                            cmd2.Parameters.AddWithValue("@maxBid", newLeaderMaxBid);
                             cmd2.Parameters.AddWithValue("@pid", _productId);
                             if (extended) cmd2.Parameters.AddWithValue("@endTime", newEndTime);
                             cmd2.ExecuteNonQuery();
@@ -369,21 +494,22 @@ namespace RetroLab.Forms
 
                         trans.Commit();
                     }
+
+                    _currentBid = newVisibleBid;
+                    _highestBidderId = newLeaderId;
+                    _highestMaxBid = newLeaderMaxBid;
+                    if (extended) _auctionEndTime = newEndTime;
+
+                    UpdateAuctionLabels();
+                    txtBidAmount.Clear();
+
+                    if (extended)
+                        resultExplanation += "\n(Son 5 dakika içinde teklif geldiği için müzayede süresi +5 dakika uzatıldı.)";
+                    else if (maxExtensionReached)
+                        resultExplanation += "\n(Maksimum 2 saatlik uzatma sınırına ulaşıldığı için süre uzatılmadı.)";
+
+                    MessageBox.Show(resultExplanation, "Canlı Müzayede", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-
-                _currentBid = yeniPey;
-                _highestBidderId = CurrentUser.UserId;
-                if (extended) _auctionEndTime = newEndTime;
-
-                UpdateAuctionLabels();
-                txtBidAmount.Clear();
-
-                string infoMsg = extended
-                    ? "Peyiniz kaydedildi! Son 5 dakika içinde teklif geldiği için müzayede süresi +5 dakika uzatıldı."
-                    : (maxExtensionReached
-                        ? "Peyiniz kaydedildi! (Maksimum 2 saatlik uzatma sınırına ulaşıldığı için süre uzatılmadı.)"
-                        : "Peyiniz başarıyla kaydedildi!");
-                MessageBox.Show(infoMsg, "Canlı Müzayede", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -447,6 +573,44 @@ namespace RetroLab.Forms
 
             int qty = _hasDiscount ? 1 : (int)nudQuantity.Value;
 
+            // RAPOR MADDE 12: Tekil ürünlerde (stok == 1) 15 dakikalık ödeme kilidi kontrolü ve ataması
+            if (_stock == 1)
+            {
+                try
+                {
+                    using (var conn = DbHelper.GetConnection())
+                    {
+                        string lockSql = @"
+                            UPDATE products
+                            SET locked_by = @uid,
+                                lock_expires_at = CURRENT_TIMESTAMP + INTERVAL '15 minutes'
+                            WHERE product_id = @pid
+                              AND stock = 1
+                              AND (locked_by IS NULL OR locked_by = @uid OR lock_expires_at <= CURRENT_TIMESTAMP)";
+
+                        using (var cmd = new NpgsqlCommand(lockSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                            cmd.Parameters.AddWithValue("@pid", _productId);
+                            int locked = cmd.ExecuteNonQuery();
+
+                            if (locked == 0)
+                            {
+                                MessageBox.Show(
+                                    "Bu tekil ürün şu anda başka bir alıcının sepetinde 15 dakikalık ödeme kilidi altındadır.\nÖdeme tamamlanmazsa süre sonunda tekrar erişilebilir olacaktır.",
+                                    "Ödeme Kilidi Aktif", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                return;
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ödeme kilidi kontrolünde hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+            }
+
             CartManager.AddItem(new CartItem
             {
                 ProductId = _productId,
@@ -456,8 +620,9 @@ namespace RetroLab.Forms
                 MaxStock = _hasDiscount ? 1 : _stock
             });
 
-            MessageBox.Show($"{_title} ({qty} adet) sepete eklendi!", "Sepet", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            string lockNotice = _stock == 1 ? "\n(Tekil eser olduğu için ürün 15 dakika boyunca sizin adınıza kilitlendi.)" : "";
+            MessageBox.Show($"{_title} ({qty} adet) sepete eklendi!{lockNotice}", "Sepet", MessageBoxButtons.OK, MessageBoxIcon.Information);
             this.Close();
         }
-    }
+        }
 }

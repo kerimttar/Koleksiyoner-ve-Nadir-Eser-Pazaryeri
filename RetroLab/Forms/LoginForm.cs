@@ -93,7 +93,6 @@ namespace RetroLab.Forms
                                 }
                                 else if (storedHash == pass)
                                 {
-                                    // Eski test hesapları (1234) ilk girişte otomatik SHA-256'ya yükseltilir
                                     authenticated = true;
                                     needsMigration = true;
                                 }
@@ -131,7 +130,11 @@ namespace RetroLab.Forms
 
                     MessageBox.Show($"Hoş geldin, {CurrentUser.FullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    if (CurrentUser.Role == "SuperAdmin" || CurrentUser.Role == "CuratorAdmin" || CurrentUser.Role == "AuctionAdmin")
+                    if (CurrentUser.Role == "SuperAdmin" ||
+                        CurrentUser.Role == "CuratorAdmin" ||
+                        CurrentUser.Role == "AuctionAdmin" ||
+                        CurrentUser.Role == "AccountingAdmin" ||
+                        CurrentUser.Role == "ModerationAdmin")
                     {
                         AdminPanelForm adminForm = new AdminPanelForm();
                         adminForm.Show();
@@ -150,7 +153,7 @@ namespace RetroLab.Forms
             }
         }
 
-        // KAYIT OL BUTONU
+        // KAYIT OL BUTONU (RAPOR EKRAN 1 & BÖLÜM 10: KVKK Onayı Zorunlu)
         private void btnRegister_Click(object sender, EventArgs e)
         {
             string fullName = txtRegName.Text.Trim();
@@ -166,6 +169,12 @@ namespace RetroLab.Forms
             if (!email.Contains("@") || !email.Contains("."))
             {
                 MessageBox.Show("Lütfen geçerli bir e-posta adresi girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!chkKvkk.Checked)
+            {
+                MessageBox.Show("Kayıt olabilmek için Kullanım Koşulları ve KVKK aydınlatma metnini onaylamalısınız!", "KVKK Onayı Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -189,6 +198,7 @@ namespace RetroLab.Forms
                 txtRegName.Clear();
                 txtRegEmail.Clear();
                 txtRegPass.Clear();
+                chkKvkk.Checked = false;
             }
             catch (PostgresException pgEx) when (pgEx.SqlState == "23505")
             {

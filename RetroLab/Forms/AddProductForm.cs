@@ -66,14 +66,16 @@ namespace RetroLab.Forms
 
             File.Copy(_selectedSourceImagePath, destFullPath, true);
 
-            // Veritabanına göreli (relative) yol kaydediyoruz ki proje başka bilgisayara taşınınca bozulmasın
             return Path.Combine("ProductImages", uniqueFileName);
         }
 
-        private void cmbSaleType_SelectedIndexChanged(object sender, EventArgs e)
+        private void UpdateFieldStates()
         {
             bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
+
             numAuctionHours.Enabled = isAuction;
+            numAuctionHours.Visible = isAuction;
+
             if (isAuction)
             {
                 nudStock.Value = 1;
@@ -83,12 +85,25 @@ namespace RetroLab.Forms
             {
                 nudStock.Enabled = true;
             }
+
+            txtOrigin.Enabled = chkRare.Checked;
+            // Nadir eser onayında tahmini değer, müzayedede ise opsiyonel gizli rezerv fiyat olarak kullanılır
+            nudEstimated.Enabled = chkRare.Checked || isAuction;
+        }
+
+        private void cmbSaleType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateFieldStates();
+        }
+
+        private void cmbSaleType_SelectedIndexChanged_1(object sender, EventArgs e)
+        {
+            UpdateFieldStates();
         }
 
         private void chkRare_CheckedChanged(object sender, EventArgs e)
         {
-            txtOrigin.Enabled = chkRare.Checked;
-            nudEstimated.Enabled = chkRare.Checked;
+            UpdateFieldStates();
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -117,9 +132,22 @@ namespace RetroLab.Forms
             }
 
             bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
+            decimal? reservePrice = null;
+
+            if (isAuction && nudEstimated.Value > 0)
+            {
+                if (nudEstimated.Value < nudPrice.Value)
+                {
+                    MessageBox.Show("Gizli rezerv fiyat, müzayede başlangıç fiyatından düşük olamaz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                reservePrice = nudEstimated.Value;
+            }
+
             string saleType = isAuction ? "auction" : "direct";
             decimal currentBid = isAuction ? nudPrice.Value : 0;
-            object endTime = isAuction ? (object)DateTime.Now.AddHours((int)numAuctionHours.Value) : DBNull.Value;
+            DateTime? auctionEnd = isAuction ? DateTime.Now.AddHours((int)numAuctionHours.Value) : (DateTime?)null;
+            object endTimeObj = auctionEnd.HasValue ? (object)auctionEnd.Value : DBNull.Value;
 
             try
             {
@@ -131,11 +159,11 @@ namespace RetroLab.Forms
                         INSERT INTO products
                             (seller_id, title, description, category, price, stock,
                              is_rare_request, rare_approved, origin_country, estimated_value,
-                             sale_type, current_bid, auction_end_time, image_path)
+                             sale_type, current_bid, auction_end_time, initial_end_time, reserve_price, image_path)
                         VALUES
                             (@sid, @title, @desc, @cat, @price, @stock,
                              @rare, FALSE, @origin, @est,
-                             @saleType, @currentBid, @endTime, @imgPath)";
+                             @saleType, @currentBid, @endTime, @initEndTime, @reservePrice, @imgPath)";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
@@ -153,14 +181,17 @@ namespace RetroLab.Forms
                         cmd.Parameters.AddWithValue("@est", chkRare.Checked && nudEstimated.Value > 0 ? (object)nudEstimated.Value : DBNull.Value);
                         cmd.Parameters.AddWithValue("@saleType", saleType);
                         cmd.Parameters.AddWithValue("@currentBid", currentBid);
-                        cmd.Parameters.AddWithValue("@endTime", endTime);
+                        cmd.Parameters.AddWithValue("@endTime", endTimeObj);
+                        cmd.Parameters.AddWithValue("@initEndTime", endTimeObj);
+                        cmd.Parameters.AddWithValue("@reservePrice", reservePrice.HasValue ? (object)reservePrice.Value : DBNull.Value);
                         cmd.Parameters.AddWithValue("@imgPath", string.IsNullOrEmpty(savedRelativeImagePath) ? (object)DBNull.Value : savedRelativeImagePath);
                         cmd.ExecuteNonQuery();
                     }
                 }
 
+                string reserveText = reservePrice.HasValue ? $" (Gizli Rezerv: {reservePrice.Value:N2} ₺)" : "";
                 string msg = isAuction
-                    ? $"Ürün {(int)numAuctionHours.Value} saatlik müzayede olarak yayına alındı!"
+                    ? $"Ürün {(int)numAuctionHours.Value} saatlik müzayede olarak yayına alındı!{reserveText}"
                     : (chkRare.Checked ? "Ürün eklendi. Nadir eser başvurunuz kürator onayına gönderildi." : "Ürün başarıyla eklendi!");
 
                 MessageBox.Show(msg, "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -171,24 +202,6 @@ namespace RetroLab.Forms
             catch (Exception ex)
             {
                 MessageBox.Show("Ürün eklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void cmbSaleType_SelectedIndexChanged_1(object sender, EventArgs e)
-        {
-            bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
-
-            numAuctionHours.Enabled = isAuction;
-            numAuctionHours.Visible = isAuction;
-
-            if (isAuction)
-            {
-                nudStock.Value = 1;
-                nudStock.Enabled = false;
-            }
-            else
-            {
-                nudStock.Enabled = true;
             }
         }
     }
