@@ -16,7 +16,9 @@ namespace RetroLab
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            AutomationEngine.Start();
             Application.Run(new Forms.LoginForm());
+
         }
     }
 }

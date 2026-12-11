@@ -10,22 +10,55 @@ namespace RetroLab.Forms
     public partial class AddProductFormcs : Form
     {
         private string _selectedSourceImagePath = null;
+        private Label _lblAuctionStart;
+        private DateTimePicker _dtpAuctionStart;
 
         public AddProductFormcs()
         {
             InitializeComponent();
+            InitializeAuctionScheduleControls();
+
             btnSelectImage.Click += btnSelectImage_Click;
             var tip = new ToolTip();
-            tip.SetToolTip(nudEstimated, "Nadir eserde Tahmini Değer; Müzayedede opsiyonel Gizli Rezerv Fiyat olarak kullanılır (0 = Rezervsiz).");
+            tip.SetToolTip(nudReservePrice, "Müzayede sonunda bu tutara ulaşılmazsa ürün otomatik satılmaz; karar satıcıya bırakılır (0 = Rezervsiz).");
+            tip.SetToolTip(nudEstimated, "Nadir eser başvurularında ekspertiz için tahmini piyasa değeri.");
+            tip.SetToolTip(_dtpAuctionStart, "Ekspertiz onaylı açık artırmalar için ileri tarihli müzayede başlangıç zamanını takvime alabilirsiniz.");
+        }
+
+        private void InitializeAuctionScheduleControls()
+        {
+            _lblAuctionStart = new Label
+            {
+                Text = "Müzayede Başlangıç Takvimi:",
+                AutoSize = true,
+                ForeColor = Color.FromArgb(40, 40, 60),
+                Location = new Point(nudReservePrice.Left, nudReservePrice.Bottom + 8),
+                Visible = false
+            };
+
+            _dtpAuctionStart = new DateTimePicker
+            {
+                Format = DateTimePickerFormat.Custom,
+                CustomFormat = "dd.MM.yyyy HH:mm",
+                Value = DateTime.Now,
+                MinDate = DateTime.Now.AddMinutes(-5),
+                Width = 175,
+                Location = new Point(nudReservePrice.Left, _lblAuctionStart.Bottom + 18),
+                Visible = false
+            };
+
+            Control parent = nudReservePrice.Parent ?? this;
+            parent.Controls.Add(_lblAuctionStart);
+            parent.Controls.Add(_dtpAuctionStart);
         }
 
         private void AddProductFormcs_Load(object sender, EventArgs e)
         {
             if (cmbSaleType.Items.Count > 0)
                 cmbSaleType.SelectedIndex = 0; // Varsayılan: Sabit Fiyat
+            UpdateFieldStates();
         }
 
-        // BİLGİSAYARDAN ÜRÜN FOTOĞRAFI SEÇME VE ÖNİZLEME
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
@@ -52,7 +85,6 @@ namespace RetroLab.Forms
             }
         }
 
-        // Seçilen görseli uygulamanın çalıştığı klasördeki ProductImages dizinine kopyalar
         private string SaveImageToAppFolder()
         {
             if (string.IsNullOrEmpty(_selectedSourceImagePath) || !File.Exists(_selectedSourceImagePath))
@@ -77,6 +109,21 @@ namespace RetroLab.Forms
 
             numAuctionHours.Enabled = isAuction;
             numAuctionHours.Visible = isAuction;
+            nudReservePrice.Visible = isAuction;
+            nudReservePrice.Enabled = isAuction;
+
+            if (_lblAuctionStart != null && _dtpAuctionStart != null)
+            {
+                _lblAuctionStart.Visible = isAuction;
+                _dtpAuctionStart.Visible = isAuction;
+                _dtpAuctionStart.Enabled = isAuction;
+
+                if (isAuction && chkRare.Checked && _dtpAuctionStart.Value <= DateTime.Now.AddMinutes(5))
+                {
+                    // Ekspertiz onaylı açık artırmalarda varsayılan olarak 24 saat sonrasını takvime öner
+                    _dtpAuctionStart.Value = DateTime.Now.AddHours(24);
+                }
+            }
 
             if (isAuction)
             {
@@ -86,11 +133,11 @@ namespace RetroLab.Forms
             else
             {
                 nudStock.Enabled = true;
+                nudReservePrice.Value = 0;
             }
 
             txtOrigin.Enabled = chkRare.Checked;
-            // Nadir eser onayında tahmini değer, müzayedede ise opsiyonel gizli rezerv fiyat olarak kullanılır
-            nudEstimated.Enabled = chkRare.Checked || isAuction;
+            nudEstimated.Enabled = chkRare.Checked;
         }
 
         private void cmbSaleType_SelectedIndexChanged(object sender, EventArgs e)
@@ -136,19 +183,34 @@ namespace RetroLab.Forms
             bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
             decimal? reservePrice = null;
 
-            if (isAuction && nudEstimated.Value > 0)
+            if (isAuction && nudReservePrice.Value > 0)
             {
-                if (nudEstimated.Value < nudPrice.Value)
+                if (nudReservePrice.Value < nudPrice.Value)
                 {
                     MessageBox.Show("Gizli rezerv fiyat, müzayede başlangıç fiyatından düşük olamaz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                reservePrice = nudEstimated.Value;
+                reservePrice = nudReservePrice.Value;
+            }
+
+            DateTime auctionStart = DateTime.Now;
+            if (isAuction && _dtpAuctionStart != null && _dtpAuctionStart.Value > DateTime.Now.AddMinutes(1))
+            {
+                auctionStart = _dtpAuctionStart.Value;
+            }
+
+            if (isAuction && !chkRare.Checked && auctionStart > DateTime.Now.AddMinutes(1))
+            {
+                var confirmSchedule = MessageBox.Show(
+                    "İleri tarihli müzayede takvimi öncelikle ekspertiz onaylı (Nadir Eser) açık artırmalar içindir.\nYine de bu müzayedeyi ileri tarihli olarak başlatmak istiyor musunuz?",
+                    "Müzayede Takvimi", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (confirmSchedule != DialogResult.Yes) return;
             }
 
             string saleType = isAuction ? "auction" : "direct";
             decimal currentBid = isAuction ? nudPrice.Value : 0;
-            DateTime? auctionEnd = isAuction ? DateTime.Now.AddHours((int)numAuctionHours.Value) : (DateTime?)null;
+            DateTime? auctionEnd = isAuction ? auctionStart.AddHours((int)numAuctionHours.Value) : (DateTime?)null;
+            object startTimeObj = isAuction ? (object)auctionStart : DBNull.Value;
             object endTimeObj = auctionEnd.HasValue ? (object)auctionEnd.Value : DBNull.Value;
 
             try
@@ -161,11 +223,11 @@ namespace RetroLab.Forms
                         INSERT INTO products
                             (seller_id, title, description, category, price, stock,
                              is_rare_request, rare_approved, origin_country, estimated_value,
-                             sale_type, current_bid, auction_end_time, initial_end_time, reserve_price, image_path)
+                             sale_type, current_bid, auction_start_time, auction_end_time, initial_end_time, reserve_price, image_path)
                         VALUES
                             (@sid, @title, @desc, @cat, @price, @stock,
                              @rare, FALSE, @origin, @est,
-                             @saleType, @currentBid, @endTime, @initEndTime, @reservePrice, @imgPath)";
+                             @saleType, @currentBid, @startTime, @endTime, @initEndTime, @reservePrice, @imgPath)";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
@@ -183,6 +245,7 @@ namespace RetroLab.Forms
                         cmd.Parameters.AddWithValue("@est", chkRare.Checked && nudEstimated.Value > 0 ? (object)nudEstimated.Value : DBNull.Value);
                         cmd.Parameters.AddWithValue("@saleType", saleType);
                         cmd.Parameters.AddWithValue("@currentBid", currentBid);
+                        cmd.Parameters.AddWithValue("@startTime", startTimeObj);
                         cmd.Parameters.AddWithValue("@endTime", endTimeObj);
                         cmd.Parameters.AddWithValue("@initEndTime", endTimeObj);
                         cmd.Parameters.AddWithValue("@reservePrice", reservePrice.HasValue ? (object)reservePrice.Value : DBNull.Value);
@@ -192,8 +255,12 @@ namespace RetroLab.Forms
                 }
 
                 string reserveText = reservePrice.HasValue ? $" (Gizli Rezerv: {reservePrice.Value:N2} ₺)" : "";
+                string scheduleText = (isAuction && auctionStart > DateTime.Now.AddMinutes(1))
+                    ? $"\nTakvim Başlangıcı: {auctionStart:dd.MM.yyyy HH:mm}"
+                    : "";
+
                 string msg = isAuction
-                    ? $"Ürün {(int)numAuctionHours.Value} saatlik müzayede olarak yayına alındı!{reserveText}"
+                    ? $"Ürün {(int)numAuctionHours.Value} saatlik müzayede olarak kaydedildi!{reserveText}{scheduleText}"
                     : (chkRare.Checked ? "Ürün eklendi. Nadir eser başvurunuz kürator onayına gönderildi." : "Ürün başarıyla eklendi!");
 
                 MessageBox.Show(msg, "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);

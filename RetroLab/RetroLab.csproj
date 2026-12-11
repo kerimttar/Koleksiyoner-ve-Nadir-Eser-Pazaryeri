@@ -79,9 +79,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\AccountAndStoreService.cs" />
+    <Compile Include="Data\AuctionLifecycleService.cs" />
+    <Compile Include="Data\AutomationEngine.cs" />
     <Compile Include="Data\CartManager.cs" />
+    <Compile Include="Data\CartService.cs" />
     <Compile Include="Data\CurrentUser.cs" />
     <Compile Include="Data\DbHelper.cs" />
+    <Compile Include="Data\NotificationService.cs" />
+    <Compile Include="Data\OfferService.cs" />
+    <Compile Include="Data\ParameterService.cs" />
+    <Compile Include="Data\ProductEditService.cs" />
+    <Compile Include="Data\ViolationService.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -109,6 +118,12 @@
     <Compile Include="Forms\CertificateForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\FavoritesAndFollowsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FavoritesAndFollowsForm.Designer.cs">
+      <DependentUpon>FavoritesAndFollowsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\HomeForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -121,11 +136,23 @@
     <Compile Include="Forms\LoginForm.Designer.cs">
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\MessagesAndDisputesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MessagesAndDisputesForm.Designer.cs">
+      <DependentUpon>MessagesAndDisputesForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\MyActivityForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\MyActivityForm.Designer.cs">
       <DependentUpon>MyActivityForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\NotificationsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\NotificationsForm.Designer.cs">
+      <DependentUpon>NotificationsForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\ProductDetailForm.cs">
       <SubType>Form</SubType>
@@ -133,11 +160,35 @@
     <Compile Include="Forms\ProductDetailForm.Designer.cs">
       <DependentUpon>ProductDetailForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\ProfileAndStoreForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ProfileAndStoreForm.Designer.cs">
+      <DependentUpon>ProfileAndStoreForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ReportForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ReportForm.Designer.cs">
+      <DependentUpon>ReportForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\SellerDashboardForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\SellerDashboardForm.Designer.cs">
       <DependentUpon>SellerDashboardForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\SellerFinanceForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SellerFinanceForm.Designer.cs">
+      <DependentUpon>SellerFinanceForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\StoreProfileForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\StoreProfileForm.Designer.cs">
+      <DependentUpon>StoreProfileForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using Npgsql;
@@ -15,25 +16,82 @@ namespace RetroLab.Forms
         {
             InitializeComponent();
             chkOnlyAuctions.CheckedChanged += (s, e) => LoadProducts();
+            chkOnlyFavorites.CheckedChanged += chkOnlyFavorites_CheckedChanged;
             txtSearch.TextChanged += (s, e) => LoadProducts();
+
+            btnNotifications.Click += btnNotifications_Click;
+            btnMessages.Click += btnMessages_Click;
+            btnProfile.Click += btnProfile_Click;
+
+            lblWelcome.Cursor = Cursors.Hand;
+            lblWelcome.Click += (s, e) =>
+            {
+                if (!IsGuest) OpenFavoritesAndFollows();
+            };
         }
 
         private void HomeForm_Load(object sender, EventArgs e)
         {
             if (IsGuest)
             {
-                lblWelcome.Text = "Hoş geldin, Ziyaretçi (Salt Okunur Vitrin)";
-                btnLogout.Text = "Giriş Yap / Kayıt Ol";
+                lblWelcome.Text = "RetroLab | Ziyaretçi (Salt Okunur Vitrin)";
+                btnLogout.Text = "Giriş / Kayıt";
+                btnNotifications.Text = "Bildirimler (0)";
+                chkOnlyFavorites.Enabled = false;
             }
             else
             {
-                lblWelcome.Text = $"Hoş geldin, {CurrentUser.FullName}";
+                lblWelcome.Text = $"RetroLab | {CurrentUser.FullName}  [Favori & Takip Listem ★]";
                 btnLogout.Text = "Çıkış Yap";
+                UpdateNotificationBadge();
             }
 
             cmbCategory.SelectedIndex = 0;
             UpdateSellerButton();
             LoadProducts();
+        }
+
+        private void chkOnlyFavorites_CheckedChanged(object sender, EventArgs e)
+        {
+            LoadProducts();
+            if (chkOnlyFavorites.Checked && !IsGuest)
+            {
+                var ans = MessageBox.Show(
+                    "Vitrin favori ürünlerinizle filtrelendi.\n\nÜrün, Satıcı ve Müzayede takip listelerinin tamamını içeren 'Favoriler & Takip Listesi' ekranını açmak ister misiniz?",
+                    "Favoriler & Takip Listesi (Ekran 6)", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (ans == DialogResult.Yes)
+                {
+                    OpenFavoritesAndFollows();
+                }
+            }
+        }
+
+        private void OpenFavoritesAndFollows()
+        {
+            using (var favForm = new FavoritesAndFollowsForm())
+            {
+                favForm.ShowDialog(this);
+            }
+            UpdateNotificationBadge();
+            LoadProducts();
+        }
+
+        private void UpdateNotificationBadge()
+        {
+            if (IsGuest) return;
+            try
+            {
+                int unread = NotificationService.GetUnreadCount(CurrentUser.UserId);
+                btnNotifications.Text = $"Bildirimler ({unread})";
+                btnNotifications.ForeColor = unread > 0
+                    ? Color.FromArgb(255, 211, 105)
+                    : Color.White;
+            }
+            catch
+            {
+                btnNotifications.Text = "Bildirimler (0)";
+            }
         }
 
         private bool RequireLogin(string actionName)
@@ -64,19 +122,45 @@ namespace RetroLab.Forms
         {
             if (IsGuest)
             {
-                btnSellerAction.Text = "Mağaza Aç (Giriş Gerekli)";
+                btnSellerAction.Text = "Mağaza Aç (Giriş)";
                 btnSellerAction.Enabled = true;
                 return;
             }
 
-            if (CurrentUser.SellerStatus == "Approved")
+            try
             {
-                btnSellerAction.Text = "Satıcı Paneline Geç";
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand("SELECT role, seller_status FROM users WHERE user_id = @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", CurrentUser.UserId);
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        if (r.Read())
+                        {
+                            CurrentUser.Role = r.GetString(0);
+                            CurrentUser.SellerStatus = r.IsDBNull(1) ? "None" : r.GetString(1);
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            btnSellerAction.Enabled = true;
+            if (CurrentUser.SellerStatus == "Approved" || CurrentUser.Role == "seller")
+            {
+                btnSellerAction.Text = "Mağaza Paneli";
             }
             else if (CurrentUser.SellerStatus == "Pending")
             {
-                btnSellerAction.Text = "Satıcı Başvurusu İnceleniyor";
-                btnSellerAction.Enabled = false;
+                btnSellerAction.Text = "Başvuru İnceleniyor";
+            }
+            else if (CurrentUser.SellerStatus == "Rejected")
+            {
+                btnSellerAction.Text = "Başvuru Reddedildi (Düzenle)";
+            }
+            else if (CurrentUser.SellerStatus == "Revoked")
+            {
+                btnSellerAction.Text = "Yetki Geri Alındı (Detay)";
             }
             else
             {
@@ -90,7 +174,6 @@ namespace RetroLab.Forms
             {
                 using (var conn = DbHelper.GetConnection())
                 {
-                    // Askıya alınmış (Banned) satıcıların ilanları vitrinde gösterilmez
                     string query = @"
                         SELECT 
                             p.product_id AS ""ID"",
@@ -109,6 +192,7 @@ namespace RetroLab.Forms
                         JOIN users u ON p.seller_id = u.user_id
                         WHERE p.stock > 0
                           AND u.role <> 'Banned'
+                          AND COALESCE(u.is_deleted, FALSE) = FALSE
                           AND (COALESCE(p.sale_type, 'direct') <> 'auction' OR p.auction_end_time > CURRENT_TIMESTAMP)";
 
                     if (chkOnlyRare.Checked)
@@ -119,6 +203,11 @@ namespace RetroLab.Forms
                     if (chkOnlyAuctions.Checked)
                     {
                         query += " AND p.sale_type = 'auction'";
+                    }
+
+                    if (chkOnlyFavorites.Checked && !IsGuest)
+                    {
+                        query += " AND EXISTS (SELECT 1 FROM favorites f WHERE f.product_id = p.product_id AND f.user_id = @uid)";
                     }
 
                     if (cmbCategory.SelectedIndex > 0)
@@ -135,6 +224,11 @@ namespace RetroLab.Forms
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
+                        if (chkOnlyFavorites.Checked && !IsGuest)
+                        {
+                            cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                        }
+
                         if (cmbCategory.SelectedIndex > 0)
                         {
                             cmd.Parameters.AddWithValue("@cat", cmbCategory.SelectedItem.ToString());
@@ -169,45 +263,64 @@ namespace RetroLab.Forms
 
         private void btnSellerAction_Click(object sender, EventArgs e)
         {
-            if (!RequireLogin("Mağaza açma")) return;
+            if (!RequireLogin("Mağaza işlemleri")) return;
 
-            if (CurrentUser.SellerStatus == "Approved")
+            if (CurrentUser.SellerStatus == "Approved" || CurrentUser.Role == "seller")
             {
                 SellerDashboardForm sellerForm = new SellerDashboardForm();
                 sellerForm.Show();
                 this.Hide();
             }
-            else if (CurrentUser.SellerStatus == "None" || CurrentUser.SellerStatus == "Rejected")
+            else
             {
-                string storeName = Microsoft.VisualBasic.Interaction.InputBox("Mağaza Adınızı Girin:", "Satıcı Başvurusu", "Retro Koleksiyon");
-                if (string.IsNullOrWhiteSpace(storeName)) return;
-
-                string iban = Microsoft.VisualBasic.Interaction.InputBox("Ödemeler İçin IBAN Numaranızı Girin:", "Satıcı Başvurusu", "TR");
-                if (string.IsNullOrWhiteSpace(iban)) return;
-
-                try
-                {
-                    using (var conn = DbHelper.GetConnection())
-                    {
-                        string query = "UPDATE users SET seller_status = 'Pending', store_name = @store, iban = @iban WHERE user_id = @id";
-                        using (var cmd = new NpgsqlCommand(query, conn))
-                        {
-                            cmd.Parameters.AddWithValue("@store", storeName.Trim());
-                            cmd.Parameters.AddWithValue("@iban", iban.Trim());
-                            cmd.Parameters.AddWithValue("@id", CurrentUser.UserId);
-                            cmd.ExecuteNonQuery();
-                        }
-                    }
-
-                    CurrentUser.SellerStatus = "Pending";
-                    UpdateSellerButton();
-                    MessageBox.Show("Satıcı başvurunuz alındı! Admin onayından sonra ürün ekleyebilirsiniz.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Başvuru hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                OpenProfileAndStore();
             }
+        }
+
+        private void btnProfile_Click(object sender, EventArgs e)
+        {
+            if (!RequireLogin("Hesabım & Mağaza Ayarları")) return;
+            OpenProfileAndStore();
+        }
+
+        private void OpenProfileAndStore()
+        {
+            using (var profileForm = new ProfileAndStoreForm())
+            {
+                profileForm.ShowDialog(this);
+            }
+
+            if (CurrentUser.UserId == 0)
+            {
+                RedirectToLogin();
+                return;
+            }
+
+            UpdateSellerButton();
+            UpdateNotificationBadge();
+            LoadProducts();
+        }
+
+        private void btnNotifications_Click(object sender, EventArgs e)
+        {
+            if (!RequireLogin("Bildirim merkezi")) return;
+
+            using (var notifForm = new NotificationsForm())
+            {
+                notifForm.ShowDialog(this);
+            }
+            UpdateNotificationBadge();
+        }
+
+        private void btnMessages_Click(object sender, EventArgs e)
+        {
+            if (!RequireLogin("Mesajlar & İade Talepleri")) return;
+
+            using (var msgForm = new MessagesAndDisputesForm())
+            {
+                msgForm.ShowDialog(this);
+            }
+            UpdateNotificationBadge();
         }
 
         private void btnViewDetail_Click(object sender, EventArgs e)
@@ -221,6 +334,7 @@ namespace RetroLab.Forms
             int selectedProductId = Convert.ToInt32(dgvProducts.SelectedRows[0].Cells["ID"].Value);
             ProductDetailForm detailForm = new ProductDetailForm(selectedProductId);
             detailForm.ShowDialog();
+            UpdateNotificationBadge();
             LoadProducts();
         }
 
@@ -230,6 +344,7 @@ namespace RetroLab.Forms
 
             CartForm cartForm = new CartForm();
             cartForm.ShowDialog();
+            UpdateNotificationBadge();
             LoadProducts();
         }
 
@@ -259,11 +374,14 @@ namespace RetroLab.Forms
 
             MyActivityForm activityForm = new MyActivityForm();
             activityForm.ShowDialog();
+            UpdateNotificationBadge();
             LoadProducts();
         }
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
+            UpdateSellerButton();
+            UpdateNotificationBadge();
             LoadProducts();
         }
     }
