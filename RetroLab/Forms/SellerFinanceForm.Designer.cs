@@ -6,9 +6,14 @@
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
             base.Dispose(disposing);
         }
+
+        #region Windows Form Designer generated code
 
         private void InitializeComponent()
         {
@@ -34,40 +39,34 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvPayouts)).BeginInit();
             this.SuspendLayout();
 
+            // lblHeader
             this.lblHeader.AutoSize = true;
-            this.lblHeader.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
             this.lblHeader.Location = new System.Drawing.Point(16, 12);
             this.lblHeader.Name = "lblHeader";
-            this.lblHeader.Size = new System.Drawing.Size(500, 25);
             this.lblHeader.Text = "Satıcı Kazanç, Komisyon & İade Mahsubu Detayı (Ekran 17)";
 
+            // lblRatesInfo
             this.lblRatesInfo.AutoSize = true;
-            this.lblRatesInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblRatesInfo.ForeColor = System.Drawing.Color.FromArgb(21, 101, 192);
             this.lblRatesInfo.Location = new System.Drawing.Point(18, 44);
             this.lblRatesInfo.Name = "lblRatesInfo";
-            this.lblRatesInfo.Size = new System.Drawing.Size(200, 15);
             this.lblRatesInfo.Text = "Komisyon oranları yükleniyor...";
 
+            // lblBalanceSummary
             this.lblBalanceSummary.AutoSize = true;
-            this.lblBalanceSummary.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblBalanceSummary.Location = new System.Drawing.Point(18, 68);
             this.lblBalanceSummary.Name = "lblBalanceSummary";
-            this.lblBalanceSummary.Size = new System.Drawing.Size(180, 17);
             this.lblBalanceSummary.Text = "Bakiye hesaplanıyor...";
 
+            // lblFreezeWarning
             this.lblFreezeWarning.AutoSize = true;
-            this.lblFreezeWarning.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblFreezeWarning.ForeColor = System.Drawing.Color.FromArgb(183, 28, 28);
             this.lblFreezeWarning.Location = new System.Drawing.Point(18, 92);
             this.lblFreezeWarning.Name = "lblFreezeWarning";
-            this.lblFreezeWarning.Size = new System.Drawing.Size(100, 15);
             this.lblFreezeWarning.Visible = false;
 
+            // tabFinance
             this.tabFinance.Controls.Add(this.tabOrders);
             this.tabFinance.Controls.Add(this.tabClawbacks);
             this.tabFinance.Controls.Add(this.tabPayouts);
-            this.tabFinance.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.tabFinance.Location = new System.Drawing.Point(16, 118);
             this.tabFinance.Name = "tabFinance";
             this.tabFinance.SelectedIndex = 0;
@@ -75,75 +74,83 @@
 
             // tabOrders & dgvOrderEarnings
             this.tabOrders.Controls.Add(this.dgvOrderEarnings);
+            this.tabOrders.Location = new System.Drawing.Point(4, 24);
             this.tabOrders.Name = "tabOrders";
+            this.tabOrders.Size = new System.Drawing.Size(952, 357);
             this.tabOrders.Text = "Sipariş & Komisyon Dökümü";
+            this.tabOrders.UseVisualStyleBackColor = true;
 
             this.dgvOrderEarnings.AllowUserToAddRows = false;
             this.dgvOrderEarnings.AllowUserToDeleteRows = false;
             this.dgvOrderEarnings.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvOrderEarnings.BackgroundColor = System.Drawing.Color.White;
             this.dgvOrderEarnings.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvOrderEarnings.Location = new System.Drawing.Point(0, 0);
             this.dgvOrderEarnings.MultiSelect = false;
             this.dgvOrderEarnings.Name = "dgvOrderEarnings";
             this.dgvOrderEarnings.ReadOnly = true;
             this.dgvOrderEarnings.RowHeadersVisible = false;
             this.dgvOrderEarnings.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvOrderEarnings.Size = new System.Drawing.Size(952, 357);
 
             // tabClawbacks & dgvClawbacks
             this.tabClawbacks.Controls.Add(this.dgvClawbacks);
+            this.tabClawbacks.Location = new System.Drawing.Point(4, 24);
             this.tabClawbacks.Name = "tabClawbacks";
+            this.tabClawbacks.Size = new System.Drawing.Size(952, 357);
             this.tabClawbacks.Text = "İade Mahsupları (Clawback)";
+            this.tabClawbacks.UseVisualStyleBackColor = true;
 
             this.dgvClawbacks.AllowUserToAddRows = false;
             this.dgvClawbacks.AllowUserToDeleteRows = false;
             this.dgvClawbacks.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvClawbacks.BackgroundColor = System.Drawing.Color.White;
             this.dgvClawbacks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvClawbacks.Location = new System.Drawing.Point(0, 0);
             this.dgvClawbacks.MultiSelect = false;
             this.dgvClawbacks.Name = "dgvClawbacks";
             this.dgvClawbacks.ReadOnly = true;
             this.dgvClawbacks.RowHeadersVisible = false;
             this.dgvClawbacks.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvClawbacks.Size = new System.Drawing.Size(952, 357);
 
             // tabPayouts & dgvPayouts
             this.tabPayouts.Controls.Add(this.dgvPayouts);
+            this.tabPayouts.Location = new System.Drawing.Point(4, 24);
             this.tabPayouts.Name = "tabPayouts";
+            this.tabPayouts.Size = new System.Drawing.Size(952, 357);
             this.tabPayouts.Text = "IBAN Ödeme & Dondurma Kayıtları";
+            this.tabPayouts.UseVisualStyleBackColor = true;
 
             this.dgvPayouts.AllowUserToAddRows = false;
             this.dgvPayouts.AllowUserToDeleteRows = false;
             this.dgvPayouts.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvPayouts.BackgroundColor = System.Drawing.Color.White;
             this.dgvPayouts.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvPayouts.Location = new System.Drawing.Point(0, 0);
             this.dgvPayouts.MultiSelect = false;
             this.dgvPayouts.Name = "dgvPayouts";
             this.dgvPayouts.ReadOnly = true;
             this.dgvPayouts.RowHeadersVisible = false;
             this.dgvPayouts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvPayouts.Size = new System.Drawing.Size(952, 357);
 
-            this.btnRequestPayout.BackColor = System.Drawing.Color.FromArgb(46, 125, 50);
-            this.btnRequestPayout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRequestPayout.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnRequestPayout.ForeColor = System.Drawing.Color.White;
+            // btnRequestPayout
             this.btnRequestPayout.Location = new System.Drawing.Point(16, 514);
             this.btnRequestPayout.Name = "btnRequestPayout";
             this.btnRequestPayout.Size = new System.Drawing.Size(240, 40);
             this.btnRequestPayout.Text = "IBAN'a Ödeme Talep Et";
+            this.btnRequestPayout.UseVisualStyleBackColor = true;
             this.btnRequestPayout.Click += new System.EventHandler(this.btnRequestPayout_Click);
 
-            this.btnRefresh.BackColor = System.Drawing.Color.FromArgb(57, 62, 70);
-            this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnRefresh.ForeColor = System.Drawing.Color.White;
+            // btnRefresh
             this.btnRefresh.Location = new System.Drawing.Point(846, 514);
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(130, 40);
             this.btnRefresh.Text = "Yenile";
+            this.btnRefresh.UseVisualStyleBackColor = true;
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
 
+            // SellerFinanceForm
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 245, 247);
             this.ClientSize = new System.Drawing.Size(992, 568);
             this.Controls.Add(this.btnRefresh);
             this.Controls.Add(this.btnRequestPayout);
@@ -167,6 +174,8 @@
             this.ResumeLayout(false);
             this.PerformLayout();
         }
+
+        #endregion
 
         private System.Windows.Forms.Label lblHeader;
         private System.Windows.Forms.Label lblRatesInfo;

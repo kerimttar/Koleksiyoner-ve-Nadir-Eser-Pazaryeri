@@ -6,9 +6,14 @@
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
             base.Dispose(disposing);
         }
+
+        #region Windows Form Designer generated code
 
         private void InitializeComponent()
         {
@@ -28,88 +33,98 @@
             this.btnSubmitReport = new System.Windows.Forms.Button();
             this.SuspendLayout();
 
+            // lblTitle
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(183, 28, 28);
             this.lblTitle.Location = new System.Drawing.Point(18, 14);
+            this.lblTitle.Name = "lblTitle";
             this.lblTitle.Text = "Kural İhlali & Kanıtlı Şikayet Bildirimi";
 
+            // lblTargetSummary
             this.lblTargetSummary.AutoSize = true;
-            this.lblTargetSummary.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblTargetSummary.ForeColor = System.Drawing.Color.DimGray;
             this.lblTargetSummary.Location = new System.Drawing.Point(20, 46);
+            this.lblTargetSummary.Name = "lblTargetSummary";
             this.lblTargetSummary.Text = "Şikayet Edilen Hedef: Genel Bildirim";
 
+            // lblType
             this.lblType.AutoSize = true;
-            this.lblType.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblType.Location = new System.Drawing.Point(20, 78);
+            this.lblType.Name = "lblType";
             this.lblType.Text = "Şikayet Türü:";
 
+            // cmbTargetType
             this.cmbTargetType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbTargetType.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.cmbTargetType.FormattingEnabled = true;
             this.cmbTargetType.Location = new System.Drawing.Point(20, 100);
-            this.cmbTargetType.Size = new System.Drawing.Size(270, 25);
+            this.cmbTargetType.Name = "cmbTargetType";
+            this.cmbTargetType.Size = new System.Drawing.Size(270, 24);
 
+            // lblId
             this.lblId.AutoSize = true;
-            this.lblId.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblId.Location = new System.Drawing.Point(306, 78);
+            this.lblId.Name = "lblId";
             this.lblId.Text = "Hedef Kayıt No (ID):";
 
-            this.txtTargetId.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            // txtTargetId
             this.txtTargetId.Location = new System.Drawing.Point(306, 100);
-            this.txtTargetId.Size = new System.Drawing.Size(174, 25);
+            this.txtTargetId.Name = "txtTargetId";
+            this.txtTargetId.Size = new System.Drawing.Size(174, 22);
 
+            // lblReason
             this.lblReason.AutoSize = true;
-            this.lblReason.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblReason.Location = new System.Drawing.Point(20, 138);
+            this.lblReason.Name = "lblReason";
             this.lblReason.Text = "Şikayet Gerekçesi:";
 
+            // cmbReason
             this.cmbReason.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbReason.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.cmbReason.FormattingEnabled = true;
             this.cmbReason.Location = new System.Drawing.Point(20, 160);
-            this.cmbReason.Size = new System.Drawing.Size(460, 25);
+            this.cmbReason.Name = "cmbReason";
+            this.cmbReason.Size = new System.Drawing.Size(460, 24);
 
+            // lblDesc
             this.lblDesc.AutoSize = true;
-            this.lblDesc.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblDesc.Location = new System.Drawing.Point(20, 198);
+            this.lblDesc.Name = "lblDesc";
             this.lblDesc.Text = "Detaylı Açıklama:";
 
-            this.txtDescription.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            // txtDescription
             this.txtDescription.Location = new System.Drawing.Point(20, 220);
             this.txtDescription.Multiline = true;
+            this.txtDescription.Name = "txtDescription";
             this.txtDescription.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.txtDescription.Size = new System.Drawing.Size(460, 100);
 
+            // lblEvidence
             this.lblEvidence.AutoSize = true;
-            this.lblEvidence.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblEvidence.Location = new System.Drawing.Point(20, 332);
+            this.lblEvidence.Name = "lblEvidence";
             this.lblEvidence.Text = "Kanıt (Ekran Görüntüsü / Mesaj Alıntısı / Belge):";
 
-            this.txtEvidence.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            // txtEvidence
             this.txtEvidence.Location = new System.Drawing.Point(20, 354);
-            this.txtEvidence.Size = new System.Drawing.Size(340, 25);
+            this.txtEvidence.Name = "txtEvidence";
+            this.txtEvidence.Size = new System.Drawing.Size(340, 22);
 
-            this.btnSelectEvidence.BackColor = System.Drawing.Color.FromArgb(57, 62, 70);
-            this.btnSelectEvidence.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSelectEvidence.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnSelectEvidence.ForeColor = System.Drawing.Color.White;
+            // btnSelectEvidence
             this.btnSelectEvidence.Location = new System.Drawing.Point(368, 353);
+            this.btnSelectEvidence.Name = "btnSelectEvidence";
             this.btnSelectEvidence.Size = new System.Drawing.Size(112, 27);
             this.btnSelectEvidence.Text = "Dosya Seç...";
+            this.btnSelectEvidence.UseVisualStyleBackColor = true;
             this.btnSelectEvidence.Click += new System.EventHandler(this.btnSelectEvidence_Click);
 
-            this.btnSubmitReport.BackColor = System.Drawing.Color.FromArgb(183, 28, 28);
-            this.btnSubmitReport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSubmitReport.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnSubmitReport.ForeColor = System.Drawing.Color.White;
+            // btnSubmitReport
             this.btnSubmitReport.Location = new System.Drawing.Point(20, 396);
+            this.btnSubmitReport.Name = "btnSubmitReport";
             this.btnSubmitReport.Size = new System.Drawing.Size(460, 42);
             this.btnSubmitReport.Text = "Şikayeti Moderasyona Gönder";
+            this.btnSubmitReport.UseVisualStyleBackColor = true;
             this.btnSubmitReport.Click += new System.EventHandler(this.btnSubmitReport_Click);
 
+            // ReportForm
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(502, 456);
             this.Controls.Add(this.btnSubmitReport);
             this.Controls.Add(this.btnSelectEvidence);
@@ -128,12 +143,15 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
+            this.Name = "ReportForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "RetroLab - Şikayet Bildirimi";
             this.Load += new System.EventHandler(this.ReportForm_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
         }
+
+        #endregion
 
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblTargetSummary;

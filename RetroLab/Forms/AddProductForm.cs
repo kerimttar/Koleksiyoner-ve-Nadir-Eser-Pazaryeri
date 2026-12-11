@@ -9,268 +9,209 @@ namespace RetroLab.Forms
 {
     public partial class AddProductFormcs : Form
     {
-        private string _selectedSourceImagePath = null;
-        private Label _lblAuctionStart;
-        private DateTimePicker _dtpAuctionStart;
+        private string _selectedImageSourcePath = null;
 
         public AddProductFormcs()
         {
             InitializeComponent();
-            InitializeAuctionScheduleControls();
-
-            btnSelectImage.Click += btnSelectImage_Click;
-            var tip = new ToolTip();
-            tip.SetToolTip(nudReservePrice, "Müzayede sonunda bu tutara ulaşılmazsa ürün otomatik satılmaz; karar satıcıya bırakılır (0 = Rezervsiz).");
-            tip.SetToolTip(nudEstimated, "Nadir eser başvurularında ekspertiz için tahmini piyasa değeri.");
-            tip.SetToolTip(_dtpAuctionStart, "Ekspertiz onaylı açık artırmalar için ileri tarihli müzayede başlangıç zamanını takvime alabilirsiniz.");
         }
 
-        private void InitializeAuctionScheduleControls()
+        private static object ToDbValue(string value)
         {
-            _lblAuctionStart = new Label
-            {
-                Text = "Müzayede Başlangıç Takvimi:",
-                AutoSize = true,
-                ForeColor = Color.FromArgb(40, 40, 60),
-                Location = new Point(nudReservePrice.Left, nudReservePrice.Bottom + 8),
-                Visible = false
-            };
+            return string.IsNullOrWhiteSpace(value) ? (object)DBNull.Value : value.Trim();
+        }
 
-            _dtpAuctionStart = new DateTimePicker
-            {
-                Format = DateTimePickerFormat.Custom,
-                CustomFormat = "dd.MM.yyyy HH:mm",
-                Value = DateTime.Now,
-                MinDate = DateTime.Now.AddMinutes(-5),
-                Width = 175,
-                Location = new Point(nudReservePrice.Left, _lblAuctionStart.Bottom + 18),
-                Visible = false
-            };
+        private static object ToDbValue(decimal? value)
+        {
+            return value.HasValue ? (object)value.Value : DBNull.Value;
+        }
 
-            Control parent = nudReservePrice.Parent ?? this;
-            parent.Controls.Add(_lblAuctionStart);
-            parent.Controls.Add(_dtpAuctionStart);
+        private static object ToDbValue(DateTime? value)
+        {
+            return value.HasValue ? (object)value.Value : DBNull.Value;
         }
 
         private void AddProductFormcs_Load(object sender, EventArgs e)
         {
-            if (cmbSaleType.Items.Count > 0)
-                cmbSaleType.SelectedIndex = 0; // Varsayılan: Sabit Fiyat
-            UpdateFieldStates();
+            if (cmbCategory.Items.Count > 0 && cmbCategory.SelectedIndex < 0)
+                cmbCategory.SelectedIndex = 0;
+
+            if (cmbSaleType.Items.Count > 0 && cmbSaleType.SelectedIndex < 0)
+                cmbSaleType.SelectedIndex = 0;
+
+            UpdateAuctionControls();
+            UpdateRareControls();
+        }
+
+        private void cmbSaleType_SelectedIndexChanged_1(object sender, EventArgs e)
+        {
+            UpdateAuctionControls();
+        }
+
+        private void UpdateAuctionControls()
+        {
+            bool isAuction = string.Equals(
+                cmbSaleType.SelectedItem?.ToString(),
+                "Müzayede",
+                StringComparison.OrdinalIgnoreCase);
+
+            lblAuctionDuration.Visible = isAuction;
+            numAuctionHours.Visible = isAuction;
+            lblReserve.Visible = isAuction;
+            nudReservePrice.Visible = isAuction;
+
+            nudStock.Enabled = !isAuction;
+            if (isAuction)
+            {
+                nudStock.Value = 1;
+            }
+        }
+
+        private void chkRare_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateRareControls();
+        }
+
+        private void UpdateRareControls()
+        {
+            bool rare = chkRare.Checked;
+            txtOrigin.Enabled = rare;
+            nudEstimated.Enabled = rare;
+            if (!rare)
+            {
+                txtOrigin.Clear();
+                nudEstimated.Value = 0;
+            }
         }
 
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
-                ofd.Title = "Ürün Görseli Seç";
-                ofd.Filter = "Resim Dosyaları|*.jpg;*.jpeg;*.png;*.bmp;*.webp";
-
+                ofd.Title = "Eser / Ürün Görseli Seç";
+                ofd.Filter = "Görsel Dosyaları|*.png;*.jpg;*.jpeg;*.bmp|Tüm Dosyalar|*.*";
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
-                    _selectedSourceImagePath = ofd.FileName;
+                    _selectedImageSourcePath = ofd.FileName;
                     try
                     {
-                        byte[] bytes = File.ReadAllBytes(_selectedSourceImagePath);
-                        using (MemoryStream ms = new MemoryStream(bytes))
+                        byte[] bytes = File.ReadAllBytes(ofd.FileName);
+                        using (var ms = new MemoryStream(bytes))
                         {
                             pbPreview.Image = Image.FromStream(ms);
                         }
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Görsel yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Görsel önizlemesi açılamadı: " + ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
             }
         }
 
-        private string SaveImageToAppFolder()
+        private string SaveProductImageIfAny()
         {
-            if (string.IsNullOrEmpty(_selectedSourceImagePath) || !File.Exists(_selectedSourceImagePath))
+            if (string.IsNullOrWhiteSpace(_selectedImageSourcePath) || !File.Exists(_selectedImageSourcePath))
                 return null;
 
-            string imagesDir = Path.Combine(Application.StartupPath, "ProductImages");
-            if (!Directory.Exists(imagesDir))
-                Directory.CreateDirectory(imagesDir);
+            string folder = Path.Combine(Application.StartupPath, "product_images");
+            Directory.CreateDirectory(folder);
 
-            string ext = Path.GetExtension(_selectedSourceImagePath);
-            string uniqueFileName = $"prod_{DateTime.Now:yyyyMMddHHmmssfff}_{Guid.NewGuid().ToString("N").Substring(0, 6)}{ext}";
-            string destFullPath = Path.Combine(imagesDir, uniqueFileName);
+            string ext = Path.GetExtension(_selectedImageSourcePath);
+            string fileName = $"prod_{CurrentUser.UserId}_{DateTime.Now:yyyyMMddHHmmssfff}{ext}";
+            string destFull = Path.Combine(folder, fileName);
+            File.Copy(_selectedImageSourcePath, destFull, true);
 
-            File.Copy(_selectedSourceImagePath, destFullPath, true);
-
-            return Path.Combine("ProductImages", uniqueFileName);
-        }
-
-        private void UpdateFieldStates()
-        {
-            bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
-
-            numAuctionHours.Enabled = isAuction;
-            numAuctionHours.Visible = isAuction;
-            nudReservePrice.Visible = isAuction;
-            nudReservePrice.Enabled = isAuction;
-
-            if (_lblAuctionStart != null && _dtpAuctionStart != null)
-            {
-                _lblAuctionStart.Visible = isAuction;
-                _dtpAuctionStart.Visible = isAuction;
-                _dtpAuctionStart.Enabled = isAuction;
-
-                if (isAuction && chkRare.Checked && _dtpAuctionStart.Value <= DateTime.Now.AddMinutes(5))
-                {
-                    // Ekspertiz onaylı açık artırmalarda varsayılan olarak 24 saat sonrasını takvime öner
-                    _dtpAuctionStart.Value = DateTime.Now.AddHours(24);
-                }
-            }
-
-            if (isAuction)
-            {
-                nudStock.Value = 1;
-                nudStock.Enabled = false;
-            }
-            else
-            {
-                nudStock.Enabled = true;
-                nudReservePrice.Value = 0;
-            }
-
-            txtOrigin.Enabled = chkRare.Checked;
-            nudEstimated.Enabled = chkRare.Checked;
-        }
-
-        private void cmbSaleType_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            UpdateFieldStates();
-        }
-
-        private void cmbSaleType_SelectedIndexChanged_1(object sender, EventArgs e)
-        {
-            UpdateFieldStates();
-        }
-
-        private void chkRare_CheckedChanged(object sender, EventArgs e)
-        {
-            UpdateFieldStates();
+            return Path.Combine("product_images", fileName).Replace('\\', '/');
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
             string title = txtTitle.Text.Trim();
+            string category = cmbCategory.SelectedItem != null ? cmbCategory.SelectedItem.ToString() : "Genel";
+            string desc = txtDescription.Text.Trim();
+            decimal price = nudPrice.Value;
+            bool isAuction = string.Equals(
+                cmbSaleType.SelectedItem != null ? cmbSaleType.SelectedItem.ToString() : "",
+                "Müzayede",
+                StringComparison.OrdinalIgnoreCase);
+            int stock = isAuction ? 1 : (int)nudStock.Value;
+            bool rareReq = chkRare.Checked;
+            string origin = rareReq ? txtOrigin.Text.Trim() : null;
+            decimal? estVal = (rareReq && nudEstimated.Value > 0) ? nudEstimated.Value : (decimal?)null;
+            decimal? reserve = (isAuction && nudReservePrice.Value > 0) ? nudReservePrice.Value : (decimal?)null;
+            int hours = (int)numAuctionHours.Value;
 
-            if (title.Length == 0)
+            if (string.IsNullOrWhiteSpace(title))
             {
-                MessageBox.Show("Ürün adı boş bırakılamaz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lütfen eser / ürün başlığı girin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (cmbCategory.SelectedIndex < 0)
+
+            if (price <= 0)
             {
-                MessageBox.Show("Lütfen bir kategori seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (nudPrice.Value <= 0)
-            {
-                MessageBox.Show("Fiyat/Başlangıç bedeli 0'dan büyük olmalı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (chkRare.Checked && txtOrigin.Text.Trim().Length == 0)
-            {
-                MessageBox.Show("Nadir eser başvurusu için menşei (ülke) girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Fiyat / başlangıç fiyatı 0'dan büyük olmalıdır.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            bool isAuction = cmbSaleType.SelectedItem != null && cmbSaleType.SelectedItem.ToString() == "Müzayede";
-            decimal? reservePrice = null;
-
-            if (isAuction && nudReservePrice.Value > 0)
+            if (rareReq && string.IsNullOrWhiteSpace(origin))
             {
-                if (nudReservePrice.Value < nudPrice.Value)
-                {
-                    MessageBox.Show("Gizli rezerv fiyat, müzayede başlangıç fiyatından düşük olamaz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                reservePrice = nudReservePrice.Value;
+                MessageBox.Show("Nadir eser başvurusu için menşei (ülke / dönem) alanı zorunludur.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-
-            DateTime auctionStart = DateTime.Now;
-            if (isAuction && _dtpAuctionStart != null && _dtpAuctionStart.Value > DateTime.Now.AddMinutes(1))
-            {
-                auctionStart = _dtpAuctionStart.Value;
-            }
-
-            if (isAuction && !chkRare.Checked && auctionStart > DateTime.Now.AddMinutes(1))
-            {
-                var confirmSchedule = MessageBox.Show(
-                    "İleri tarihli müzayede takvimi öncelikle ekspertiz onaylı (Nadir Eser) açık artırmalar içindir.\nYine de bu müzayedeyi ileri tarihli olarak başlatmak istiyor musunuz?",
-                    "Müzayede Takvimi", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (confirmSchedule != DialogResult.Yes) return;
-            }
-
-            string saleType = isAuction ? "auction" : "direct";
-            decimal currentBid = isAuction ? nudPrice.Value : 0;
-            DateTime? auctionEnd = isAuction ? auctionStart.AddHours((int)numAuctionHours.Value) : (DateTime?)null;
-            object startTimeObj = isAuction ? (object)auctionStart : DBNull.Value;
-            object endTimeObj = auctionEnd.HasValue ? (object)auctionEnd.Value : DBNull.Value;
 
             try
             {
-                string savedRelativeImagePath = SaveImageToAppFolder();
+                string savedImagePath = SaveProductImageIfAny();
+                DateTime now = DateTime.Now;
+                DateTime? endTime = isAuction ? now.AddHours(hours) : (DateTime?)null;
 
                 using (var conn = DbHelper.GetConnection())
                 {
-                    string query = @"
-                        INSERT INTO products
-                            (seller_id, title, description, category, price, stock,
-                             is_rare_request, rare_approved, origin_country, estimated_value,
-                             sale_type, current_bid, auction_start_time, auction_end_time, initial_end_time, reserve_price, image_path)
-                        VALUES
-                            (@sid, @title, @desc, @cat, @price, @stock,
-                             @rare, FALSE, @origin, @est,
-                             @saleType, @currentBid, @startTime, @endTime, @initEndTime, @reservePrice, @imgPath)";
+                    string sql = @"
+                        INSERT INTO products (
+                            seller_id, title, description, category, price, stock,
+                            sale_type, current_bid, reserve_price,
+                            auction_start_time, auction_end_time, initial_end_time, auction_stage,
+                            is_rare_request, rare_approved, origin_country, estimated_value, image_path
+                        )
+                        VALUES (
+                            @sid, @title, @desc, @cat, @price, @stock,
+                            @stype, @curBid, @resPrice,
+                            @startTime, @endTime, @initEnd, @stage,
+                            @rareReq, FALSE, @origin, @estVal, @imgPath
+                        )";
 
-                    using (var cmd = new NpgsqlCommand(query, conn))
+                    using (var cmd = new NpgsqlCommand(sql, conn))
                     {
-                        string desc = txtDescription.Text.Trim();
-                        string origin = txtOrigin.Text.Trim();
-
                         cmd.Parameters.AddWithValue("@sid", CurrentUser.UserId);
                         cmd.Parameters.AddWithValue("@title", title);
-                        cmd.Parameters.AddWithValue("@desc", desc.Length == 0 ? (object)DBNull.Value : desc);
-                        cmd.Parameters.AddWithValue("@cat", cmbCategory.SelectedItem.ToString());
-                        cmd.Parameters.AddWithValue("@price", nudPrice.Value);
-                        cmd.Parameters.AddWithValue("@stock", (int)nudStock.Value);
-                        cmd.Parameters.AddWithValue("@rare", chkRare.Checked);
-                        cmd.Parameters.AddWithValue("@origin", chkRare.Checked ? (object)origin : DBNull.Value);
-                        cmd.Parameters.AddWithValue("@est", chkRare.Checked && nudEstimated.Value > 0 ? (object)nudEstimated.Value : DBNull.Value);
-                        cmd.Parameters.AddWithValue("@saleType", saleType);
-                        cmd.Parameters.AddWithValue("@currentBid", currentBid);
-                        cmd.Parameters.AddWithValue("@startTime", startTimeObj);
-                        cmd.Parameters.AddWithValue("@endTime", endTimeObj);
-                        cmd.Parameters.AddWithValue("@initEndTime", endTimeObj);
-                        cmd.Parameters.AddWithValue("@reservePrice", reservePrice.HasValue ? (object)reservePrice.Value : DBNull.Value);
-                        cmd.Parameters.AddWithValue("@imgPath", string.IsNullOrEmpty(savedRelativeImagePath) ? (object)DBNull.Value : savedRelativeImagePath);
+                        cmd.Parameters.AddWithValue("@desc", ToDbValue(desc));
+                        cmd.Parameters.AddWithValue("@cat", category);
+                        cmd.Parameters.AddWithValue("@price", price);
+                        cmd.Parameters.AddWithValue("@stock", stock);
+                        cmd.Parameters.AddWithValue("@stype", isAuction ? "auction" : "direct");
+                        cmd.Parameters.AddWithValue("@curBid", isAuction ? price : 0m);
+                        cmd.Parameters.AddWithValue("@resPrice", ToDbValue(reserve));
+                        cmd.Parameters.AddWithValue("@startTime", isAuction ? (object)now : DBNull.Value);
+                        cmd.Parameters.AddWithValue("@endTime", ToDbValue(endTime));
+                        cmd.Parameters.AddWithValue("@initEnd", ToDbValue(endTime));
+                        cmd.Parameters.AddWithValue("@stage", isAuction ? (object)"ACTIVE" : DBNull.Value);
+                        cmd.Parameters.AddWithValue("@rareReq", rareReq);
+                        cmd.Parameters.AddWithValue("@origin", ToDbValue(origin));
+                        cmd.Parameters.AddWithValue("@estVal", ToDbValue(estVal));
+                        cmd.Parameters.AddWithValue("@imgPath", ToDbValue(savedImagePath));
                         cmd.ExecuteNonQuery();
                     }
                 }
 
-                string reserveText = reservePrice.HasValue ? $" (Gizli Rezerv: {reservePrice.Value:N2} ₺)" : "";
-                string scheduleText = (isAuction && auctionStart > DateTime.Now.AddMinutes(1))
-                    ? $"\nTakvim Başlangıcı: {auctionStart:dd.MM.yyyy HH:mm}"
-                    : "";
-
-                string msg = isAuction
-                    ? $"Ürün {(int)numAuctionHours.Value} saatlik müzayede olarak kaydedildi!{reserveText}{scheduleText}"
-                    : (chkRare.Checked ? "Ürün eklendi. Nadir eser başvurunuz kürator onayına gönderildi." : "Ürün başarıyla eklendi!");
-
-                MessageBox.Show(msg, "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
+                MessageBox.Show("İlan başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ürün eklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("İlan kaydedilirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

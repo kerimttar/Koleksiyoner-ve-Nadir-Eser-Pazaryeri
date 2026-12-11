@@ -17,7 +17,6 @@ namespace RetroLab.Forms
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle gridHeader = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblAdmin = new System.Windows.Forms.Label();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -94,12 +93,7 @@ namespace RetroLab.Forms
             ((System.ComponentModel.ISupportInitialize)(this.dgvAuditLogs)).BeginInit();
             this.SuspendLayout();
 
-            gridHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(57)))), ((int)(((byte)(62)))), ((int)(((byte)(70)))));
-            gridHeader.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            gridHeader.ForeColor = System.Drawing.Color.White;
-
             // pnlTopBar
-            this.pnlTopBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(40)))), ((int)(((byte)(49)))));
             this.pnlTopBar.Controls.Add(this.btnLogout);
             this.pnlTopBar.Controls.Add(this.btnRefresh);
             this.pnlTopBar.Controls.Add(this.lblAdmin);
@@ -111,8 +105,6 @@ namespace RetroLab.Forms
 
             // lblAdmin
             this.lblAdmin.AutoSize = true;
-            this.lblAdmin.Font = new System.Drawing.Font("Segoe UI", 11.5F, System.Drawing.FontStyle.Bold);
-            this.lblAdmin.ForeColor = System.Drawing.Color.White;
             this.lblAdmin.Location = new System.Drawing.Point(16, 19);
             this.lblAdmin.Name = "lblAdmin";
             this.lblAdmin.Size = new System.Drawing.Size(180, 21);
@@ -120,28 +112,20 @@ namespace RetroLab.Forms
 
             // btnRefresh
             this.btnRefresh.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnRefresh.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(57)))), ((int)(((byte)(62)))), ((int)(((byte)(70)))));
-            this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnRefresh.ForeColor = System.Drawing.Color.White;
             this.btnRefresh.Location = new System.Drawing.Point(922, 12);
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(110, 38);
             this.btnRefresh.Text = "Yenile";
-            this.btnRefresh.UseVisualStyleBackColor = false;
+            this.btnRefresh.UseVisualStyleBackColor = true;
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
 
             // btnLogout
             this.btnLogout.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnLogout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnLogout.ForeColor = System.Drawing.Color.White;
             this.btnLogout.Location = new System.Drawing.Point(1038, 12);
             this.btnLogout.Name = "btnLogout";
             this.btnLogout.Size = new System.Drawing.Size(106, 38);
             this.btnLogout.Text = "Çıkış Yap";
-            this.btnLogout.UseVisualStyleBackColor = false;
+            this.btnLogout.UseVisualStyleBackColor = true;
             this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
 
             // tabMain
@@ -156,14 +140,12 @@ namespace RetroLab.Forms
             this.tabMain.Controls.Add(this.tabAdmins);
             this.tabMain.Controls.Add(this.tabSystemParams);
             this.tabMain.Controls.Add(this.tabAuditLogs);
-            this.tabMain.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.tabMain.Location = new System.Drawing.Point(14, 74);
             this.tabMain.Name = "tabMain";
             this.tabMain.SelectedIndex = 0;
             this.tabMain.Size = new System.Drawing.Size(1132, 580);
 
             // 1. tabSellers
-            this.tabSellers.BackColor = System.Drawing.Color.White;
             this.tabSellers.Controls.Add(this.dgvSellers);
             this.tabSellers.Controls.Add(this.btnApproveSeller);
             this.tabSellers.Controls.Add(this.btnRejectSeller);
@@ -171,12 +153,11 @@ namespace RetroLab.Forms
             this.tabSellers.Name = "tabSellers";
             this.tabSellers.Size = new System.Drawing.Size(1124, 552);
             this.tabSellers.Text = "Mağaza Başvuruları";
+            this.tabSellers.UseVisualStyleBackColor = true;
 
             this.dgvSellers.AllowUserToAddRows = false;
             this.dgvSellers.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvSellers.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvSellers.ColumnHeadersHeight = 34;
-            this.dgvSellers.EnableHeadersVisualStyles = false;
             this.dgvSellers.Location = new System.Drawing.Point(12, 12);
             this.dgvSellers.MultiSelect = false;
             this.dgvSellers.Name = "dgvSellers";
@@ -185,28 +166,21 @@ namespace RetroLab.Forms
             this.dgvSellers.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvSellers.Size = new System.Drawing.Size(1100, 475);
 
-            this.btnApproveSeller.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(50)))));
-            this.btnApproveSeller.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnApproveSeller.ForeColor = System.Drawing.Color.White;
             this.btnApproveSeller.Location = new System.Drawing.Point(12, 498);
             this.btnApproveSeller.Name = "btnApproveSeller";
             this.btnApproveSeller.Size = new System.Drawing.Size(195, 42);
             this.btnApproveSeller.Text = "Başvuruyu Onayla";
-            this.btnApproveSeller.UseVisualStyleBackColor = false;
+            this.btnApproveSeller.UseVisualStyleBackColor = true;
             this.btnApproveSeller.Click += new System.EventHandler(this.btnApproveSeller_Click);
 
-            this.btnRejectSeller.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.btnRejectSeller.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRejectSeller.ForeColor = System.Drawing.Color.White;
             this.btnRejectSeller.Location = new System.Drawing.Point(218, 498);
             this.btnRejectSeller.Name = "btnRejectSeller";
             this.btnRejectSeller.Size = new System.Drawing.Size(215, 42);
             this.btnRejectSeller.Text = "Gerekçeli Reddet";
-            this.btnRejectSeller.UseVisualStyleBackColor = false;
+            this.btnRejectSeller.UseVisualStyleBackColor = true;
             this.btnRejectSeller.Click += new System.EventHandler(this.btnRejectSeller_Click);
 
             // 2. tabRare
-            this.tabRare.BackColor = System.Drawing.Color.White;
             this.tabRare.Controls.Add(this.btnRevokeCertificate);
             this.tabRare.Controls.Add(this.chkCritImages);
             this.tabRare.Controls.Add(this.chkCritValue);
@@ -221,12 +195,11 @@ namespace RetroLab.Forms
             this.tabRare.Name = "tabRare";
             this.tabRare.Size = new System.Drawing.Size(1124, 552);
             this.tabRare.Text = "Nadir Eser & Revizyon";
+            this.tabRare.UseVisualStyleBackColor = true;
 
             this.dgvRare.AllowUserToAddRows = false;
             this.dgvRare.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvRare.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvRare.ColumnHeadersHeight = 34;
-            this.dgvRare.EnableHeadersVisualStyles = false;
             this.dgvRare.Location = new System.Drawing.Point(12, 12);
             this.dgvRare.MultiSelect = false;
             this.dgvRare.Name = "dgvRare";
@@ -236,28 +209,28 @@ namespace RetroLab.Forms
             this.dgvRare.Size = new System.Drawing.Size(1100, 385);
 
             this.chkCritOrigin.AutoSize = true;
-            this.chkCritOrigin.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.chkCritOrigin.Location = new System.Drawing.Point(14, 410);
             this.chkCritOrigin.Name = "chkCritOrigin";
             this.chkCritOrigin.Text = "1. Menşe Doğrulaması";
+            this.chkCritOrigin.UseVisualStyleBackColor = true;
 
             this.chkCritExpert.AutoSize = true;
-            this.chkCritExpert.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.chkCritExpert.Location = new System.Drawing.Point(14, 436);
             this.chkCritExpert.Name = "chkCritExpert";
             this.chkCritExpert.Text = "2. Ekspertiz Raporu";
+            this.chkCritExpert.UseVisualStyleBackColor = true;
 
             this.chkCritValue.AutoSize = true;
-            this.chkCritValue.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.chkCritValue.Location = new System.Drawing.Point(14, 462);
             this.chkCritValue.Name = "chkCritValue";
             this.chkCritValue.Text = "3. Değer Tespiti ve Gerekçesi";
+            this.chkCritValue.UseVisualStyleBackColor = true;
 
             this.chkCritImages.AutoSize = true;
-            this.chkCritImages.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.chkCritImages.Location = new System.Drawing.Point(14, 488);
             this.chkCritImages.Name = "chkCritImages";
             this.chkCritImages.Text = "4. Durum ve Özgünlük Görseli Yeterli";
+            this.chkCritImages.UseVisualStyleBackColor = true;
 
             this.lblCert.AutoSize = true;
             this.lblCert.Location = new System.Drawing.Point(565, 415);
@@ -267,51 +240,40 @@ namespace RetroLab.Forms
             this.txtCertificate.Location = new System.Drawing.Point(775, 412);
             this.txtCertificate.MaxLength = 50;
             this.txtCertificate.Name = "txtCertificate";
-            this.txtCertificate.Size = new System.Drawing.Size(335, 23);
+            this.txtCertificate.Size = new System.Drawing.Size(335, 22);
 
-            this.btnRevokeCertificate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(81)))), ((int)(((byte)(0)))));
-            this.btnRevokeCertificate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRevokeCertificate.ForeColor = System.Drawing.Color.White;
             this.btnRevokeCertificate.Location = new System.Drawing.Point(565, 475);
             this.btnRevokeCertificate.Name = "btnRevokeCertificate";
             this.btnRevokeCertificate.Size = new System.Drawing.Size(175, 48);
             this.btnRevokeCertificate.Text = "Onaylı Sertifikayı İptal Et";
-            this.btnRevokeCertificate.UseVisualStyleBackColor = false;
+            this.btnRevokeCertificate.UseVisualStyleBackColor = true;
 
-            this.btnApproveRare.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(50)))));
-            this.btnApproveRare.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnApproveRare.ForeColor = System.Drawing.Color.White;
             this.btnApproveRare.Location = new System.Drawing.Point(748, 475);
             this.btnApproveRare.Name = "btnApproveRare";
             this.btnApproveRare.Size = new System.Drawing.Size(178, 48);
             this.btnApproveRare.Text = "Nadir Eser Olarak Onayla";
-            this.btnApproveRare.UseVisualStyleBackColor = false;
+            this.btnApproveRare.UseVisualStyleBackColor = true;
             this.btnApproveRare.Click += new System.EventHandler(this.btnApproveRare_Click);
 
-            this.btnRejectRare.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.btnRejectRare.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRejectRare.ForeColor = System.Drawing.Color.White;
             this.btnRejectRare.Location = new System.Drawing.Point(932, 475);
             this.btnRejectRare.Name = "btnRejectRare";
             this.btnRejectRare.Size = new System.Drawing.Size(178, 48);
             this.btnRejectRare.Text = "Talebi / Revizyonu Reddet";
-            this.btnRejectRare.UseVisualStyleBackColor = false;
+            this.btnRejectRare.UseVisualStyleBackColor = true;
             this.btnRejectRare.Click += new System.EventHandler(this.btnRejectRare_Click);
 
             // 3. tabAuctions
-            this.tabAuctions.BackColor = System.Drawing.Color.White;
             this.tabAuctions.Controls.Add(this.btnCancelAuction);
             this.tabAuctions.Controls.Add(this.dgvAuctions);
             this.tabAuctions.Location = new System.Drawing.Point(4, 24);
             this.tabAuctions.Name = "tabAuctions";
             this.tabAuctions.Size = new System.Drawing.Size(1124, 552);
             this.tabAuctions.Text = "Müzayede Denetimi";
+            this.tabAuctions.UseVisualStyleBackColor = true;
 
             this.dgvAuctions.AllowUserToAddRows = false;
             this.dgvAuctions.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvAuctions.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvAuctions.ColumnHeadersHeight = 34;
-            this.dgvAuctions.EnableHeadersVisualStyles = false;
             this.dgvAuctions.Location = new System.Drawing.Point(12, 12);
             this.dgvAuctions.MultiSelect = false;
             this.dgvAuctions.Name = "dgvAuctions";
@@ -320,17 +282,13 @@ namespace RetroLab.Forms
             this.dgvAuctions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvAuctions.Size = new System.Drawing.Size(1100, 475);
 
-            this.btnCancelAuction.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.btnCancelAuction.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancelAuction.ForeColor = System.Drawing.Color.White;
             this.btnCancelAuction.Location = new System.Drawing.Point(892, 498);
             this.btnCancelAuction.Name = "btnCancelAuction";
             this.btnCancelAuction.Size = new System.Drawing.Size(220, 42);
             this.btnCancelAuction.Text = "Müzayedeyi İptal Et & Teminat İade";
-            this.btnCancelAuction.UseVisualStyleBackColor = false;
+            this.btnCancelAuction.UseVisualStyleBackColor = true;
 
-            // 4. tabDisputesFourEyes (Anlaşmazlık & Dört Göz Kuralı - Ekran 20)
-            this.tabDisputesFourEyes.BackColor = System.Drawing.Color.White;
+            // 4. tabDisputesFourEyes
             this.tabDisputesFourEyes.Controls.Add(this.btnExecuteDispute);
             this.tabDisputesFourEyes.Controls.Add(this.btnDecideDispute);
             this.tabDisputesFourEyes.Controls.Add(this.numBuyerRefundPct);
@@ -340,12 +298,11 @@ namespace RetroLab.Forms
             this.tabDisputesFourEyes.Name = "tabDisputesFourEyes";
             this.tabDisputesFourEyes.Size = new System.Drawing.Size(1124, 552);
             this.tabDisputesFourEyes.Text = "Anlaşmazlık & Dört Göz";
+            this.tabDisputesFourEyes.UseVisualStyleBackColor = true;
 
             this.dgvAdminDisputes.AllowUserToAddRows = false;
             this.dgvAdminDisputes.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvAdminDisputes.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvAdminDisputes.ColumnHeadersHeight = 34;
-            this.dgvAdminDisputes.EnableHeadersVisualStyles = false;
             this.dgvAdminDisputes.Location = new System.Drawing.Point(12, 12);
             this.dgvAdminDisputes.MultiSelect = false;
             this.dgvAdminDisputes.Name = "dgvAdminDisputes";
@@ -362,29 +319,22 @@ namespace RetroLab.Forms
             this.numBuyerRefundPct.Location = new System.Drawing.Point(410, 505);
             this.numBuyerRefundPct.Maximum = new decimal(new int[] { 100, 0, 0, 0 });
             this.numBuyerRefundPct.Name = "numBuyerRefundPct";
-            this.numBuyerRefundPct.Size = new System.Drawing.Size(80, 23);
+            this.numBuyerRefundPct.Size = new System.Drawing.Size(80, 22);
             this.numBuyerRefundPct.Value = new decimal(new int[] { 100, 0, 0, 0 });
 
-            this.btnDecideDispute.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(101)))), ((int)(((byte)(192)))));
-            this.btnDecideDispute.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDecideDispute.ForeColor = System.Drawing.Color.White;
             this.btnDecideDispute.Location = new System.Drawing.Point(515, 496);
             this.btnDecideDispute.Name = "btnDecideDispute";
             this.btnDecideDispute.Size = new System.Drawing.Size(260, 42);
             this.btnDecideDispute.Text = "1. Aşama: Moderasyon Kararı Ver";
-            this.btnDecideDispute.UseVisualStyleBackColor = false;
+            this.btnDecideDispute.UseVisualStyleBackColor = true;
 
-            this.btnExecuteDispute.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(50)))));
-            this.btnExecuteDispute.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExecuteDispute.ForeColor = System.Drawing.Color.White;
             this.btnExecuteDispute.Location = new System.Drawing.Point(785, 496);
             this.btnExecuteDispute.Name = "btnExecuteDispute";
             this.btnExecuteDispute.Size = new System.Drawing.Size(327, 42);
             this.btnExecuteDispute.Text = "2. Aşama: Farklı Admin Onayıyla Uygula (Dört Göz)";
-            this.btnExecuteDispute.UseVisualStyleBackColor = false;
+            this.btnExecuteDispute.UseVisualStyleBackColor = true;
 
-            // 5. tabComplaintsUsers (İhlal Eşikleri, IBAN Onayı & Hesap Yönetimi - Ekran 18 & 21)
-            this.tabComplaintsUsers.BackColor = System.Drawing.Color.White;
+            // 5. tabComplaintsUsers
             this.tabComplaintsUsers.Controls.Add(this.btnGrantReapply);
             this.tabComplaintsUsers.Controls.Add(this.btnRevokeSeller);
             this.tabComplaintsUsers.Controls.Add(this.btnToggleSuspend);
@@ -394,12 +344,11 @@ namespace RetroLab.Forms
             this.tabComplaintsUsers.Name = "tabComplaintsUsers";
             this.tabComplaintsUsers.Size = new System.Drawing.Size(1124, 552);
             this.tabComplaintsUsers.Text = "İhlal, IBAN & Mağaza Yönetimi";
+            this.tabComplaintsUsers.UseVisualStyleBackColor = true;
 
             this.dgvFlaggedUsers.AllowUserToAddRows = false;
             this.dgvFlaggedUsers.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvFlaggedUsers.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvFlaggedUsers.ColumnHeadersHeight = 34;
-            this.dgvFlaggedUsers.EnableHeadersVisualStyles = false;
             this.dgvFlaggedUsers.Location = new System.Drawing.Point(12, 12);
             this.dgvFlaggedUsers.MultiSelect = false;
             this.dgvFlaggedUsers.Name = "dgvFlaggedUsers";
@@ -408,44 +357,31 @@ namespace RetroLab.Forms
             this.dgvFlaggedUsers.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvFlaggedUsers.Size = new System.Drawing.Size(1100, 470);
 
-            this.btnVerifyIban.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(50)))));
-            this.btnVerifyIban.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnVerifyIban.ForeColor = System.Drawing.Color.White;
             this.btnVerifyIban.Location = new System.Drawing.Point(12, 496);
             this.btnVerifyIban.Name = "btnVerifyIban";
             this.btnVerifyIban.Size = new System.Drawing.Size(215, 42);
             this.btnVerifyIban.Text = "Satıcı IBAN Bilgisini Onayla";
-            this.btnVerifyIban.UseVisualStyleBackColor = false;
+            this.btnVerifyIban.UseVisualStyleBackColor = true;
 
-            this.btnToggleSuspend.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(81)))), ((int)(((byte)(0)))));
-            this.btnToggleSuspend.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnToggleSuspend.ForeColor = System.Drawing.Color.White;
             this.btnToggleSuspend.Location = new System.Drawing.Point(238, 496);
             this.btnToggleSuspend.Name = "btnToggleSuspend";
             this.btnToggleSuspend.Size = new System.Drawing.Size(230, 42);
             this.btnToggleSuspend.Text = "Hesabı Askıya Al / Askıyı Kaldır";
-            this.btnToggleSuspend.UseVisualStyleBackColor = false;
+            this.btnToggleSuspend.UseVisualStyleBackColor = true;
 
-            this.btnRevokeSeller.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.btnRevokeSeller.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRevokeSeller.ForeColor = System.Drawing.Color.White;
             this.btnRevokeSeller.Location = new System.Drawing.Point(478, 496);
             this.btnRevokeSeller.Name = "btnRevokeSeller";
             this.btnRevokeSeller.Size = new System.Drawing.Size(260, 42);
             this.btnRevokeSeller.Text = "Satıcı Yetkisini Geri Al (90 Gün Kuralı)";
-            this.btnRevokeSeller.UseVisualStyleBackColor = false;
+            this.btnRevokeSeller.UseVisualStyleBackColor = true;
 
-            this.btnGrantReapply.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(57)))), ((int)(((byte)(62)))), ((int)(((byte)(70)))));
-            this.btnGrantReapply.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnGrantReapply.ForeColor = System.Drawing.Color.White;
             this.btnGrantReapply.Location = new System.Drawing.Point(748, 496);
             this.btnGrantReapply.Name = "btnGrantReapply";
             this.btnGrantReapply.Size = new System.Drawing.Size(265, 42);
             this.btnGrantReapply.Text = "Ana Admin: 90 Gün İstisnası Tanı";
-            this.btnGrantReapply.UseVisualStyleBackColor = false;
+            this.btnGrantReapply.UseVisualStyleBackColor = true;
 
             // 6. tabAdmins
-            this.tabAdmins.BackColor = System.Drawing.Color.White;
             this.tabAdmins.Controls.Add(this.btnRevokeAdmin);
             this.tabAdmins.Controls.Add(this.btnChangeRole);
             this.tabAdmins.Controls.Add(this.btnAddAdmin);
@@ -462,12 +398,11 @@ namespace RetroLab.Forms
             this.tabAdmins.Name = "tabAdmins";
             this.tabAdmins.Size = new System.Drawing.Size(1124, 552);
             this.tabAdmins.Text = "Admin & Rol Yönetimi";
+            this.tabAdmins.UseVisualStyleBackColor = true;
 
             this.dgvAdmins.AllowUserToAddRows = false;
             this.dgvAdmins.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvAdmins.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvAdmins.ColumnHeadersHeight = 34;
-            this.dgvAdmins.EnableHeadersVisualStyles = false;
             this.dgvAdmins.Location = new System.Drawing.Point(12, 12);
             this.dgvAdmins.MultiSelect = false;
             this.dgvAdmins.Name = "dgvAdmins";
@@ -482,7 +417,7 @@ namespace RetroLab.Forms
             this.label1.Text = "Ad Soyad:";
             this.txtAdminName.Location = new System.Drawing.Point(90, 417);
             this.txtAdminName.Name = "txtAdminName";
-            this.txtAdminName.Size = new System.Drawing.Size(185, 23);
+            this.txtAdminName.Size = new System.Drawing.Size(185, 22);
 
             this.label2.AutoSize = true;
             this.label2.Location = new System.Drawing.Point(14, 456);
@@ -490,7 +425,7 @@ namespace RetroLab.Forms
             this.label2.Text = "E-posta:";
             this.txtAdminEmail.Location = new System.Drawing.Point(90, 453);
             this.txtAdminEmail.Name = "txtAdminEmail";
-            this.txtAdminEmail.Size = new System.Drawing.Size(185, 23);
+            this.txtAdminEmail.Size = new System.Drawing.Size(185, 22);
 
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(14, 492);
@@ -499,7 +434,7 @@ namespace RetroLab.Forms
             this.txtAdminPass.Location = new System.Drawing.Point(90, 489);
             this.txtAdminPass.Name = "txtAdminPass";
             this.txtAdminPass.PasswordChar = '*';
-            this.txtAdminPass.Size = new System.Drawing.Size(185, 23);
+            this.txtAdminPass.Size = new System.Drawing.Size(185, 22);
 
             this.label4.AutoSize = true;
             this.label4.Location = new System.Drawing.Point(310, 420);
@@ -508,37 +443,27 @@ namespace RetroLab.Forms
             this.cmbAdminRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbAdminRole.Location = new System.Drawing.Point(390, 416);
             this.cmbAdminRole.Name = "cmbAdminRole";
-            this.cmbAdminRole.Size = new System.Drawing.Size(210, 23);
+            this.cmbAdminRole.Size = new System.Drawing.Size(210, 24);
 
-            this.btnAddAdmin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(50)))));
-            this.btnAddAdmin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddAdmin.ForeColor = System.Drawing.Color.White;
             this.btnAddAdmin.Location = new System.Drawing.Point(630, 415);
             this.btnAddAdmin.Name = "btnAddAdmin";
             this.btnAddAdmin.Size = new System.Drawing.Size(150, 44);
             this.btnAddAdmin.Text = "Yeni Yetkili Ekle";
-            this.btnAddAdmin.UseVisualStyleBackColor = false;
+            this.btnAddAdmin.UseVisualStyleBackColor = true;
 
-            this.btnChangeRole.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(101)))), ((int)(((byte)(192)))));
-            this.btnChangeRole.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnChangeRole.ForeColor = System.Drawing.Color.White;
             this.btnChangeRole.Location = new System.Drawing.Point(790, 415);
             this.btnChangeRole.Name = "btnChangeRole";
             this.btnChangeRole.Size = new System.Drawing.Size(160, 44);
             this.btnChangeRole.Text = "Yetkisini Güncelle";
-            this.btnChangeRole.UseVisualStyleBackColor = false;
+            this.btnChangeRole.UseVisualStyleBackColor = true;
 
-            this.btnRevokeAdmin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
-            this.btnRevokeAdmin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRevokeAdmin.ForeColor = System.Drawing.Color.White;
             this.btnRevokeAdmin.Location = new System.Drawing.Point(958, 415);
             this.btnRevokeAdmin.Name = "btnRevokeAdmin";
             this.btnRevokeAdmin.Size = new System.Drawing.Size(154, 44);
             this.btnRevokeAdmin.Text = "Yetki Al / Askıya Al";
-            this.btnRevokeAdmin.UseVisualStyleBackColor = false;
+            this.btnRevokeAdmin.UseVisualStyleBackColor = true;
 
-            // 7. tabSystemParams (Sistem Ayarları - Ekran 23)
-            this.tabSystemParams.BackColor = System.Drawing.Color.White;
+            // 7. tabSystemParams
             this.tabSystemParams.Controls.Add(this.btnSaveParam);
             this.tabSystemParams.Controls.Add(this.txtParamNewValue);
             this.tabSystemParams.Controls.Add(this.lblParamVal);
@@ -547,12 +472,11 @@ namespace RetroLab.Forms
             this.tabSystemParams.Name = "tabSystemParams";
             this.tabSystemParams.Size = new System.Drawing.Size(1124, 552);
             this.tabSystemParams.Text = "Sistem Ayarları";
+            this.tabSystemParams.UseVisualStyleBackColor = true;
 
             this.dgvSystemParams.AllowUserToAddRows = false;
             this.dgvSystemParams.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvSystemParams.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvSystemParams.ColumnHeadersHeight = 34;
-            this.dgvSystemParams.EnableHeadersVisualStyles = false;
             this.dgvSystemParams.Location = new System.Drawing.Point(12, 12);
             this.dgvSystemParams.MultiSelect = false;
             this.dgvSystemParams.Name = "dgvSystemParams";
@@ -568,30 +492,25 @@ namespace RetroLab.Forms
 
             this.txtParamNewValue.Location = new System.Drawing.Point(205, 503);
             this.txtParamNewValue.Name = "txtParamNewValue";
-            this.txtParamNewValue.Size = new System.Drawing.Size(160, 23);
+            this.txtParamNewValue.Size = new System.Drawing.Size(160, 22);
 
-            this.btnSaveParam.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(50)))));
-            this.btnSaveParam.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSaveParam.ForeColor = System.Drawing.Color.White;
             this.btnSaveParam.Location = new System.Drawing.Point(380, 496);
             this.btnSaveParam.Name = "btnSaveParam";
             this.btnSaveParam.Size = new System.Drawing.Size(210, 42);
             this.btnSaveParam.Text = "Parametreyi Kaydet (Loglu)";
-            this.btnSaveParam.UseVisualStyleBackColor = false;
+            this.btnSaveParam.UseVisualStyleBackColor = true;
 
             // 8. tabAuditLogs
-            this.tabAuditLogs.BackColor = System.Drawing.Color.White;
             this.tabAuditLogs.Controls.Add(this.dgvAuditLogs);
             this.tabAuditLogs.Location = new System.Drawing.Point(4, 24);
             this.tabAuditLogs.Name = "tabAuditLogs";
             this.tabAuditLogs.Size = new System.Drawing.Size(1124, 552);
             this.tabAuditLogs.Text = "Denetim Kayıtları";
+            this.tabAuditLogs.UseVisualStyleBackColor = true;
 
             this.dgvAuditLogs.AllowUserToAddRows = false;
             this.dgvAuditLogs.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvAuditLogs.ColumnHeadersDefaultCellStyle = gridHeader;
             this.dgvAuditLogs.ColumnHeadersHeight = 34;
-            this.dgvAuditLogs.EnableHeadersVisualStyles = false;
             this.dgvAuditLogs.Location = new System.Drawing.Point(12, 12);
             this.dgvAuditLogs.Name = "dgvAuditLogs";
             this.dgvAuditLogs.ReadOnly = true;
@@ -602,7 +521,6 @@ namespace RetroLab.Forms
             // AdminPanelForm
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(245)))), ((int)(((byte)(247)))));
             this.ClientSize = new System.Drawing.Size(1160, 668);
             this.Controls.Add(this.tabMain);
             this.Controls.Add(this.pnlTopBar);

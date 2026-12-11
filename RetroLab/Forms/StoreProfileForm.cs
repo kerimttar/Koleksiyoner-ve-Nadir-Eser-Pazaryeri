@@ -18,8 +18,12 @@ namespace RetroLab.Forms
             _sellerId = sellerId;
             InitializeComponent();
 
+            this.Load += StoreProfileForm_Load;
             lblStoreTitle.Cursor = Cursors.Hand;
             lblStoreTitle.Click += (s, e) => ReportStoreAccount();
+            btnFollowToggle.Click += btnFollowToggle_Click;
+            btnMessageStore.Click += btnMessageStore_Click;
+            dgvListings.CellDoubleClick += dgvListings_CellDoubleClick;
             dgvReviews.CellDoubleClick += dgvReviews_CellDoubleClick;
         }
 
@@ -51,6 +55,7 @@ namespace RetroLab.Forms
         {
             if (e.RowIndex < 0) return;
             if (CurrentUser.UserId <= 0 || CurrentUser.Role == "Guest") return;
+            if (!dgvReviews.Columns.Contains("ID")) return;
 
             int reviewId = Convert.ToInt32(dgvReviews.Rows[e.RowIndex].Cells["ID"].Value);
             string buyer = Convert.ToString(dgvReviews.Rows[e.RowIndex].Cells["Alıcı"].Value);
@@ -94,13 +99,13 @@ namespace RetroLab.Forms
                         {
                             if (r.Read())
                             {
-                                _storeName = r.GetString(0);
-                                string status = r.GetString(1);
+                                _storeName = r.IsDBNull(0) ? "Mağaza" : r.GetString(0);
+                                string status = r.IsDBNull(1) ? "None" : r.GetString(1);
                                 DateTime memberSince = r.IsDBNull(2) ? DateTime.Now : r.GetDateTime(2);
-                                decimal avgRating = r.GetDecimal(3);
-                                long reviewCount = r.GetInt64(4);
-                                long followerCount = r.GetInt64(5);
-                                _isFollowing = r.GetInt64(6) > 0;
+                                decimal avgRating = r.IsDBNull(3) ? 0m : r.GetDecimal(3);
+                                long reviewCount = r.IsDBNull(4) ? 0L : r.GetInt64(4);
+                                long followerCount = r.IsDBNull(5) ? 0L : r.GetInt64(5);
+                                _isFollowing = !r.IsDBNull(6) && r.GetInt64(6) > 0;
 
                                 lblStoreTitle.Text = _storeName + (status == "Approved" ? "  [Onaylı Mağaza]" : "") + "  (Şikayet Et ⚑)";
                                 string ratingText = reviewCount > 0
@@ -140,6 +145,9 @@ namespace RetroLab.Forms
                 return;
             }
 
+            btnFollowToggle.Enabled = true;
+            btnMessageStore.Enabled = true;
+
             if (_isFollowing)
             {
                 btnFollowToggle.Text = "✓ Takip Ediliyor";
@@ -169,7 +177,9 @@ namespace RetroLab.Forms
                                p.stock AS ""Stok"",
                                CASE WHEN p.rare_approved = TRUE THEN 'Sertifikalı Nadir Eser' ELSE 'Standart' END AS ""Durum""
                         FROM products p
-                        WHERE p.seller_id = @sid AND p.stock > 0
+                        WHERE p.seller_id = @sid
+                          AND p.stock > 0
+                          AND COALESCE(p.is_hidden_by_moderation, FALSE) = FALSE
                         ORDER BY p.product_id DESC";
 
                     using (var cmd = new NpgsqlCommand(sql, conn))
@@ -219,6 +229,7 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvReviews.DataSource = dt;
+                            if (dgvReviews.Columns.Contains("ID")) dgvReviews.Columns["ID"].Visible = false;
                             tabReviews.Text = $"Alıcı Değerlendirmeleri ({dt.Rows.Count})";
                         }
                     }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -11,13 +12,14 @@ namespace RetroLab.Forms
     public partial class HomeForm : Form
     {
         private bool IsGuest => CurrentUser.UserId == 0 || CurrentUser.Role == "Guest";
+        private bool _isLoaded = false;
 
         public HomeForm()
         {
             InitializeComponent();
-            chkOnlyAuctions.CheckedChanged += (s, e) => LoadProducts();
+            chkOnlyAuctions.CheckedChanged += (s, e) => { if (_isLoaded) LoadProducts(); };
             chkOnlyFavorites.CheckedChanged += chkOnlyFavorites_CheckedChanged;
-            txtSearch.TextChanged += (s, e) => LoadProducts();
+            txtSearch.TextChanged += (s, e) => { if (_isLoaded) LoadProducts(); };
 
             btnNotifications.Click += btnNotifications_Click;
             btnMessages.Click += btnMessages_Click;
@@ -46,13 +48,18 @@ namespace RetroLab.Forms
                 UpdateNotificationBadge();
             }
 
-            cmbCategory.SelectedIndex = 0;
+            if (cmbCategory.Items.Count > 0)
+                cmbCategory.SelectedIndex = 0;
+
             UpdateSellerButton();
+            _isLoaded = true;
             LoadProducts();
         }
 
         private void chkOnlyFavorites_CheckedChanged(object sender, EventArgs e)
         {
+            if (!_isLoaded) return;
+
             LoadProducts();
             if (chkOnlyFavorites.Checked && !IsGuest)
             {
@@ -170,6 +177,8 @@ namespace RetroLab.Forms
 
         private void LoadProducts()
         {
+            if (!_isLoaded) return;
+
             try
             {
                 using (var conn = DbHelper.GetConnection())
@@ -179,7 +188,11 @@ namespace RetroLab.Forms
                             p.product_id AS ""ID"",
                             p.title AS ""Ürün Adı"",
                             p.category AS ""Kategori"",
-                            CASE WHEN p.sale_type = 'auction' THEN 'Müzayede' ELSE 'Sabit Fiyat' END AS ""Satış Türü"",
+                            CASE 
+                                WHEN p.sale_type = 'auction' AND p.auction_start_time > CURRENT_TIMESTAMP THEN 'Müzayede (Yakında)'
+                                WHEN p.sale_type = 'auction' THEN 'Müzayede (Canlı)'
+                                ELSE 'Sabit Fiyat' 
+                            END AS ""Satış Türü"",
                             CASE 
                                 WHEN p.sale_type = 'auction' AND COALESCE(p.current_bid, 0) > 0 THEN p.current_bid 
                                 ELSE p.price 
@@ -191,8 +204,9 @@ namespace RetroLab.Forms
                         FROM products p
                         JOIN users u ON p.seller_id = u.user_id
                         WHERE p.stock > 0
-                          AND u.role <> 'Banned'
+                          AND COALESCE(p.is_hidden_by_moderation, FALSE) = FALSE
                           AND COALESCE(u.is_deleted, FALSE) = FALSE
+                          AND u.role <> 'Banned'
                           AND (COALESCE(p.sale_type, 'direct') <> 'auction' OR p.auction_end_time > CURRENT_TIMESTAMP)";
 
                     if (chkOnlyRare.Checked)
@@ -244,6 +258,8 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvProducts.DataSource = dt;
+                            if (dgvProducts.Rows.Count > 0)
+                                dgvProducts.Rows[0].Selected = true;
                             if (dgvProducts.Columns.Contains("ID"))
                                 dgvProducts.Columns["ID"].Width = 45;
                             if (dgvProducts.Columns.Contains("Fiyat / Güncel Pey (₺)"))
@@ -254,12 +270,19 @@ namespace RetroLab.Forms
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ürünler yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Debug.WriteLine("Ürünler yüklenirken hata: " + ex.Message);
             }
         }
 
-        private void chkOnlyRare_CheckedChanged(object sender, EventArgs e) => LoadProducts();
-        private void cmbCategory_SelectedIndexChanged(object sender, EventArgs e) => LoadProducts();
+        private void chkOnlyRare_CheckedChanged(object sender, EventArgs e)
+        {
+            if (_isLoaded) LoadProducts();
+        }
+
+        private void cmbCategory_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_isLoaded) LoadProducts();
+        }
 
         private void btnSellerAction_Click(object sender, EventArgs e)
         {
@@ -325,13 +348,17 @@ namespace RetroLab.Forms
 
         private void btnViewDetail_Click(object sender, EventArgs e)
         {
-            if (dgvProducts.SelectedRows.Count == 0)
+            var row = dgvProducts.SelectedRows.Count > 0
+                ? dgvProducts.SelectedRows[0]
+                : (dgvProducts.CurrentRow != null && dgvProducts.CurrentRow.Index >= 0 ? dgvProducts.CurrentRow : null);
+
+            if (row == null)
             {
                 MessageBox.Show("Lütfen incelemek istediğiniz ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int selectedProductId = Convert.ToInt32(dgvProducts.SelectedRows[0].Cells["ID"].Value);
+            int selectedProductId = Convert.ToInt32(row.Cells["ID"].Value);
             ProductDetailForm detailForm = new ProductDetailForm(selectedProductId);
             detailForm.ShowDialog();
             UpdateNotificationBadge();
@@ -353,12 +380,13 @@ namespace RetroLab.Forms
             RedirectToLogin();
         }
 
-        private void chkOnlyRare_CheckedChanged_1(object sender, EventArgs e) => chkOnlyRare_CheckedChanged(sender, e);
-        private void cmbCategory_SelectedIndexChanged_1(object sender, EventArgs e) => cmbCategory_SelectedIndexChanged(sender, e);
-        private void btnSellerAction_Click_1(object sender, EventArgs e) => btnSellerAction_Click(sender, e);
-        private void btnCart_Click_1(object sender, EventArgs e) => btnCart_Click(sender, e);
-        private void btnLogout_Click_1(object sender, EventArgs e) => btnLogout_Click(sender, e);
-        private void btnViewDetail_Click_1(object sender, EventArgs e) => btnViewDetail_Click(sender, e);
+        // Designer'da çift bağlanmış olaylar için boş yönlendiriciler (çift açılmayı önler)
+        private void chkOnlyRare_CheckedChanged_1(object sender, EventArgs e) { }
+        private void cmbCategory_SelectedIndexChanged_1(object sender, EventArgs e) { }
+        private void btnSellerAction_Click_1(object sender, EventArgs e) { }
+        private void btnCart_Click_1(object sender, EventArgs e) { }
+        private void btnLogout_Click_1(object sender, EventArgs e) { }
+        private void btnViewDetail_Click_1(object sender, EventArgs e) { }
 
         private void HomeForm_FormClosed(object sender, FormClosedEventArgs e)
         {

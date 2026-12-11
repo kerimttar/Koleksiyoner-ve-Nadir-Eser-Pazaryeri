@@ -62,13 +62,14 @@ namespace RetroLab.Forms
             {
                 using (var conn = DbHelper.GetConnection())
                 {
-                    string query = "SELECT user_id, full_name, email, role, seller_status, password_hash FROM users WHERE email = @email";
+                    string query = "SELECT user_id, full_name, email, role, seller_status, password_hash, COALESCE(is_deleted, FALSE) FROM users WHERE LOWER(email) = LOWER(@email)";
                     int userId = 0;
                     string fullName = "";
                     string userEmail = "";
                     string role = "";
-                    string sellerStatus = "";
+                    string sellerStatus = "None";
                     string storedHash = "";
+                    bool isDeleted = false;
                     bool authenticated = false;
                     bool needsMigration = false;
 
@@ -83,9 +84,10 @@ namespace RetroLab.Forms
                                 userId = reader.GetInt32(0);
                                 fullName = reader.GetString(1);
                                 userEmail = reader.GetString(2);
-                                role = reader.GetString(3);
-                                sellerStatus = reader.GetString(4);
+                                role = reader.IsDBNull(3) ? "User" : reader.GetString(3);
+                                sellerStatus = reader.IsDBNull(4) ? "None" : reader.GetString(4);
                                 storedHash = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                                isDeleted = !reader.IsDBNull(6) && reader.GetBoolean(6);
 
                                 if (string.Equals(storedHash, hashedPass, StringComparison.OrdinalIgnoreCase))
                                 {
@@ -103,6 +105,12 @@ namespace RetroLab.Forms
                     if (!authenticated)
                     {
                         MessageBox.Show("Hatalı e-posta veya şifre!", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    if (isDeleted)
+                    {
+                        MessageBox.Show("Bu hesap kapatılmış/silinmiştir. Sisteme giriş yapılamaz.", "Hesap Kapalı", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                         return;
                     }
 
@@ -157,7 +165,7 @@ namespace RetroLab.Forms
         private void btnRegister_Click(object sender, EventArgs e)
         {
             string fullName = txtRegName.Text.Trim();
-            string email = txtRegEmail.Text.Trim();
+            string email = txtRegEmail.Text.Trim().ToLowerInvariant();
             string pass = txtRegPass.Text.Trim();
 
             if (string.IsNullOrEmpty(fullName) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(pass))

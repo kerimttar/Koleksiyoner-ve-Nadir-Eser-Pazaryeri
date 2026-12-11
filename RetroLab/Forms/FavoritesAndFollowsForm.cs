@@ -54,6 +54,7 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvFavProducts.DataSource = dt;
+                            if (dgvFavProducts.Rows.Count > 0) dgvFavProducts.Rows[0].Selected = true;
                             tabFavProducts.Text = $"Favori Ürünler ({dt.Rows.Count})";
                         }
                     }
@@ -90,6 +91,7 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvFollowedSellers.DataSource = dt;
+                            if (dgvFollowedSellers.Rows.Count > 0) dgvFollowedSellers.Rows[0].Selected = true;
                             tabFollowedSellers.Text = $"Takip Edilen Satıcılar ({dt.Rows.Count})";
                         }
                     }
@@ -135,6 +137,7 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvWatchedAuctions.DataSource = dt;
+                            if (dgvWatchedAuctions.Rows.Count > 0) dgvWatchedAuctions.Rows[0].Selected = true;
                             tabWatchedAuctions.Text = $"Takip Edilen Müzayedeler ({dt.Rows.Count})";
                         }
                     }
@@ -146,30 +149,51 @@ namespace RetroLab.Forms
             }
         }
 
+        private DataGridViewRow GetSelectedRow(DataGridView grid)
+        {
+            if (grid == null || grid.Rows.Count == 0) return null;
+            if (grid.SelectedRows.Count > 0) return grid.SelectedRows[0];
+            if (grid.CurrentRow != null && grid.CurrentRow.Index >= 0) return grid.CurrentRow;
+            return null;
+        }
+
         private void btnOpenSelected_Click(object sender, EventArgs e)
         {
-            if (tabFavMain.SelectedIndex == 0 && dgvFavProducts.SelectedRows.Count > 0)
+            if (tabFavMain.SelectedIndex == 0)
             {
-                int pid = Convert.ToInt32(dgvFavProducts.SelectedRows[0].Cells["Ürün ID"].Value);
-                using (var f = new ProductDetailForm(pid)) f.ShowDialog();
-                LoadAllFavorites();
+                var row = GetSelectedRow(dgvFavProducts);
+                if (row != null)
+                {
+                    int pid = Convert.ToInt32(row.Cells["Ürün ID"].Value);
+                    using (var f = new ProductDetailForm(pid)) f.ShowDialog();
+                    LoadAllFavorites();
+                    return;
+                }
             }
-            else if (tabFavMain.SelectedIndex == 1 && dgvFollowedSellers.SelectedRows.Count > 0)
+            else if (tabFavMain.SelectedIndex == 1)
             {
-                int sid = Convert.ToInt32(dgvFollowedSellers.SelectedRows[0].Cells["Satıcı ID"].Value);
-                using (var f = new StoreProfileForm(sid)) f.ShowDialog();
-                LoadAllFavorites();
+                var row = GetSelectedRow(dgvFollowedSellers);
+                if (row != null)
+                {
+                    int sid = Convert.ToInt32(row.Cells["Satıcı ID"].Value);
+                    using (var f = new StoreProfileForm(sid)) f.ShowDialog();
+                    LoadAllFavorites();
+                    return;
+                }
             }
-            else if (tabFavMain.SelectedIndex == 2 && dgvWatchedAuctions.SelectedRows.Count > 0)
+            else if (tabFavMain.SelectedIndex == 2)
             {
-                int pid = Convert.ToInt32(dgvWatchedAuctions.SelectedRows[0].Cells["Ürün ID"].Value);
-                using (var f = new ProductDetailForm(pid)) f.ShowDialog();
-                LoadAllFavorites();
+                var row = GetSelectedRow(dgvWatchedAuctions);
+                if (row != null)
+                {
+                    int pid = Convert.ToInt32(row.Cells["Ürün ID"].Value);
+                    using (var f = new ProductDetailForm(pid)) f.ShowDialog();
+                    LoadAllFavorites();
+                    return;
+                }
             }
-            else
-            {
-                MessageBox.Show("Lütfen listeden bir kayıt seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+
+            MessageBox.Show("Lütfen listeden bir kayıt seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void btnRemoveSelected_Click(object sender, EventArgs e)
@@ -178,9 +202,15 @@ namespace RetroLab.Forms
             {
                 using (var conn = DbHelper.GetConnection())
                 {
-                    if (tabFavMain.SelectedIndex == 0 && dgvFavProducts.SelectedRows.Count > 0)
+                    if (tabFavMain.SelectedIndex == 0)
                     {
-                        int pid = Convert.ToInt32(dgvFavProducts.SelectedRows[0].Cells["Ürün ID"].Value);
+                        var row = GetSelectedRow(dgvFavProducts);
+                        if (row == null)
+                        {
+                            MessageBox.Show("Lütfen listeden çıkarmak istediğiniz kaydı seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        int pid = Convert.ToInt32(row.Cells["Ürün ID"].Value);
                         using (var cmd = new NpgsqlCommand("DELETE FROM favorites WHERE user_id = @uid AND product_id = @pid", conn))
                         {
                             cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
@@ -188,9 +218,15 @@ namespace RetroLab.Forms
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    else if (tabFavMain.SelectedIndex == 1 && dgvFollowedSellers.SelectedRows.Count > 0)
+                    else if (tabFavMain.SelectedIndex == 1)
                     {
-                        int sid = Convert.ToInt32(dgvFollowedSellers.SelectedRows[0].Cells["Satıcı ID"].Value);
+                        var row = GetSelectedRow(dgvFollowedSellers);
+                        if (row == null)
+                        {
+                            MessageBox.Show("Lütfen listeden çıkarmak istediğiniz kaydı seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        int sid = Convert.ToInt32(row.Cells["Satıcı ID"].Value);
                         using (var cmd = new NpgsqlCommand("DELETE FROM seller_followers WHERE follower_id = @uid AND seller_id = @sid", conn))
                         {
                             cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
@@ -198,20 +234,27 @@ namespace RetroLab.Forms
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    else if (tabFavMain.SelectedIndex == 2 && dgvWatchedAuctions.SelectedRows.Count > 0)
+                    else if (tabFavMain.SelectedIndex == 2)
                     {
-                        int pid = Convert.ToInt32(dgvWatchedAuctions.SelectedRows[0].Cells["Ürün ID"].Value);
+                        var row = GetSelectedRow(dgvWatchedAuctions);
+                        if (row == null)
+                        {
+                            MessageBox.Show("Lütfen listeden çıkarmak istediğiniz kaydı seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        int pid = Convert.ToInt32(row.Cells["Ürün ID"].Value);
                         using (var cmd = new NpgsqlCommand("DELETE FROM favorites WHERE user_id = @uid AND product_id = @pid", conn))
                         {
                             cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
                             cmd.Parameters.AddWithValue("@pid", pid);
-                            cmd.ExecuteNonQuery();
+                            int deleted = cmd.ExecuteNonQuery();
+                            if (deleted == 0)
+                            {
+                                MessageBox.Show("Bu müzayede teklif verdiğiniz için izleme listenizde görünüyor ve aktif teklif kaydı olduğu için listeden kaldırılamaz.",
+                                    "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                return;
+                            }
                         }
-                    }
-                    else
-                    {
-                        MessageBox.Show("Lütfen listeden çıkarmak istediğiniz kaydı seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
                     }
                 }
 

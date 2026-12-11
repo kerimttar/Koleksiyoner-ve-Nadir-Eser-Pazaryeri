@@ -6,9 +6,14 @@
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
             base.Dispose(disposing);
         }
+
+        #region Windows Form Designer generated code
 
         private void InitializeComponent()
         {
@@ -32,69 +37,118 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvWatchedAuctions)).BeginInit();
             this.SuspendLayout();
 
+            // lblHeader
             this.lblHeader.AutoSize = true;
-            this.lblHeader.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblHeader.Location = new System.Drawing.Point(16, 14);
+            this.lblHeader.Name = "lblHeader";
             this.lblHeader.Text = "Favorilerim & Takip Listem (Ürün, Satıcı, Müzayede)";
 
+            // tabFavMain
             this.tabFavMain.Controls.Add(this.tabFavProducts);
             this.tabFavMain.Controls.Add(this.tabFollowedSellers);
             this.tabFavMain.Controls.Add(this.tabWatchedAuctions);
-            this.tabFavMain.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.tabFavMain.Location = new System.Drawing.Point(16, 50);
+            this.tabFavMain.Name = "tabFavMain";
+            this.tabFavMain.SelectedIndex = 0;
             this.tabFavMain.Size = new System.Drawing.Size(830, 390);
 
+            // tabFavProducts
             this.tabFavProducts.Controls.Add(this.dgvFavProducts);
+            this.tabFavProducts.Location = new System.Drawing.Point(4, 24);
+            this.tabFavProducts.Name = "tabFavProducts";
+            this.tabFavProducts.Size = new System.Drawing.Size(822, 362);
             this.tabFavProducts.Text = "Favori Ürünler";
-            SetupGrid(this.dgvFavProducts);
-            this.dgvFavProducts.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) btnOpenSelected_Click(s, e); };
+            this.tabFavProducts.UseVisualStyleBackColor = true;
 
+            // dgvFavProducts
+            this.dgvFavProducts.AllowUserToAddRows = false;
+            this.dgvFavProducts.AllowUserToDeleteRows = false;
+            this.dgvFavProducts.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvFavProducts.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvFavProducts.Location = new System.Drawing.Point(0, 0);
+            this.dgvFavProducts.MultiSelect = false;
+            this.dgvFavProducts.Name = "dgvFavProducts";
+            this.dgvFavProducts.ReadOnly = true;
+            this.dgvFavProducts.RowHeadersVisible = false;
+            this.dgvFavProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvFavProducts.Size = new System.Drawing.Size(822, 362);
+
+            // tabFollowedSellers
             this.tabFollowedSellers.Controls.Add(this.dgvFollowedSellers);
+            this.tabFollowedSellers.Location = new System.Drawing.Point(4, 24);
+            this.tabFollowedSellers.Name = "tabFollowedSellers";
+            this.tabFollowedSellers.Size = new System.Drawing.Size(822, 362);
             this.tabFollowedSellers.Text = "Takip Edilen Satıcılar";
-            SetupGrid(this.dgvFollowedSellers);
-            this.dgvFollowedSellers.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) btnOpenSelected_Click(s, e); };
+            this.tabFollowedSellers.UseVisualStyleBackColor = true;
 
+            // dgvFollowedSellers
+            this.dgvFollowedSellers.AllowUserToAddRows = false;
+            this.dgvFollowedSellers.AllowUserToDeleteRows = false;
+            this.dgvFollowedSellers.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvFollowedSellers.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvFollowedSellers.Location = new System.Drawing.Point(0, 0);
+            this.dgvFollowedSellers.MultiSelect = false;
+            this.dgvFollowedSellers.Name = "dgvFollowedSellers";
+            this.dgvFollowedSellers.ReadOnly = true;
+            this.dgvFollowedSellers.RowHeadersVisible = false;
+            this.dgvFollowedSellers.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvFollowedSellers.Size = new System.Drawing.Size(822, 362);
+
+            // tabWatchedAuctions
             this.tabWatchedAuctions.Controls.Add(this.dgvWatchedAuctions);
+            this.tabWatchedAuctions.Location = new System.Drawing.Point(4, 24);
+            this.tabWatchedAuctions.Name = "tabWatchedAuctions";
+            this.tabWatchedAuctions.Size = new System.Drawing.Size(822, 362);
             this.tabWatchedAuctions.Text = "Takip Edilen Müzayedeler";
-            SetupGrid(this.dgvWatchedAuctions);
-            this.dgvWatchedAuctions.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) btnOpenSelected_Click(s, e); };
+            this.tabWatchedAuctions.UseVisualStyleBackColor = true;
 
-            this.btnOpenSelected.BackColor = System.Drawing.Color.FromArgb(21, 101, 192);
-            this.btnOpenSelected.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnOpenSelected.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnOpenSelected.ForeColor = System.Drawing.Color.White;
+            // dgvWatchedAuctions
+            this.dgvWatchedAuctions.AllowUserToAddRows = false;
+            this.dgvWatchedAuctions.AllowUserToDeleteRows = false;
+            this.dgvWatchedAuctions.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvWatchedAuctions.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvWatchedAuctions.Location = new System.Drawing.Point(0, 0);
+            this.dgvWatchedAuctions.MultiSelect = false;
+            this.dgvWatchedAuctions.Name = "dgvWatchedAuctions";
+            this.dgvWatchedAuctions.ReadOnly = true;
+            this.dgvWatchedAuctions.RowHeadersVisible = false;
+            this.dgvWatchedAuctions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvWatchedAuctions.Size = new System.Drawing.Size(822, 362);
+
+            // btnOpenSelected
             this.btnOpenSelected.Location = new System.Drawing.Point(16, 452);
+            this.btnOpenSelected.Name = "btnOpenSelected";
             this.btnOpenSelected.Size = new System.Drawing.Size(210, 38);
             this.btnOpenSelected.Text = "Seçili Kaydı Görüntüle";
+            this.btnOpenSelected.UseVisualStyleBackColor = true;
             this.btnOpenSelected.Click += new System.EventHandler(this.btnOpenSelected_Click);
 
-            this.btnRemoveSelected.BackColor = System.Drawing.Color.FromArgb(198, 40, 40);
-            this.btnRemoveSelected.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRemoveSelected.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnRemoveSelected.ForeColor = System.Drawing.Color.White;
+            // btnRemoveSelected
             this.btnRemoveSelected.Location = new System.Drawing.Point(238, 452);
+            this.btnRemoveSelected.Name = "btnRemoveSelected";
             this.btnRemoveSelected.Size = new System.Drawing.Size(210, 38);
             this.btnRemoveSelected.Text = "Favoriden / Takipten Çıkar";
+            this.btnRemoveSelected.UseVisualStyleBackColor = true;
             this.btnRemoveSelected.Click += new System.EventHandler(this.btnRemoveSelected_Click);
 
-            this.btnRefresh.BackColor = System.Drawing.Color.FromArgb(57, 62, 70);
-            this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnRefresh.ForeColor = System.Drawing.Color.White;
+            // btnRefresh
             this.btnRefresh.Location = new System.Drawing.Point(716, 452);
+            this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(130, 38);
             this.btnRefresh.Text = "Yenile";
+            this.btnRefresh.UseVisualStyleBackColor = true;
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
 
+            // FavoritesAndFollowsForm
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 245, 247);
             this.ClientSize = new System.Drawing.Size(862, 506);
             this.Controls.Add(this.btnRefresh);
             this.Controls.Add(this.btnRemoveSelected);
             this.Controls.Add(this.btnOpenSelected);
             this.Controls.Add(this.tabFavMain);
             this.Controls.Add(this.lblHeader);
+            this.Name = "FavoritesAndFollowsForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "RetroLab - Favoriler & Takip Listesi";
             this.Load += new System.EventHandler(this.FavoritesAndFollowsForm_Load);
@@ -110,18 +164,7 @@
             this.PerformLayout();
         }
 
-        private static void SetupGrid(System.Windows.Forms.DataGridView dgv)
-        {
-            dgv.AllowUserToAddRows = false;
-            dgv.AllowUserToDeleteRows = false;
-            dgv.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.BackgroundColor = System.Drawing.Color.White;
-            dgv.Dock = System.Windows.Forms.DockStyle.Fill;
-            dgv.MultiSelect = false;
-            dgv.ReadOnly = true;
-            dgv.RowHeadersVisible = false;
-            dgv.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-        }
+        #endregion
 
         private System.Windows.Forms.Label lblHeader;
         private System.Windows.Forms.TabControl tabFavMain;

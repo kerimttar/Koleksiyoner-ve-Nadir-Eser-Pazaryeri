@@ -163,9 +163,16 @@ namespace RetroLab.Forms
                 AraToplam = x.Total
             }).ToList();
 
+            if (dgvCart.Rows.Count > 0)
+            {
+                dgvCart.Rows[0].Selected = true;
+            }
+
             decimal grandTotal = CartManager.Items.Sum(x => x.Total);
             lblTotal.Text = $"Toplam Tutar: {grandTotal:N2} ₺";
             btnCheckout.Enabled = CartManager.Items.Count > 0;
+            btnRemoveItem.Enabled = CartManager.Items.Count > 0;
+            btnClearCart.Enabled = CartManager.Items.Count > 0;
         }
 
         private void ReleaseProductLock(int productId)
@@ -186,9 +193,19 @@ namespace RetroLab.Forms
 
         private void btnRemoveItem_Click(object sender, EventArgs e)
         {
-            if (dgvCart.SelectedRows.Count == 0) return;
+            if (dgvCart.Rows.Count == 0) return;
 
-            int prodId = Convert.ToInt32(dgvCart.SelectedRows[0].Cells["UrunID"].Value);
+            var row = dgvCart.SelectedRows.Count > 0
+                ? dgvCart.SelectedRows[0]
+                : (dgvCart.CurrentRow != null && dgvCart.CurrentRow.Index >= 0 ? dgvCart.CurrentRow : null);
+
+            if (row == null)
+            {
+                MessageBox.Show("Lütfen sepetten çıkarılacak ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int prodId = Convert.ToInt32(row.Cells["UrunID"].Value);
             var item = CartManager.Items.FirstOrDefault(x => x.ProductId == prodId);
             if (item != null)
             {

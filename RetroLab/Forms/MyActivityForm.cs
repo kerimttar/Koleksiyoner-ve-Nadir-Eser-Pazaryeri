@@ -36,35 +36,51 @@ namespace RetroLab.Forms
             UpdateActionButtonText();
         }
 
+        private DataGridViewRow GetSelectedRow(DataGridView grid)
+        {
+            if (grid == null || grid.Rows.Count == 0) return null;
+            if (grid.SelectedRows.Count > 0) return grid.SelectedRows[0];
+            if (grid.CurrentRow != null && grid.CurrentRow.Index >= 0) return grid.CurrentRow;
+            return null;
+        }
+
         private void UpdateActionButtonText()
         {
-            if (tabControl1.SelectedIndex == 0 && dgvOrders.SelectedRows.Count > 0)
+            if (tabControl1.SelectedIndex == 0)
             {
-                string status = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Escrow / Sipariş Durumu"].Value);
-                if (status == "Kargoda")
+                var row = GetSelectedRow(dgvOrders);
+                if (row != null)
                 {
-                    btnGoToProduct.Text = "Teslimat Onayla / İtiraz Et";
-                    return;
-                }
-                if (status == "Escrow (Güvende)")
-                {
-                    btnGoToProduct.Text = "Sipariş Durumu / Kargo İptal";
-                    return;
-                }
-                if (status == "Tamamlandı" || status == "Completed")
-                {
-                    btnGoToProduct.Text = "Mağazayı Puanla / İade Talebi (14 Gün)";
-                    return;
+                    string status = Convert.ToString(row.Cells["Escrow / Sipariş Durumu"].Value);
+                    if (status == "Kargoda")
+                    {
+                        btnGoToProduct.Text = "Teslimat Onayla / İtiraz Et";
+                        return;
+                    }
+                    if (status == "Escrow (Güvende)")
+                    {
+                        btnGoToProduct.Text = "Sipariş Durumu / Kargo İptal";
+                        return;
+                    }
+                    if (status == "Tamamlandı" || status == "Completed")
+                    {
+                        btnGoToProduct.Text = "Mağazayı Puanla / İade Talebi (14 Gün)";
+                        return;
+                    }
                 }
             }
-            else if (tabControl1.SelectedIndex == 1 && dgvOffers.SelectedRows.Count > 0)
+            else if (tabControl1.SelectedIndex == 1)
             {
-                string rawStatus = Convert.ToString(dgvOffers.SelectedRows[0].Cells["HamDurum"].Value);
-                int lastBy = Convert.ToInt32(dgvOffers.SelectedRows[0].Cells["SonTeklifVerenID"].Value);
-                if (rawStatus == "countered" && lastBy != CurrentUser.UserId)
+                var row = GetSelectedRow(dgvOffers);
+                if (row != null)
                 {
-                    btnGoToProduct.Text = "Karşı Teklifi Yanıtla (Kabul/Ret/Tur)";
-                    return;
+                    string rawStatus = Convert.ToString(row.Cells["HamDurum"].Value);
+                    int lastBy = Convert.ToInt32(row.Cells["SonTeklifVerenID"].Value);
+                    if (rawStatus == "countered" && lastBy != CurrentUser.UserId)
+                    {
+                        btnGoToProduct.Text = "Karşı Teklifi Yanıtla (Kabul/Ret/Tur)";
+                        return;
+                    }
                 }
             }
 
@@ -97,6 +113,7 @@ namespace RetroLab.Forms
                                ) AS ""Satıcı Puanı"",
                                COALESCE(o.tracking_number, 'Satıcı Kargosu Bekleniyor') AS ""Kargo Takip No"",
                                o.ship_deadline AS ""Son Kargo Tarihi"",
+                               COALESCE(o.shipping_timer_paused, FALSE) AS ""SayacDurdu"",
                                o.created_at AS ""Sipariş Tarihi""
                         FROM orders o
                         JOIN order_items oi ON o.order_id = oi.order_id
@@ -112,6 +129,8 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvOrders.DataSource = dt;
+                            if (dgvOrders.Rows.Count > 0) dgvOrders.Rows[0].Selected = true;
+                            if (dgvOrders.Columns.Contains("SayacDurdu")) dgvOrders.Columns["SayacDurdu"].Visible = false;
                         }
                     }
                 }
@@ -162,6 +181,7 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvOffers.DataSource = dt;
+                            if (dgvOffers.Rows.Count > 0) dgvOffers.Rows[0].Selected = true;
 
                             if (dgvOffers.Columns.Contains("HamDurum")) dgvOffers.Columns["HamDurum"].Visible = false;
                             if (dgvOffers.Columns.Contains("TurSayisi")) dgvOffers.Columns["TurSayisi"].Visible = false;
@@ -199,6 +219,7 @@ namespace RetroLab.Forms
                         FROM bids b
                         JOIN products p ON b.product_id = p.product_id
                         WHERE b.bidder_id = @uid
+                          AND COALESCE(b.is_cancelled, FALSE) = FALSE
                         GROUP BY p.product_id, p.title, p.current_bid, p.highest_bidder_id, p.auction_end_time, p.stock, p.reserve_price
                         ORDER BY p.auction_end_time DESC";
 
@@ -210,6 +231,7 @@ namespace RetroLab.Forms
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
                             dgvBids.DataSource = dt;
+                            if (dgvBids.Rows.Count > 0) dgvBids.Rows[0].Selected = true;
                         }
                     }
                 }
@@ -306,14 +328,15 @@ namespace RetroLab.Forms
 
         private void HandleSelectedOfferAction()
         {
-            if (dgvOffers.SelectedRows.Count == 0) return;
+            var row = GetSelectedRow(dgvOffers);
+            if (row == null) return;
 
-            int offerId = Convert.ToInt32(dgvOffers.SelectedRows[0].Cells["Teklif ID"].Value);
-            string title = Convert.ToString(dgvOffers.SelectedRows[0].Cells["Ürün Adı"].Value);
-            decimal currentAmt = Convert.ToDecimal(dgvOffers.SelectedRows[0].Cells["Güncel Teklif (₺)"].Value);
-            string rawStatus = Convert.ToString(dgvOffers.SelectedRows[0].Cells["HamDurum"].Value);
-            int roundCount = Convert.ToInt32(dgvOffers.SelectedRows[0].Cells["TurSayisi"].Value);
-            int lastOfferedBy = Convert.ToInt32(dgvOffers.SelectedRows[0].Cells["SonTeklifVerenID"].Value);
+            int offerId = Convert.ToInt32(row.Cells["Teklif ID"].Value);
+            string title = Convert.ToString(row.Cells["Ürün Adı"].Value);
+            decimal currentAmt = Convert.ToDecimal(row.Cells["Güncel Teklif (₺)"].Value);
+            string rawStatus = Convert.ToString(row.Cells["HamDurum"].Value);
+            int roundCount = Convert.ToInt32(row.Cells["TurSayisi"].Value);
+            int lastOfferedBy = Convert.ToInt32(row.Cells["SonTeklifVerenID"].Value);
 
             if (rawStatus != "countered" || lastOfferedBy == CurrentUser.UserId)
             {
@@ -361,14 +384,16 @@ namespace RetroLab.Forms
 
         private void HandleSelectedOrderAction()
         {
-            if (dgvOrders.SelectedRows.Count == 0) return;
+            var row = GetSelectedRow(dgvOrders);
+            if (row == null) return;
 
-            int orderId = Convert.ToInt32(dgvOrders.SelectedRows[0].Cells["Sipariş No"].Value);
-            int productId = Convert.ToInt32(dgvOrders.SelectedRows[0].Cells["Ürün ID"].Value);
-            int qty = Convert.ToInt32(dgvOrders.SelectedRows[0].Cells["Adet"].Value);
-            string status = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Escrow / Sipariş Durumu"].Value);
-            string title = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Ürün Adı"].Value);
-            object deadlineObj = dgvOrders.SelectedRows[0].Cells["Son Kargo Tarihi"].Value;
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
+            int productId = Convert.ToInt32(row.Cells["Ürün ID"].Value);
+            int qty = Convert.ToInt32(row.Cells["Adet"].Value);
+            string status = Convert.ToString(row.Cells["Escrow / Sipariş Durumu"].Value);
+            string title = Convert.ToString(row.Cells["Ürün Adı"].Value);
+            object deadlineObj = row.Cells["Son Kargo Tarihi"].Value;
+            bool timerPaused = row.Cells["SayacDurdu"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["SayacDurdu"].Value);
 
             if (status == "Tamamlandı" || status == "Completed")
             {
@@ -405,6 +430,13 @@ namespace RetroLab.Forms
 
             if (status == "Escrow (Güvende)")
             {
+                if (timerPaused)
+                {
+                    MessageBox.Show("Satıcı hesabı yönetici incelemesi/askısı altında olduğu için kargo süresi sayacı geçici olarak durdurulmuştur.",
+                        "Kargo Sayacı Durduruldu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
                 bool deadlinePassed = deadlineObj != null && deadlineObj != DBNull.Value && Convert.ToDateTime(deadlineObj) <= DateTime.Now;
                 if (!deadlinePassed)
                 {
@@ -494,23 +526,31 @@ namespace RetroLab.Forms
 
         private void btnGoToProduct_Click(object sender, EventArgs e)
         {
-            if (tabControl1.SelectedIndex == 0 && dgvOrders.SelectedRows.Count > 0)
+            if (tabControl1.SelectedIndex == 0)
             {
-                string status = Convert.ToString(dgvOrders.SelectedRows[0].Cells["Escrow / Sipariş Durumu"].Value);
-                if (status == "Kargoda" || status == "Escrow (Güvende)" || status == "Tamamlandı" || status == "Completed" || status.StartsWith("İtirazlı"))
+                var orderRow = GetSelectedRow(dgvOrders);
+                if (orderRow != null)
                 {
-                    HandleSelectedOrderAction();
-                    return;
+                    string status = Convert.ToString(orderRow.Cells["Escrow / Sipariş Durumu"].Value);
+                    if (status == "Kargoda" || status == "Escrow (Güvende)" || status == "Tamamlandı" || status == "Completed" || status.StartsWith("İtirazlı"))
+                    {
+                        HandleSelectedOrderAction();
+                        return;
+                    }
                 }
             }
-            else if (tabControl1.SelectedIndex == 1 && dgvOffers.SelectedRows.Count > 0)
+            else if (tabControl1.SelectedIndex == 1)
             {
-                string rawStatus = Convert.ToString(dgvOffers.SelectedRows[0].Cells["HamDurum"].Value);
-                int lastBy = Convert.ToInt32(dgvOffers.SelectedRows[0].Cells["SonTeklifVerenID"].Value);
-                if (rawStatus == "countered" && lastBy != CurrentUser.UserId)
+                var offerRow = GetSelectedRow(dgvOffers);
+                if (offerRow != null)
                 {
-                    HandleSelectedOfferAction();
-                    return;
+                    string rawStatus = Convert.ToString(offerRow.Cells["HamDurum"].Value);
+                    int lastBy = Convert.ToInt32(offerRow.Cells["SonTeklifVerenID"].Value);
+                    if (rawStatus == "countered" && lastBy != CurrentUser.UserId)
+                    {
+                        HandleSelectedOfferAction();
+                        return;
+                    }
                 }
             }
 
@@ -519,13 +559,14 @@ namespace RetroLab.Forms
             else if (tabControl1.SelectedIndex == 1) activeGrid = dgvOffers;
             else if (tabControl1.SelectedIndex == 2) activeGrid = dgvBids;
 
-            if (activeGrid == null || activeGrid.SelectedRows.Count == 0)
+            var row = GetSelectedRow(activeGrid);
+            if (row == null)
             {
                 MessageBox.Show("Lütfen listeden gitmek istediğiniz ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int productId = Convert.ToInt32(activeGrid.SelectedRows[0].Cells["Ürün ID"].Value);
+            int productId = Convert.ToInt32(row.Cells["Ürün ID"].Value);
             ProductDetailForm detailForm = new ProductDetailForm(productId);
             detailForm.ShowDialog();
             LoadAllData();

@@ -15,6 +15,7 @@ namespace RetroLab.Forms
     public partial class AdminPanelForm : Form
     {
         private static readonly Random Rng = new Random();
+        private bool _isLoadingGrid = false;
 
         // Ekran 26: Müzayede Teklif & Güvenlik Müdahale Kontrolleri
         private DataGridView _dgvAuctionBids;
@@ -69,9 +70,6 @@ namespace RetroLab.Forms
                 Text = "Alıcı Uyarı / Teklif & Hemen Al Kısıtla",
                 Width = 245,
                 Height = 32,
-                BackColor = Color.FromArgb(145, 65, 165),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
                 Location = new Point(Math.Max(12, btnGrantReapply.Right + 10), btnGrantReapply.Top)
             };
             _btnRestrictBuyer.Click += btnRestrictBuyer_Click;
@@ -90,10 +88,7 @@ namespace RetroLab.Forms
                 Text = "Kısmi Paylaşım Kararı (₺)",
                 Location = new Point(xStart, yPos),
                 Width = 205,
-                Height = 32,
-                BackColor = Color.FromArgb(40, 115, 175),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 32
             };
             _btnPartialSplit.Click += btnPartialSplit_Click;
 
@@ -102,10 +97,7 @@ namespace RetroLab.Forms
                 Text = "Müzayede Admini Görüşü Ekle",
                 Location = new Point(xStart + 215, yPos),
                 Width = 225,
-                Height = 32,
-                BackColor = Color.FromArgb(120, 75, 165),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 32
             };
             _btnAuctionAdminOpinion.Click += btnAuctionAdminOpinion_Click;
 
@@ -138,8 +130,7 @@ namespace RetroLab.Forms
                 AllowUserToDeleteRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
 
             int btnLeft = _dgvReports.Right + 10;
@@ -150,10 +141,7 @@ namespace RetroLab.Forms
                 Text = "Uygunsuz Yorum/Mesajı Sil",
                 Location = new Point(btnLeft, topY),
                 Width = btnWidth,
-                Height = 34,
-                BackColor = Color.FromArgb(205, 85, 35),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 34
             };
             _btnDeleteReportedMessage.Click += btnDeleteReportedMessage_Click;
 
@@ -162,10 +150,7 @@ namespace RetroLab.Forms
                 Text = "İlanı Yayından Kaldır",
                 Location = new Point(btnLeft, topY + 42),
                 Width = btnWidth,
-                Height = 34,
-                BackColor = Color.FromArgb(175, 40, 45),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 34
             };
             _btnRemoveReportedListing.Click += btnRemoveReportedListing_Click;
 
@@ -174,8 +159,7 @@ namespace RetroLab.Forms
                 Text = "Not: Teklif almış müzayede ilanı buradan tek başına kaldırılmaz; Müzayede sekmesine yönlendirilir.",
                 Location = new Point(btnLeft, topY + 84),
                 Width = btnWidth,
-                Height = 52,
-                ForeColor = Color.FromArgb(75, 75, 90)
+                Height = 52
             };
 
             tabComplaintsUsers.Controls.Add(_dgvReports);
@@ -201,8 +185,7 @@ namespace RetroLab.Forms
                 AllowUserToDeleteRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
 
             int btnLeft = _dgvAuctionBids.Right + 10;
@@ -213,10 +196,7 @@ namespace RetroLab.Forms
                 Text = "Hatalı/Şüpheli Teklifi İptal Et",
                 Location = new Point(btnLeft, topY),
                 Width = btnWidth,
-                Height = 32,
-                BackColor = Color.FromArgb(235, 140, 40),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 32
             };
             _btnCancelBid.Click += btnCancelBid_Click;
 
@@ -225,10 +205,7 @@ namespace RetroLab.Forms
                 Text = "Kullanıcıyı Müzayededen Men Et",
                 Location = new Point(btnLeft, topY + 38),
                 Width = btnWidth,
-                Height = 32,
-                BackColor = Color.FromArgb(180, 45, 45),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 32
             };
             _btnBanBidder.Click += btnBanBidderFromAuction_Click;
 
@@ -237,10 +214,7 @@ namespace RetroLab.Forms
                 Text = "Teminat Kesinti/İade Kararı Ver",
                 Location = new Point(btnLeft, topY + 76),
                 Width = btnWidth,
-                Height = 32,
-                BackColor = Color.FromArgb(55, 95, 150),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 32
             };
             _btnDecideDeposit.Click += btnDecideDeposit_Click;
 
@@ -249,10 +223,7 @@ namespace RetroLab.Forms
                 Text = "Teminat Kararını Uygula (4-Göz)",
                 Location = new Point(btnLeft, topY + 114),
                 Width = btnWidth,
-                Height = 32,
-                BackColor = Color.FromArgb(38, 125, 85),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                Height = 32
             };
             _btnExecuteDeposit.Click += btnExecuteDeposit_Click;
 
@@ -261,8 +232,7 @@ namespace RetroLab.Forms
                 Text = "Dört Göz Kuralı: Karar ve uygulama farklı hesaplarca yapılır.",
                 Location = new Point(btnLeft, topY + 150),
                 Width = btnWidth,
-                Height = 36,
-                ForeColor = Color.FromArgb(70, 70, 85)
+                Height = 36
             };
 
             tabAuctions.Controls.Add(_dgvAuctionBids);
@@ -274,9 +244,16 @@ namespace RetroLab.Forms
 
             dgvAuctions.SelectionChanged += (s, e) =>
             {
-                int? pid = GetSelectedId(dgvAuctions);
-                if (pid.HasValue) LoadBidsForSelectedAuction(pid.Value);
-                else if (_dgvAuctionBids != null) _dgvAuctionBids.DataSource = null;
+                if (_isLoadingGrid) return;
+                var row = GetSelectedRowSilent(dgvAuctions);
+                if (row != null && row.Cells["ID"].Value != null && row.Cells["ID"].Value != DBNull.Value)
+                {
+                    LoadBidsForSelectedAuction(Convert.ToInt32(row.Cells["ID"].Value));
+                }
+                else if (_dgvAuctionBids != null)
+                {
+                    _dgvAuctionBids.DataSource = null;
+                }
             };
         }
 
@@ -480,12 +457,13 @@ namespace RetroLab.Forms
 
         private void btnApproveSeller_Click(object sender, EventArgs e)
         {
-            int? appId = GetSelectedId(dgvSellers);
-            if (appId == null) return;
+            var row = GetSelectedRow(dgvSellers);
+            if (row == null) return;
 
-            int userId = Convert.ToInt32(dgvSellers.SelectedRows[0].Cells["Kullanıcı ID"].Value);
-            string storeName = dgvSellers.SelectedRows[0].Cells["Mağaza Adı"].Value?.ToString() ?? $"ID:{userId}";
-            string iban = dgvSellers.SelectedRows[0].Cells["IBAN"].Value?.ToString() ?? "";
+            int appId = Convert.ToInt32(row.Cells["ID"].Value);
+            int userId = Convert.ToInt32(row.Cells["Kullanıcı ID"].Value);
+            string storeName = row.Cells["Mağaza Adı"].Value?.ToString() ?? $"ID:{userId}";
+            string iban = row.Cells["IBAN"].Value?.ToString() ?? "";
 
             try
             {
@@ -496,7 +474,7 @@ namespace RetroLab.Forms
                         "UPDATE seller_applications SET status = 'APPROVED', reviewed_by = @aid, reviewed_at = CURRENT_TIMESTAMP WHERE application_id = @appid", conn, tr))
                     {
                         cmd1.Parameters.AddWithValue("@aid", CurrentUser.UserId);
-                        cmd1.Parameters.AddWithValue("@appid", appId.Value);
+                        cmd1.Parameters.AddWithValue("@appid", appId);
                         cmd1.ExecuteNonQuery();
                     }
 
@@ -528,11 +506,12 @@ namespace RetroLab.Forms
 
         private void btnRejectSeller_Click(object sender, EventArgs e)
         {
-            int? appId = GetSelectedId(dgvSellers);
-            if (appId == null) return;
+            var row = GetSelectedRow(dgvSellers);
+            if (row == null) return;
 
-            int userId = Convert.ToInt32(dgvSellers.SelectedRows[0].Cells["Kullanıcı ID"].Value);
-            string storeName = dgvSellers.SelectedRows[0].Cells["Mağaza Adı"].Value?.ToString() ?? $"ID:{userId}";
+            int appId = Convert.ToInt32(row.Cells["ID"].Value);
+            int userId = Convert.ToInt32(row.Cells["Kullanıcı ID"].Value);
+            string storeName = row.Cells["Mağaza Adı"].Value?.ToString() ?? $"ID:{userId}";
             string reason = PromptInput("Mağaza başvurusunu reddetme gerekçesini yazın (kullanıcı bu gerekçeyi görüp yeniden başvurabilir):");
             if (string.IsNullOrWhiteSpace(reason)) return;
 
@@ -546,7 +525,7 @@ namespace RetroLab.Forms
                     {
                         cmd1.Parameters.AddWithValue("@reason", reason);
                         cmd1.Parameters.AddWithValue("@aid", CurrentUser.UserId);
-                        cmd1.Parameters.AddWithValue("@appid", appId.Value);
+                        cmd1.Parameters.AddWithValue("@appid", appId);
                         cmd1.ExecuteNonQuery();
                     }
 
@@ -596,10 +575,11 @@ namespace RetroLab.Forms
 
         private void btnApproveRare_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvRare);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvRare);
+            if (row == null) return;
 
-            string status = dgvRare.SelectedRows[0].Cells["Durum"].Value?.ToString();
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string status = row.Cells["Durum"].Value?.ToString();
             if (status == "Onaylı (Sertifikalı)")
             {
                 MessageBox.Show("Bu ürün zaten onaylanmış ve sertifikalandırılmış.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -615,11 +595,11 @@ namespace RetroLab.Forms
                 return;
             }
 
-            string title = dgvRare.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Ürün #{id.Value}";
+            string title = row.Cells["Ürün Adı"].Value?.ToString() ?? $"Ürün #{id}";
             string code = txtCertificate.Text.Trim();
             if (code.Length == 0)
             {
-                code = $"RL-CERT-{DateTime.Now.Year}-{id.Value}-{Rng.Next(100, 1000)}";
+                code = $"RL-CERT-{DateTime.Now.Year}-{id}-{Rng.Next(100, 1000)}";
             }
 
             try
@@ -642,7 +622,7 @@ namespace RetroLab.Forms
                     WHERE product_id = @id", conn))
                 {
                     cmd.Parameters.AddWithValue("@code", code);
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     cmd.ExecuteNonQuery();
                 }
 
@@ -652,7 +632,7 @@ namespace RetroLab.Forms
                 chkCritValue.Checked = false;
                 chkCritImages.Checked = false;
 
-                WriteAuditLog("Nadir Eser Sertifika Onayı", $"{title} (ID:{id.Value}) -> {code}");
+                WriteAuditLog("Nadir Eser Sertifika Onayı", $"{title} (ID:{id}) -> {code}");
                 MessageBox.Show("Ürün nadir eser olarak onaylandı.\nSertifika kodu: " + code, "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadRareRequests();
                 LoadActiveAuctions();
@@ -665,17 +645,18 @@ namespace RetroLab.Forms
 
         private void btnRejectRare_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvRare);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvRare);
+            if (row == null) return;
 
-            string status = dgvRare.SelectedRows[0].Cells["Durum"].Value?.ToString();
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string status = row.Cells["Durum"].Value?.ToString();
             if (status == "Onaylı (Sertifikalı)")
             {
                 MessageBox.Show("Onaylı bir eseri reddetmek yerine 'Onaylı Sertifikayı İptal Et' butonunu kullanın.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string title = dgvRare.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Ürün #{id.Value}";
+            string title = row.Cells["Ürün Adı"].Value?.ToString() ?? $"Ürün #{id}";
 
             try
             {
@@ -683,11 +664,11 @@ namespace RetroLab.Forms
                 using (var cmd = new NpgsqlCommand(
                     "UPDATE products SET is_rare_request = FALSE WHERE product_id = @id", conn))
                 {
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     cmd.ExecuteNonQuery();
                 }
 
-                WriteAuditLog("Nadir Eser Başvurusu Reddi", $"{title} (ID:{id.Value})");
+                WriteAuditLog("Nadir Eser Başvurusu Reddi", $"{title} (ID:{id})");
                 MessageBox.Show("Nadir eser talebi reddedildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadRareRequests();
             }
@@ -699,18 +680,19 @@ namespace RetroLab.Forms
 
         private void btnRevokeCertificate_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvRare);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvRare);
+            if (row == null) return;
 
-            string status = dgvRare.SelectedRows[0].Cells["Durum"].Value?.ToString();
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string status = row.Cells["Durum"].Value?.ToString();
             if (status != "Onaylı (Sertifikalı)")
             {
                 MessageBox.Show("Yalnızca onaylanmış ve sertifikalı ürünlerin sertifikası iptal edilebilir.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string title = dgvRare.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Ürün #{id.Value}";
-            string certCode = dgvRare.SelectedRows[0].Cells["Sertifika Kodu"].Value?.ToString() ?? "";
+            string title = row.Cells["Ürün Adı"].Value?.ToString() ?? $"Ürün #{id}";
+            string certCode = row.Cells["Sertifika Kodu"].Value?.ToString() ?? "";
 
             if (MessageBox.Show(
                 $"'{title}' eserinin '{certCode}' sertifikasını iptal etmek istediğinize emin misiniz?\n\n" +
@@ -729,7 +711,7 @@ namespace RetroLab.Forms
                     using (var infoCmd = new NpgsqlCommand(
                         "SELECT seller_id FROM products WHERE product_id = @id", conn, tr))
                     {
-                        infoCmd.Parameters.AddWithValue("@id", id.Value);
+                        infoCmd.Parameters.AddWithValue("@id", id);
                         object r = infoCmd.ExecuteScalar();
                         if (r != null && r != DBNull.Value) sellerId = Convert.ToInt32(r);
                     }
@@ -747,7 +729,7 @@ namespace RetroLab.Forms
                             auction_end_time = CASE WHEN sale_type = 'auction' THEN CURRENT_TIMESTAMP ELSE auction_end_time END
                         WHERE product_id = @id", conn, tr))
                     {
-                        prodCmd.Parameters.AddWithValue("@id", id.Value);
+                        prodCmd.Parameters.AddWithValue("@id", id);
                         prodCmd.ExecuteNonQuery();
                     }
 
@@ -760,7 +742,7 @@ namespace RetroLab.Forms
                         WHERE product_id = @id AND COALESCE(is_cancelled, FALSE) = FALSE", conn, tr))
                     {
                         bidCmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
-                        bidCmd.Parameters.AddWithValue("@id", id.Value);
+                        bidCmd.Parameters.AddWithValue("@id", id);
                         bidCmd.ExecuteNonQuery();
                     }
 
@@ -770,7 +752,7 @@ namespace RetroLab.Forms
                             refunded_at = CURRENT_TIMESTAMP
                         WHERE product_id = @id AND status = 'Blocked'", conn, tr))
                     {
-                        depCmd.Parameters.AddWithValue("@id", id.Value);
+                        depCmd.Parameters.AddWithValue("@id", id);
                         depCmd.ExecuteNonQuery();
                     }
 
@@ -782,7 +764,7 @@ namespace RetroLab.Forms
                         UNION
                         SELECT DISTINCT bidder_id FROM bids WHERE product_id = @id", conn, tr))
                     {
-                        partCmd.Parameters.AddWithValue("@id", id.Value);
+                        partCmd.Parameters.AddWithValue("@id", id);
                         using (var pr = partCmd.ExecuteReader())
                         {
                             while (pr.Read()) notifiedUsers.Add(pr.GetInt32(0));
@@ -796,13 +778,13 @@ namespace RetroLab.Forms
                             : $"'{title}' müzayedesinin sertifikası iptal edildiği için müzayede ve teklifler iptal edildi; varsa bloke teminatınız iade edildi.";
 
                         NotificationService.Send(conn, tr, uid, "Müzayede", "Sertifika ve Müzayede İptali",
-                            msg, "ProductDetail", id.Value);
+                            msg, "ProductDetail", id);
                     }
 
                     tr.Commit();
                 }
 
-                WriteAuditLog("Nadir Eser Sertifika İptali", $"{title} (ID:{id.Value}) - İptal Edilen Kod: {certCode} | İlan/Müzayede/Teklifler İptal, Teminatlar İade");
+                WriteAuditLog("Nadir Eser Sertifika İptali", $"{title} (ID:{id}) - İptal Edilen Kod: {certCode} | İlan/Müzayede/Teklifler İptal, Teminatlar İade");
                 MessageBox.Show("Sertifika iptal edildi; rozet kaldırıldı, ilan yayından düşürüldü, teklifler/müzayede iptal edildi ve teminatlar iade edildi.",
                     "Sertifika İptal Edildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -846,9 +828,9 @@ namespace RetroLab.Forms
                 ORDER BY COALESCE(p.auction_start_time, p.created_at) ASC";
             FillGrid(dgvAuctions, sql);
 
-            int? selectedPid = GetSelectedId(dgvAuctions);
-            if (selectedPid.HasValue)
-                LoadBidsForSelectedAuction(selectedPid.Value);
+            var row = GetSelectedRowSilent(dgvAuctions);
+            if (row != null && row.Cells["ID"].Value != null && row.Cells["ID"].Value != DBNull.Value)
+                LoadBidsForSelectedAuction(Convert.ToInt32(row.Cells["ID"].Value));
             else if (_dgvAuctionBids != null)
                 _dgvAuctionBids.DataSource = null;
         }
@@ -895,14 +877,11 @@ namespace RetroLab.Forms
 
         private void btnDecideDeposit_Click(object sender, EventArgs e)
         {
-            int? productId = GetSelectedId(dgvAuctions);
-            if (productId == null)
-            {
-                MessageBox.Show("Lütfen önce müzayede listesinden bir kayıt seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var row = GetSelectedRow(dgvAuctions);
+            if (row == null) return;
 
-            string title = dgvAuctions.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId.Value}";
+            int productId = Convert.ToInt32(row.Cells["ID"].Value);
+            string title = row.Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId}";
 
             var choice = MessageBox.Show(
                 $"'{title}' müzayedesindeki bloke teminatlar için kararınız nedir?\n\n" +
@@ -932,7 +911,7 @@ namespace RetroLab.Forms
                     cmd.Parameters.AddWithValue("@dstat", "PROPOSED_" + proposedAction);
                     cmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
                     cmd.Parameters.AddWithValue("@note", note);
-                    cmd.Parameters.AddWithValue("@pid", productId.Value);
+                    cmd.Parameters.AddWithValue("@pid", productId);
                     int updated = cmd.ExecuteNonQuery();
 
                     if (updated == 0)
@@ -942,7 +921,7 @@ namespace RetroLab.Forms
                     }
                 }
 
-                WriteAuditLog("Müzayede Teminat Kararı (4-Göz Adım 1)", $"{title} (ID:{productId.Value}) -> {proposedAction} | Not: {note}");
+                WriteAuditLog("Müzayede Teminat Kararı (4-Göz Adım 1)", $"{title} (ID:{productId}) -> {proposedAction} | Not: {note}");
                 MessageBox.Show($"Teminat kararı ({proposedAction}) kaydedildi. Muhasebe Admini (farklı hesap) tarafından uygulanmayı bekliyor.", "Karar Kaydedildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadActiveAuctions();
             }
@@ -954,14 +933,11 @@ namespace RetroLab.Forms
 
         private void btnExecuteDeposit_Click(object sender, EventArgs e)
         {
-            int? productId = GetSelectedId(dgvAuctions);
-            if (productId == null)
-            {
-                MessageBox.Show("Lütfen önce müzayede listesinden bir kayıt seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var row = GetSelectedRow(dgvAuctions);
+            if (row == null) return;
 
-            string title = dgvAuctions.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId.Value}";
+            int productId = Convert.ToInt32(row.Cells["ID"].Value);
+            string title = row.Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId}";
             string dStatus = null;
 
             try
@@ -978,7 +954,7 @@ namespace RetroLab.Forms
                         WHERE product_id = @pid AND status = 'Blocked' AND decision_status LIKE 'PROPOSED_%'
                         ORDER BY deposit_id DESC LIMIT 1", conn, tr))
                     {
-                        selCmd.Parameters.AddWithValue("@pid", productId.Value);
+                        selCmd.Parameters.AddWithValue("@pid", productId);
                         using (var r = selCmd.ExecuteReader())
                         {
                             if (r.Read())
@@ -1012,7 +988,7 @@ namespace RetroLab.Forms
                     var affectedUsers = new List<int>();
                     using (var uCmd = new NpgsqlCommand("SELECT user_id FROM auction_deposits WHERE product_id = @pid AND status = 'Blocked'", conn, tr))
                     {
-                        uCmd.Parameters.AddWithValue("@pid", productId.Value);
+                        uCmd.Parameters.AddWithValue("@pid", productId);
                         using (var ur = uCmd.ExecuteReader())
                         {
                             while (ur.Read()) affectedUsers.Add(ur.GetInt32(0));
@@ -1030,7 +1006,7 @@ namespace RetroLab.Forms
                         updCmd.Parameters.AddWithValue("@fstat", finalDepositStatus);
                         updCmd.Parameters.AddWithValue("@dstat", isForfeit ? "EXECUTED_FORFEIT" : "EXECUTED_RELEASE");
                         updCmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
-                        updCmd.Parameters.AddWithValue("@pid", productId.Value);
+                        updCmd.Parameters.AddWithValue("@pid", productId);
                         updCmd.ExecuteNonQuery();
                     }
 
@@ -1043,7 +1019,7 @@ namespace RetroLab.Forms
                                 VALUES (@uid, 'AUCTION_DEPOSIT_FORFEIT', @pid, @desc)", conn, tr))
                             {
                                 vioCmd.Parameters.AddWithValue("@uid", uid);
-                                vioCmd.Parameters.AddWithValue("@pid", productId.Value);
+                                vioCmd.Parameters.AddWithValue("@pid", productId);
                                 vioCmd.Parameters.AddWithValue("@desc", $"Müzayede teminat kesintisi uygulandı. Gerekçe: {dNote}");
                                 vioCmd.ExecuteNonQuery();
                             }
@@ -1058,13 +1034,13 @@ namespace RetroLab.Forms
                         NotificationService.Send(conn, tr, uid, "Müzayede",
                             isForfeit ? "Müzayede Teminatınız Kesildi" : "Müzayede Teminatınız İade Edildi",
                             $"'{title}' müzayedesi için teminat işlemi ({finalDepositStatus}) uygulandı. Not: {dNote}",
-                            "ProductDetail", productId.Value);
+                            "ProductDetail", productId);
                     }
 
                     tr.Commit();
                 }
 
-                WriteAuditLog("Müzayede Teminat Uygulaması (4-Göz Adım 2)", $"{title} (ID:{productId.Value}) | Karar: {dStatus}");
+                WriteAuditLog("Müzayede Teminat Uygulaması (4-Göz Adım 2)", $"{title} (ID:{productId}) | Karar: {dStatus}");
                 MessageBox.Show("Dört Göz kuralı doğrulandı ve müzayede teminat işlemi uygulandı.", "İşlem Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadActiveAuctions();
             }
@@ -1124,24 +1100,18 @@ namespace RetroLab.Forms
 
         private void btnCancelBid_Click(object sender, EventArgs e)
         {
-            int? productId = GetSelectedId(dgvAuctions);
-            if (productId == null)
-            {
-                MessageBox.Show("Lütfen önce üst listeden bir müzayede seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var aucRow = GetSelectedRow(dgvAuctions);
+            if (aucRow == null) return;
 
-            if (_dgvAuctionBids == null || _dgvAuctionBids.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Lütfen iptal etmek istediğiniz teklifi alt listeden seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var bidRow = GetSelectedRow(_dgvAuctionBids);
+            if (bidRow == null) return;
 
-            int bidId = Convert.ToInt32(_dgvAuctionBids.SelectedRows[0].Cells["Teklif ID"].Value);
-            int bidderId = Convert.ToInt32(_dgvAuctionBids.SelectedRows[0].Cells["Teklif Veren ID"].Value);
-            string bidderName = _dgvAuctionBids.SelectedRows[0].Cells["Teklif Veren"].Value?.ToString() ?? "";
-            decimal bidAmt = Convert.ToDecimal(_dgvAuctionBids.SelectedRows[0].Cells["Pey (₺)"].Value);
-            string auctionTitle = dgvAuctions.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId.Value}";
+            int productId = Convert.ToInt32(aucRow.Cells["ID"].Value);
+            int bidId = Convert.ToInt32(bidRow.Cells["Teklif ID"].Value);
+            int bidderId = Convert.ToInt32(bidRow.Cells["Teklif Veren ID"].Value);
+            string bidderName = bidRow.Cells["Teklif Veren"].Value?.ToString() ?? "";
+            decimal bidAmt = Convert.ToDecimal(bidRow.Cells["Pey (₺)"].Value);
+            string auctionTitle = aucRow.Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId}";
 
             string reason = PromptInput($"#{bidId} numaralı ({bidderName} - {bidAmt:N2} ₺) teklifi iptal gerekçesini girin:");
             if (string.IsNullOrWhiteSpace(reason)) return;
@@ -1165,16 +1135,16 @@ namespace RetroLab.Forms
                         cmd.ExecuteNonQuery();
                     }
 
-                    RecalculateAuctionLeader(conn, tr, productId.Value);
+                    RecalculateAuctionLeader(conn, tr, productId);
 
                     NotificationService.Send(conn, tr, bidderId, "Müzayede", "Teklifiniz Admin Tarafından İptal Edildi",
                         $"'{auctionTitle}' müzayedesindeki {bidAmt:N2} ₺ tutarındaki teklifiniz iptal edildi. Gerekçe: {reason}",
-                        "ProductDetail", productId.Value);
+                        "ProductDetail", productId);
 
                     tr.Commit();
                 }
 
-                WriteAuditLog("Müzayede Teklifi İptali", $"{auctionTitle} (ID:{productId.Value}) | Teklif #{bidId} ({bidderName}, {bidAmt:N2} ₺) | Gerekçe: {reason}");
+                WriteAuditLog("Müzayede Teklifi İptali", $"{auctionTitle} (ID:{productId}) | Teklif #{bidId} ({bidderName}, {bidAmt:N2} ₺) | Gerekçe: {reason}");
                 MessageBox.Show("Teklif iptal edildi ve müzayede liderliği güncellendi.", "Teklif İptal Edildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadActiveAuctions();
             }
@@ -1186,22 +1156,16 @@ namespace RetroLab.Forms
 
         private void btnBanBidderFromAuction_Click(object sender, EventArgs e)
         {
-            int? productId = GetSelectedId(dgvAuctions);
-            if (productId == null)
-            {
-                MessageBox.Show("Lütfen önce üst listeden bir müzayede seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var aucRow = GetSelectedRow(dgvAuctions);
+            if (aucRow == null) return;
 
-            if (_dgvAuctionBids == null || _dgvAuctionBids.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Lütfen müzayededen men edilecek kullanıcının teklifini seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var bidRow = GetSelectedRow(_dgvAuctionBids);
+            if (bidRow == null) return;
 
-            int targetUserId = Convert.ToInt32(_dgvAuctionBids.SelectedRows[0].Cells["Teklif Veren ID"].Value);
-            string targetName = _dgvAuctionBids.SelectedRows[0].Cells["Teklif Veren"].Value?.ToString() ?? $"ID:{targetUserId}";
-            string auctionTitle = dgvAuctions.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId.Value}";
+            int productId = Convert.ToInt32(aucRow.Cells["ID"].Value);
+            int targetUserId = Convert.ToInt32(bidRow.Cells["Teklif Veren ID"].Value);
+            string targetName = bidRow.Cells["Teklif Veren"].Value?.ToString() ?? $"ID:{targetUserId}";
+            string auctionTitle = aucRow.Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{productId}";
 
             string reason = PromptInput($"'{targetName}' kullanıcısını '{auctionTitle}' müzayedesinden men etme gerekçesini girin:");
             if (string.IsNullOrWhiteSpace(reason)) return;
@@ -1217,7 +1181,7 @@ namespace RetroLab.Forms
                         ON CONFLICT (product_id, user_id)
                         DO UPDATE SET reason = EXCLUDED.reason, banned_by = EXCLUDED.banned_by", conn, tr))
                     {
-                        banCmd.Parameters.AddWithValue("@pid", productId.Value);
+                        banCmd.Parameters.AddWithValue("@pid", productId);
                         banCmd.Parameters.AddWithValue("@uid", targetUserId);
                         banCmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
                         banCmd.Parameters.AddWithValue("@reason", reason);
@@ -1234,7 +1198,7 @@ namespace RetroLab.Forms
                     {
                         bidCancelCmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
                         bidCancelCmd.Parameters.AddWithValue("@reason", reason);
-                        bidCancelCmd.Parameters.AddWithValue("@pid", productId.Value);
+                        bidCancelCmd.Parameters.AddWithValue("@pid", productId);
                         bidCancelCmd.Parameters.AddWithValue("@uid", targetUserId);
                         bidCancelCmd.ExecuteNonQuery();
                     }
@@ -1245,21 +1209,21 @@ namespace RetroLab.Forms
                             refunded_at = CURRENT_TIMESTAMP
                         WHERE product_id = @pid AND user_id = @uid AND status = 'Blocked'", conn, tr))
                     {
-                        depRelCmd.Parameters.AddWithValue("@pid", productId.Value);
+                        depRelCmd.Parameters.AddWithValue("@pid", productId);
                         depRelCmd.Parameters.AddWithValue("@uid", targetUserId);
                         depRelCmd.ExecuteNonQuery();
                     }
 
-                    RecalculateAuctionLeader(conn, tr, productId.Value);
+                    RecalculateAuctionLeader(conn, tr, productId);
 
                     NotificationService.Send(conn, tr, targetUserId, "Müzayede", "Müzayededen Men Edildiniz",
                         $"'{auctionTitle}' müzayedesinden men edildiniz ve teklifleriniz iptal edildi. Gerekçe: {reason}",
-                        "ProductDetail", productId.Value);
+                        "ProductDetail", productId);
 
                     tr.Commit();
                 }
 
-                WriteAuditLog("Kullanıcıyı Müzayededen Men Etme", $"{auctionTitle} (ID:{productId.Value}) | Kullanıcı: {targetName} (ID:{targetUserId}) | Gerekçe: {reason}");
+                WriteAuditLog("Kullanıcıyı Müzayededen Men Etme", $"{auctionTitle} (ID:{productId}) | Kullanıcı: {targetName} (ID:{targetUserId}) | Gerekçe: {reason}");
                 MessageBox.Show($"'{targetName}' müzayededen men edildi, teklifleri iptal edildi ve teminatı iade edildi.", "Men İşlemi Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadActiveAuctions();
             }
@@ -1271,10 +1235,11 @@ namespace RetroLab.Forms
 
         private void btnCancelAuction_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvAuctions);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAuctions);
+            if (row == null) return;
 
-            string title = dgvAuctions.SelectedRows[0].Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{id.Value}";
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string title = row.Cells["Ürün Adı"].Value?.ToString() ?? $"Müzayede #{id}";
             string reason = PromptInput($"'{title}' müzayedesini iptal etme ve TÜM teminatları iade etme gerekçesini yazın:");
             if (string.IsNullOrWhiteSpace(reason)) return;
 
@@ -1290,7 +1255,7 @@ namespace RetroLab.Forms
                             auction_end_time = CURRENT_TIMESTAMP
                         WHERE product_id = @id", conn, tr))
                     {
-                        cmd.Parameters.AddWithValue("@id", id.Value);
+                        cmd.Parameters.AddWithValue("@id", id);
                         cmd.ExecuteNonQuery();
                     }
 
@@ -1300,7 +1265,7 @@ namespace RetroLab.Forms
                             refunded_at = CURRENT_TIMESTAMP
                         WHERE product_id = @id AND status = 'Blocked'", conn, tr))
                     {
-                        depCmd.Parameters.AddWithValue("@id", id.Value);
+                        depCmd.Parameters.AddWithValue("@id", id);
                         depCmd.ExecuteNonQuery();
                     }
 
@@ -1318,14 +1283,14 @@ namespace RetroLab.Forms
                         {
                             NotificationService.Send(conn, tr, uid, "Müzayede", "Müzayede İptal Edildi — Teminat İadesi",
                                 $"'{title}' müzayedesi iptal edildi. Gerekçe: {reason}. Bloke katılım teminatınız iade edildi.",
-                                "ProductDetail", id.Value);
+                                "ProductDetail", id);
                         }
                     }
 
                     tr.Commit();
                 }
 
-                WriteAuditLog("Müzayede İptali & Tüm Teminat İadeleri", $"{title} (Ürün ID:{id.Value}) | Gerekçe: {reason}");
+                WriteAuditLog("Müzayede İptali & Tüm Teminat İadeleri", $"{title} (Ürün ID:{id}) | Gerekçe: {reason}");
                 MessageBox.Show("Müzayede iptal edildi ve tüm katılımcıların bloke teminatları iade edildi.", "Müzayede İptal Edildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadActiveAuctions();
             }
@@ -1374,10 +1339,11 @@ namespace RetroLab.Forms
 
         private void btnDecideDispute_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvAdminDisputes);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAdminDisputes);
+            if (row == null) return;
 
-            int orderId = Convert.ToInt32(dgvAdminDisputes.SelectedRows[0].Cells["Sipariş No"].Value);
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
             int pct = (int)numBuyerRefundPct.Value;
             string note = PromptInput($"Alıcıya %{pct} iade kararı için moderasyon gerekçesi girin:");
             if (string.IsNullOrWhiteSpace(note)) return;
@@ -1405,7 +1371,7 @@ namespace RetroLab.Forms
                         cmd.Parameters.AddWithValue("@sAmt", sellerAmt);
                         cmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
                         cmd.Parameters.AddWithValue("@note", note);
-                        cmd.Parameters.AddWithValue("@id", id.Value);
+                        cmd.Parameters.AddWithValue("@id", id);
                         int rows = cmd.ExecuteNonQuery();
                         if (rows == 0)
                         {
@@ -1414,7 +1380,7 @@ namespace RetroLab.Forms
                         }
                     }
 
-                    WriteAuditLog("Anlaşmazlık 1. Aşama Kararı", $"Dispute #{id.Value} | Alıcı: {buyerAmt:N2} ₺ (%{pct}), Satıcı: {sellerAmt:N2} ₺ | Not: {note}");
+                    WriteAuditLog("Anlaşmazlık 1. Aşama Kararı", $"Dispute #{id} | Alıcı: {buyerAmt:N2} ₺ (%{pct}), Satıcı: {sellerAmt:N2} ₺ | Not: {note}");
                 }
 
                 MessageBox.Show("1. Aşama kararı kaydedildi. Dört Göz Kuralı gereği farklı bir yetkili (Muhasebe Admini) 2. Aşama uygulamasını yapmalıdır.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1428,10 +1394,11 @@ namespace RetroLab.Forms
 
         private void btnPartialSplit_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvAdminDisputes);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAdminDisputes);
+            if (row == null) return;
 
-            int orderId = Convert.ToInt32(dgvAdminDisputes.SelectedRows[0].Cells["Sipariş No"].Value);
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
 
             try
             {
@@ -1482,7 +1449,7 @@ namespace RetroLab.Forms
                     cmd.Parameters.AddWithValue("@sAmt", sellerAmt);
                     cmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
                     cmd.Parameters.AddWithValue("@note", note);
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     int rows = cmd.ExecuteNonQuery();
                     if (rows == 0)
                     {
@@ -1491,7 +1458,7 @@ namespace RetroLab.Forms
                     }
                 }
 
-                WriteAuditLog("Anlaşmazlık Kısmi Paylaşım Kararı (1. Aşama)", $"Dispute #{id.Value} | Alıcı: {buyerAmt:N2} ₺, Satıcı: {sellerAmt:N2} ₺ | Not: {note}");
+                WriteAuditLog("Anlaşmazlık Kısmi Paylaşım Kararı (1. Aşama)", $"Dispute #{id} | Alıcı: {buyerAmt:N2} ₺, Satıcı: {sellerAmt:N2} ₺ | Not: {note}");
                 MessageBox.Show($"Kısmi paylaşım kararı kaydedildi (Alıcı: {buyerAmt:N2} ₺, Satıcı: {sellerAmt:N2} ₺). Muhasebe Admini onayını bekliyor.",
                     "Kısmi Paylaşım Kaydedildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadDisputesForFourEyes();
@@ -1510,9 +1477,10 @@ namespace RetroLab.Forms
                 return;
             }
 
-            int? id = GetSelectedId(dgvAdminDisputes);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAdminDisputes);
+            if (row == null) return;
 
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
             string opinion = PromptInput("Müzayede kaynaklı anlaşmazlık için Müzayede Admini görüşünü girin:", "Müzayede Admini Görüşü");
             if (string.IsNullOrWhiteSpace(opinion)) return;
 
@@ -1528,11 +1496,11 @@ namespace RetroLab.Forms
                 {
                     cmd.Parameters.AddWithValue("@op", opinion);
                     cmd.Parameters.AddWithValue("@aid", CurrentUser.UserId);
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     cmd.ExecuteNonQuery();
                 }
 
-                WriteAuditLog("Müzayede Admini İtiraz Görüşü", $"Dispute #{id.Value} | Görüş: {opinion}");
+                WriteAuditLog("Müzayede Admini İtiraz Görüşü", $"Dispute #{id} | Görüş: {opinion}");
                 MessageBox.Show("Müzayede Admini görüşü anlaşmazlık kaydına eklendi.", "Görüş Kaydedildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadDisputesForFourEyes();
             }
@@ -1544,13 +1512,14 @@ namespace RetroLab.Forms
 
         private void btnExecuteDispute_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvAdminDisputes);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAdminDisputes);
+            if (row == null) return;
 
-            string status = dgvAdminDisputes.SelectedRows[0].Cells["Durum"].Value?.ToString();
-            int firstAdminId = Convert.ToInt32(dgvAdminDisputes.SelectedRows[0].Cells["Karar Veren Admin ID"].Value);
-            int orderId = Convert.ToInt32(dgvAdminDisputes.SelectedRows[0].Cells["Sipariş No"].Value);
-            int pct = Convert.ToInt32(dgvAdminDisputes.SelectedRows[0].Cells["İade Oranı (%)"].Value);
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string status = row.Cells["Durum"].Value?.ToString();
+            int firstAdminId = Convert.ToInt32(row.Cells["Karar Veren Admin ID"].Value);
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
+            int pct = Convert.ToInt32(row.Cells["İade Oranı (%)"].Value);
 
             if (status != "AWAITING_SECOND_APPROVAL")
             {
@@ -1587,7 +1556,7 @@ namespace RetroLab.Forms
                         FROM disputes d
                         WHERE d.dispute_id = @id", conn, tr))
                     {
-                        infoCmd.Parameters.AddWithValue("@id", id.Value);
+                        infoCmd.Parameters.AddWithValue("@id", id);
                         using (var r = infoCmd.ExecuteReader())
                         {
                             if (r.Read())
@@ -1623,7 +1592,7 @@ namespace RetroLab.Forms
                         cmd1.Parameters.AddWithValue("@bAmt", buyerAmt);
                         cmd1.Parameters.AddWithValue("@sAmt", sellerAmt);
                         cmd1.Parameters.AddWithValue("@cb", clawback);
-                        cmd1.Parameters.AddWithValue("@id", id.Value);
+                        cmd1.Parameters.AddWithValue("@id", id);
                         cmd1.ExecuteNonQuery();
                     }
 
@@ -1675,7 +1644,7 @@ namespace RetroLab.Forms
                     tr.Commit();
                 }
 
-                WriteAuditLog("Anlaşmazlık 2. Aşama (Dört Göz İcrası)", $"Dispute #{id.Value} | Sipariş #{orderId} | Alıcı: {buyerAmt:N2} ₺, Satıcı: {sellerAmt:N2} ₺");
+                WriteAuditLog("Anlaşmazlık 2. Aşama (Dört Göz İcrası)", $"Dispute #{id} | Sipariş #{orderId} | Alıcı: {buyerAmt:N2} ₺, Satıcı: {sellerAmt:N2} ₺");
                 MessageBox.Show("Dört Göz onayı tamamlandı ve kısmi paylaşım / Escrow dağıtımı uygulandı.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadDisputesForFourEyes();
             }
@@ -1729,34 +1698,17 @@ namespace RetroLab.Forms
                 LEFT JOIN users u ON r.reporter_id = u.user_id
                 ORDER BY CASE WHEN r.status = 'OPEN' THEN 0 ELSE 1 END, r.report_id DESC";
 
-            try
-            {
-                using (var conn = DbHelper.GetConnection())
-                using (var cmd = new NpgsqlCommand(sql, conn))
-                using (var adapter = new NpgsqlDataAdapter(cmd))
-                {
-                    var dt = new DataTable();
-                    adapter.Fill(dt);
-                    _dgvReports.DataSource = dt;
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Şikayet kuyruğu yüklenemedi: " + ex.Message);
-            }
+            FillGrid(_dgvReports, sql);
         }
 
         private void btnDeleteReportedMessage_Click(object sender, EventArgs e)
         {
-            if (_dgvReports == null || _dgvReports.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Lütfen şikayet kuyruğundan bir kayıt seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var row = GetSelectedRow(_dgvReports);
+            if (row == null) return;
 
-            int reportId = Convert.ToInt32(_dgvReports.SelectedRows[0].Cells["ID"].Value);
-            string targetType = _dgvReports.SelectedRows[0].Cells["Hedef Tür"].Value?.ToString() ?? "";
-            int targetId = Convert.ToInt32(_dgvReports.SelectedRows[0].Cells["Hedef ID"].Value);
+            int reportId = Convert.ToInt32(row.Cells["ID"].Value);
+            string targetType = row.Cells["Hedef Tür"].Value?.ToString() ?? "";
+            int targetId = Convert.ToInt32(row.Cells["Hedef ID"].Value);
 
             if (targetType != "MESSAGE" && targetType != "REVIEW")
             {
@@ -1816,15 +1768,12 @@ namespace RetroLab.Forms
 
         private void btnRemoveReportedListing_Click(object sender, EventArgs e)
         {
-            if (_dgvReports == null || _dgvReports.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Lütfen şikayet kuyruğundan bir kayıt seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var row = GetSelectedRow(_dgvReports);
+            if (row == null) return;
 
-            int reportId = Convert.ToInt32(_dgvReports.SelectedRows[0].Cells["ID"].Value);
-            string targetType = _dgvReports.SelectedRows[0].Cells["Hedef Tür"].Value?.ToString() ?? "";
-            int targetId = Convert.ToInt32(_dgvReports.SelectedRows[0].Cells["Hedef ID"].Value);
+            int reportId = Convert.ToInt32(row.Cells["ID"].Value);
+            string targetType = row.Cells["Hedef Tür"].Value?.ToString() ?? "";
+            int targetId = Convert.ToInt32(row.Cells["Hedef ID"].Value);
 
             if (targetType != "PRODUCT")
             {
@@ -1860,7 +1809,6 @@ namespace RetroLab.Forms
                     }
                 }
 
-                // Teklif almış müzayede ilanı Moderasyon tarafından tek başına kaldırılamaz -> Ekran 26 (Müzayede sekmesi)
                 if (isAuctionWithBids && CurrentUser.Role != "SuperAdmin")
                 {
                     using (var escConn = DbHelper.GetConnection())
@@ -2073,10 +2021,11 @@ namespace RetroLab.Forms
 
         private void btnVerifyIban_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvFlaggedUsers);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvFlaggedUsers);
+            if (row == null) return;
 
-            string iban = dgvFlaggedUsers.SelectedRows[0].Cells["IBAN"].Value?.ToString();
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string iban = row.Cells["IBAN"].Value?.ToString();
             if (string.IsNullOrWhiteSpace(iban) || iban == "-")
             {
                 MessageBox.Show("Seçili kullanıcının kayıtlı bir IBAN numarası bulunmuyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -2088,13 +2037,13 @@ namespace RetroLab.Forms
                 using (var conn = DbHelper.GetConnection())
                 using (var cmd = new NpgsqlCommand("UPDATE users SET iban_status = 'APPROVED' WHERE user_id = @id", conn))
                 {
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     cmd.ExecuteNonQuery();
                 }
 
-                NotificationService.Send(id.Value, "Sistem", "IBAN Doğrulaması Onaylandı",
-                    $"IBAN bilginiz ({iban}) Muhasebe Admini tarafından onaylandı. Hak ediş ödemeleriniz aktif edildi.", "Profile", id.Value);
-                WriteAuditLog("Satıcı IBAN Onayı", $"Kullanıcı ID: {id.Value} | IBAN: {iban}");
+                NotificationService.Send(id, "Sistem", "IBAN Doğrulaması Onaylandı",
+                    $"IBAN bilginiz ({iban}) Muhasebe Admini tarafından onaylandı. Hak ediş ödemeleriniz aktif edildi.", "Profile", id);
+                WriteAuditLog("Satıcı IBAN Onayı", $"Kullanıcı ID: {id} | IBAN: {iban}");
                 MessageBox.Show("Satıcı IBAN bilgisi onaylandı. Hakediş ödemeleri artık bu IBAN'a yapılabilir.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadUsersAndSellersGovernance();
             }
@@ -2106,16 +2055,17 @@ namespace RetroLab.Forms
 
         private void btnToggleSuspend_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvFlaggedUsers);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvFlaggedUsers);
+            if (row == null) return;
 
-            if (id.Value == CurrentUser.UserId)
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            if (id == CurrentUser.UserId)
             {
                 MessageBox.Show("Kendi hesabınızı askıya alamazsınız.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string role = dgvFlaggedUsers.SelectedRows[0].Cells["Rol"].Value?.ToString();
+            string role = row.Cells["Rol"].Value?.ToString();
             bool suspend = role != "Banned";
             string reason = PromptInput(suspend ? "Hesabı askıya alma gerekçesi:" : "Askıyı kaldırma açıklaması:");
             if (string.IsNullOrWhiteSpace(reason)) return;
@@ -2128,23 +2078,23 @@ namespace RetroLab.Forms
                     using (var cmd = new NpgsqlCommand("UPDATE users SET role = @role WHERE user_id = @id", conn, tr))
                     {
                         cmd.Parameters.AddWithValue("@role", suspend ? "Banned" : "User");
-                        cmd.Parameters.AddWithValue("@id", id.Value);
+                        cmd.Parameters.AddWithValue("@id", id);
                         cmd.ExecuteNonQuery();
                     }
 
                     if (suspend)
                     {
-                        ApplySellerSanctionEffects(conn, tr, id.Value, reason, permanentRevoke: false);
+                        ApplySellerSanctionEffects(conn, tr, id, reason, permanentRevoke: false);
                     }
                     else
                     {
-                        RestoreSellerSanctionEffects(conn, tr, id.Value);
+                        RestoreSellerSanctionEffects(conn, tr, id);
                     }
 
                     tr.Commit();
                 }
 
-                WriteAuditLog(suspend ? "Hesap Askıya Alma" : "Hesap Askısı Kaldırma", $"Kullanıcı ID: {id.Value} | Gerekçe: {reason}");
+                WriteAuditLog(suspend ? "Hesap Askıya Alma" : "Hesap Askısı Kaldırma", $"Kullanıcı ID: {id} | Gerekçe: {reason}");
                 MessageBox.Show(suspend
                     ? "Hesap askıya alındı: ilanlar gizlendi, teklif/kilitler iptal edildi, kazançlar donduruldu, kargo sayacı durduruldu ve teklifli müzayedeler Müzayede Admini kararına bırakıldı."
                     : "Hesap askısı kaldırıldı ve kargo sayacı/ilanlar güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -2160,10 +2110,11 @@ namespace RetroLab.Forms
 
         private void btnRevokeSeller_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvFlaggedUsers);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvFlaggedUsers);
+            if (row == null) return;
 
-            string status = dgvFlaggedUsers.SelectedRows[0].Cells["Mağaza Durumu"].Value?.ToString();
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            string status = row.Cells["Mağaza Durumu"].Value?.ToString();
             if (status != "Approved")
             {
                 MessageBox.Show("Yalnızca onaylı bir mağazanın satıcı yetkisi geri alınabilir.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -2186,18 +2137,18 @@ namespace RetroLab.Forms
                             seller_reapply_override = FALSE
                         WHERE user_id = @id", conn, tr))
                     {
-                        cmd.Parameters.AddWithValue("@id", id.Value);
+                        cmd.Parameters.AddWithValue("@id", id);
                         cmd.ExecuteNonQuery();
                     }
 
-                    ApplySellerSanctionEffects(conn, tr, id.Value, reason, permanentRevoke: true);
+                    ApplySellerSanctionEffects(conn, tr, id, reason, permanentRevoke: true);
 
                     tr.Commit();
                 }
 
-                NotificationService.Send(id.Value, "Sistem", "Satıcı Yetkiniz Geri Alındı",
-                    $"Gerekçe: {reason}. İlanlarınız gizlendi, bekleyen teklif/kilitler iptal edildi, kargo sayacı durduruldu ve kazançlarınız donduruldu. 90 gün dolmadan veya Ana Admin özel izni olmadan yeniden başvuramazsınız.", "Profile", id.Value);
-                WriteAuditLog("Satıcı Yetkisi Geri Alma (90 Gün Kuralı)", $"Kullanıcı ID: {id.Value} | Gerekçe: {reason}");
+                NotificationService.Send(id, "Sistem", "Satıcı Yetkiniz Geri Alındı",
+                    $"Gerekçe: {reason}. İlanlarınız gizlendi, bekleyen teklif/kilitler iptal edildi, kargo sayacı durduruldu ve kazançlarınız donduruldu. 90 gün dolmadan veya Ana Admin özel izni olmadan yeniden başvuramazsınız.", "Profile", id);
+                WriteAuditLog("Satıcı Yetkisi Geri Alma (90 Gün Kuralı)", $"Kullanıcı ID: {id} | Gerekçe: {reason}");
                 MessageBox.Show("Satıcı yetkisi kalıcı geri alındı; ilanlar gizlendi, teklif/kilitler iptal edildi, kargo sayacı durduruldu ve kazançlar donduruldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadUsersAndSellersGovernance();
                 LoadActiveAuctions();
@@ -2216,10 +2167,11 @@ namespace RetroLab.Forms
                 return;
             }
 
-            int? userId = GetSelectedId(dgvFlaggedUsers);
-            if (userId == null) return;
+            var row = GetSelectedRow(dgvFlaggedUsers);
+            if (row == null) return;
 
-            string fullName = dgvFlaggedUsers.SelectedRows[0].Cells["Ad Soyad"].Value?.ToString() ?? $"ID:{userId.Value}";
+            int userId = Convert.ToInt32(row.Cells["ID"].Value);
+            string fullName = row.Cells["Ad Soyad"].Value?.ToString() ?? $"ID:{userId}";
 
             using (Form dlg = new Form()
             {
@@ -2268,7 +2220,7 @@ namespace RetroLab.Forms
                             cmd.Parameters.AddWithValue("@rBid", chkRestrictBid.Checked);
                             cmd.Parameters.AddWithValue("@rBuy", chkRestrictBuy.Checked);
                             cmd.Parameters.AddWithValue("@reason", reason);
-                            cmd.Parameters.AddWithValue("@uid", userId.Value);
+                            cmd.Parameters.AddWithValue("@uid", userId);
                             cmd.ExecuteNonQuery();
                         }
 
@@ -2276,14 +2228,14 @@ namespace RetroLab.Forms
                         if (chkRestrictBid.Checked) summary += " | Teklif yetkisi kısıtlandı.";
                         if (chkRestrictBuy.Checked) summary += " | Hemen Al yetkisi kısıtlandı.";
 
-                        NotificationService.Send(conn, tr, userId.Value, "Moderasyon",
+                        NotificationService.Send(conn, tr, userId, "Moderasyon",
                             chkWarn.Checked ? "Hesabınıza Moderasyon Uyarısı Verildi" : "Hesabınızda Kısıtlama Uygulandı",
-                            summary, "Profile", userId.Value);
+                            summary, "Profile", userId);
 
                         tr.Commit();
                     }
 
-                    WriteAuditLog("Alıcı Uyarı / Kısıtlama", $"Kullanıcı: {fullName} (ID:{userId.Value}) | Uyarı:{chkWarn.Checked} | TeklifKısıt:{chkRestrictBid.Checked} | HemenAlKısıt:{chkRestrictBuy.Checked} | Gerekçe: {reason}");
+                    WriteAuditLog("Alıcı Uyarı / Kısıtlama", $"Kullanıcı: {fullName} (ID:{userId}) | Uyarı:{chkWarn.Checked} | TeklifKısıt:{chkRestrictBid.Checked} | HemenAlKısıt:{chkRestrictBuy.Checked} | Gerekçe: {reason}");
                     MessageBox.Show("Alıcı moderasyon işlemi uygulandı.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadUsersAndSellersGovernance();
                 }
@@ -2302,21 +2254,23 @@ namespace RetroLab.Forms
                 return;
             }
 
-            int? id = GetSelectedId(dgvFlaggedUsers);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvFlaggedUsers);
+            if (row == null) return;
+
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
 
             try
             {
                 using (var conn = DbHelper.GetConnection())
                 using (var cmd = new NpgsqlCommand("UPDATE users SET seller_reapply_override = TRUE WHERE user_id = @id", conn))
                 {
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     cmd.ExecuteNonQuery();
                 }
 
-                NotificationService.Send(id.Value, "Sistem", "Yeniden Mağaza Başvurusu İzni Tanımlandı",
-                    "Ana Admin tarafından 90 gün bekleme süresi istisnası tanımlandı. Profil ekranından yeniden mağaza başvurusu yapabilirsiniz.", "Profile", id.Value);
-                WriteAuditLog("90 Gün Yeniden Başvuru İstisnası", $"Kullanıcı ID: {id.Value}");
+                NotificationService.Send(id, "Sistem", "Yeniden Mağaza Başvurusu İzni Tanımlandı",
+                    "Ana Admin tarafından 90 gün bekleme süresi istisnası tanımlandı. Profil ekranından yeniden mağaza başvurusu yapabilirsiniz.", "Profile", id);
+                WriteAuditLog("90 Gün Yeniden Başvuru İstisnası", $"Kullanıcı ID: {id}");
                 MessageBox.Show("Kullanıcıya 90 gün bekleme süresi dolmadan yeniden başvurma izni tanımlandı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadUsersAndSellersGovernance();
             }
@@ -2453,16 +2407,17 @@ namespace RetroLab.Forms
                 return;
             }
 
-            int? id = GetSelectedId(dgvAdmins);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAdmins);
+            if (row == null) return;
 
-            if (id.Value == CurrentUser.UserId)
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            if (id == CurrentUser.UserId)
             {
                 MessageBox.Show("Kendi yöneticilik rolünüzü değiştiremezsiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string targetMail = dgvAdmins.SelectedRows[0].Cells["E-posta"].Value?.ToString() ?? $"ID:{id.Value}";
+            string targetMail = row.Cells["E-posta"].Value?.ToString() ?? $"ID:{id}";
             string newRole = GetSelectedRoleCode();
 
             try
@@ -2471,7 +2426,7 @@ namespace RetroLab.Forms
                 using (var cmd = new NpgsqlCommand("UPDATE users SET role = @role WHERE user_id = @id", conn))
                 {
                     cmd.Parameters.AddWithValue("@role", newRole);
-                    cmd.Parameters.AddWithValue("@id", id.Value);
+                    cmd.Parameters.AddWithValue("@id", id);
                     cmd.ExecuteNonQuery();
                 }
 
@@ -2487,17 +2442,18 @@ namespace RetroLab.Forms
 
         private void btnRevokeAdmin_Click(object sender, EventArgs e)
         {
-            int? id = GetSelectedId(dgvAdmins);
-            if (id == null) return;
+            var row = GetSelectedRow(dgvAdmins);
+            if (row == null) return;
 
-            if (id.Value == CurrentUser.UserId)
+            int id = Convert.ToInt32(row.Cells["ID"].Value);
+            if (id == CurrentUser.UserId)
             {
                 MessageBox.Show("Kendi hesabınızı askıya alamaz veya yetkinizi alamazsınız.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string currentRole = dgvAdmins.SelectedRows[0].Cells["Sistem Rolü"].Value.ToString();
-            string targetMail = dgvAdmins.SelectedRows[0].Cells["E-posta"].Value?.ToString() ?? $"ID:{id.Value}";
+            string currentRole = row.Cells["Sistem Rolü"].Value?.ToString() ?? "";
+            string targetMail = row.Cells["E-posta"].Value?.ToString() ?? $"ID:{id}";
 
             if (currentRole == "Banned")
             {
@@ -2529,13 +2485,13 @@ namespace RetroLab.Forms
                     using (var cmd = new NpgsqlCommand("UPDATE users SET role = @role WHERE user_id = @id", conn, tr))
                     {
                         cmd.Parameters.AddWithValue("@role", targetRole);
-                        cmd.Parameters.AddWithValue("@id", id.Value);
+                        cmd.Parameters.AddWithValue("@id", id);
                         cmd.ExecuteNonQuery();
                     }
 
                     if (targetRole == "Banned")
                     {
-                        ApplySellerSanctionEffects(conn, tr, id.Value, "Yönetim paneli üzerinden hesap askıya alındı.", permanentRevoke: false);
+                        ApplySellerSanctionEffects(conn, tr, id, "Yönetim paneli üzerinden hesap askıya alındı.", permanentRevoke: false);
                     }
 
                     tr.Commit();
@@ -2577,14 +2533,11 @@ namespace RetroLab.Forms
                 return;
             }
 
-            if (dgvSystemParams.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Lütfen listeden bir parametre seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            var row = GetSelectedRow(dgvSystemParams);
+            if (row == null) return;
 
-            string key = dgvSystemParams.SelectedRows[0].Cells["Parametre Anahtarı"].Value.ToString();
-            string oldVal = dgvSystemParams.SelectedRows[0].Cells["Değer"].Value.ToString();
+            string key = row.Cells["Parametre Anahtarı"].Value?.ToString() ?? "";
+            string oldVal = row.Cells["Değer"].Value?.ToString() ?? "";
             string newVal = txtParamNewValue.Text.Trim();
 
             if (string.IsNullOrEmpty(newVal))
@@ -2634,6 +2587,8 @@ namespace RetroLab.Forms
 
         private void FillGrid(DataGridView grid, string sql)
         {
+            if (grid == null) return;
+            _isLoadingGrid = true;
             try
             {
                 using (var conn = DbHelper.GetConnection())
@@ -2643,22 +2598,44 @@ namespace RetroLab.Forms
                     var dt = new DataTable();
                     adapter.Fill(dt);
                     grid.DataSource = dt;
+                    if (grid.Rows.Count > 0)
+                    {
+                        grid.Rows[0].Selected = true;
+                    }
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Liste yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally
+            {
+                _isLoadingGrid = false;
+            }
         }
 
-        private int? GetSelectedId(DataGridView grid)
+        private DataGridViewRow GetSelectedRowSilent(DataGridView grid)
         {
-            if (grid.SelectedRows.Count == 0)
+            if (grid == null || grid.Rows.Count == 0) return null;
+            if (grid.SelectedRows.Count > 0) return grid.SelectedRows[0];
+            if (grid.CurrentRow != null && grid.CurrentRow.Index >= 0) return grid.CurrentRow;
+            return null;
+        }
+
+        private DataGridViewRow GetSelectedRow(DataGridView grid)
+        {
+            if (grid == null || grid.Rows.Count == 0)
+            {
+                MessageBox.Show("Listede işlem yapılacak kayıt bulunmuyor.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return null;
+            }
+            var row = GetSelectedRowSilent(grid);
+            if (row == null)
             {
                 MessageBox.Show("Lütfen listeden bir satır seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return null;
             }
-            return Convert.ToInt32(grid.SelectedRows[0].Cells["ID"].Value);
+            return row;
         }
 
         private void btnRefresh_Click(object sender, EventArgs e) => RefreshAll();

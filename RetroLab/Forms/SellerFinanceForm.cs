@@ -17,6 +17,9 @@ namespace RetroLab.Forms
         public SellerFinanceForm()
         {
             InitializeComponent();
+            this.Load += SellerFinanceForm_Load;
+            btnRequestPayout.Click += btnRequestPayout_Click;
+            btnRefresh.Click += btnRefresh_Click;
         }
 
         private void SellerFinanceForm_Load(object sender, EventArgs e)
@@ -67,10 +70,12 @@ namespace RetroLab.Forms
                         {
                             if (r.Read())
                             {
-                                string role = r.GetString(0);
-                                string st = r.GetString(1);
-                                _ibanText = r.GetString(2);
-                                _ibanApproved = (r.GetString(3) == "APPROVED");
+                                string role = r.IsDBNull(0) ? "User" : r.GetString(0);
+                                string st = r.IsDBNull(1) ? "None" : r.GetString(1);
+                                _ibanText = r.IsDBNull(2) ? "" : r.GetString(2);
+                                string ibanSt = r.IsDBNull(3) ? "PENDING" : r.GetString(3).ToUpperInvariant();
+
+                                _ibanApproved = (ibanSt == "APPROVED" || ibanSt == "VERIFIED");
                                 _isSuspendedOrRevoked = (role == "Banned" || st == "Suspended" || st == "Revoked");
                             }
                         }
@@ -81,22 +86,50 @@ namespace RetroLab.Forms
                         SELECT o.order_id AS ""Sipariş No"",
                                p.title AS ""Ürün"",
                                CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN 'Müzayede (%' || @aucRate || ')' ELSE 'Standart (%' || @stdRate || ')' END AS ""Tür & Komisyon"",
-                               (oi.quantity * oi.unit_price) AS ""Brüt Tutar (₺)"",
-                               COALESCE(d.buyer_refund_percent, CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END) AS ""Alıcı İade (%)"",
-                               ROUND((oi.quantity * oi.unit_price) * (100 - COALESCE(d.buyer_refund_percent, CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END)) / 100.0, 2) AS ""Satıcı Brüt Payı (₺)"",
-                               ROUND(
-                                   ((oi.quantity * oi.unit_price) * (100 - COALESCE(d.buyer_refund_percent, CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END)) / 100.0)
-                                   * (CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN @aucRate ELSE @stdRate END) / 100.0, 2
-                               ) AS ""Kesilen Komisyon (₺)"",
-                               ROUND(
-                                   ((oi.quantity * oi.unit_price) * (100 - COALESCE(d.buyer_refund_percent, CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END)) / 100.0)
-                                   * (100 - (CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN @aucRate ELSE @stdRate END)) / 100.0, 2
-                               ) AS ""Net Kazanç (₺)"",
+                               ROUND((oi.quantity * oi.unit_price)::numeric, 2) AS ""Brüt Tutar (₺)"",
+                               COALESCE(
+                                   (SELECT MAX(d.buyer_refund_percent)
+                                    FROM disputes d
+                                    WHERE d.order_id = o.order_id
+                                      AND d.status IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED', 'RESOLVED')),
+                                   CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END
+                               ) AS ""Alıcı İade (%)"",
+                               ROUND((
+                                   (oi.quantity * oi.unit_price) *
+                                   (100 - COALESCE(
+                                       (SELECT MAX(d.buyer_refund_percent)
+                                        FROM disputes d
+                                        WHERE d.order_id = o.order_id
+                                          AND d.status IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED', 'RESOLVED')),
+                                       CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END
+                                   )) / 100.0
+                               )::numeric, 2) AS ""Satıcı Brüt Payı (₺)"",
+                               ROUND((
+                                   ((oi.quantity * oi.unit_price) *
+                                   (100 - COALESCE(
+                                       (SELECT MAX(d.buyer_refund_percent)
+                                        FROM disputes d
+                                        WHERE d.order_id = o.order_id
+                                          AND d.status IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED', 'RESOLVED')),
+                                       CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END
+                                   )) / 100.0) *
+                                   (CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN @aucRate ELSE @stdRate END) / 100.0
+                               )::numeric, 2) AS ""Kesilen Komisyon (₺)"",
+                               ROUND((
+                                   ((oi.quantity * oi.unit_price) *
+                                   (100 - COALESCE(
+                                       (SELECT MAX(d.buyer_refund_percent)
+                                        FROM disputes d
+                                        WHERE d.order_id = o.order_id
+                                          AND d.status IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED', 'RESOLVED')),
+                                       CASE WHEN o.status LIKE 'İade Tamamlandı%' OR o.status LIKE 'İade Edildi%' THEN 100 ELSE 0 END
+                                   )) / 100.0) *
+                                   (100 - (CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN @aucRate ELSE @stdRate END)) / 100.0
+                               )::numeric, 2) AS ""Net Kazanç (₺)"",
                                o.status AS ""Durum""
                         FROM orders o
                         JOIN order_items oi ON o.order_id = oi.order_id
                         JOIN products p ON oi.product_id = p.product_id
-                        LEFT JOIN disputes d ON d.order_id = o.order_id AND d.status IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED', 'RESOLVED')
                         WHERE p.seller_id = @sid
                           AND o.status NOT LIKE 'İptal%'
                         ORDER BY o.created_at DESC";

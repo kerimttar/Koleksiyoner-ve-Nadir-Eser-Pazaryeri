@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -19,6 +20,7 @@ namespace RetroLab.Forms
         private int _stock;
         private bool _hasDiscount = false;
         private bool _isFavorited = false;
+        private bool _isHiddenByModeration = false;
 
         // Müzayede değişkenleri
         private string _saleType = "direct";
@@ -64,6 +66,44 @@ namespace RetroLab.Forms
             AuctionLifecycleService.ProcessAllAuctions();
             LoadProductDetail();
             LoadFavoriteState();
+        }
+
+        private static bool TryParseAmount(string rawText, out decimal amount)
+        {
+            amount = 0m;
+            if (string.IsNullOrWhiteSpace(rawText)) return false;
+
+            string cleaned = rawText.Replace("₺", "").Trim();
+            if (decimal.TryParse(cleaned, NumberStyles.Any, CultureInfo.CurrentCulture, out amount))
+                return true;
+
+            string normalized = cleaned.Replace(',', '.');
+            return decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out amount);
+        }
+
+        private (bool bidRestricted, bool buyRestricted, string reason) GetBuyerRestrictions(NpgsqlConnection conn, NpgsqlTransaction tr = null)
+        {
+            if (IsGuest) return (false, false, "");
+
+            string sql = @"
+                SELECT COALESCE(bid_restricted, FALSE),
+                       COALESCE(buy_restricted, FALSE),
+                       COALESCE(restriction_reason, 'Hesabınızda moderasyon kısıtlaması bulunuyor.')
+                FROM users
+                WHERE user_id = @uid";
+
+            using (var cmd = tr != null ? new NpgsqlCommand(sql, conn, tr) : new NpgsqlCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                using (var r = cmd.ExecuteReader())
+                {
+                    if (r.Read())
+                    {
+                        return (r.GetBoolean(0), r.GetBoolean(1), r.GetString(2));
+                    }
+                }
+            }
+            return (false, false, "");
         }
 
         private void OpenStoreProfile()
@@ -294,7 +334,8 @@ namespace RetroLab.Forms
                                COALESCE(p.auction_stage, 'ACTIVE') AS auction_stage,
                                p.reserve_decision_deadline,
                                p.winner_payment_deadline,
-                               p.auction_start_time
+                               p.auction_start_time,
+                               COALESCE(p.is_hidden_by_moderation, FALSE)
                         FROM products p
                         JOIN users u ON p.seller_id = u.user_id
                         WHERE p.product_id = @id";
@@ -335,6 +376,7 @@ namespace RetroLab.Forms
                                 _reserveDecisionDeadline = reader.IsDBNull(23) ? (DateTime?)null : reader.GetDateTime(23);
                                 _winnerPaymentDeadline = reader.IsDBNull(24) ? (DateTime?)null : reader.GetDateTime(24);
                                 _auctionStartTime = reader.IsDBNull(25) ? (DateTime?)null : reader.GetDateTime(25);
+                                _isHiddenByModeration = !reader.IsDBNull(26) && reader.GetBoolean(26);
 
                                 if (_highestMaxBid <= 0) _highestMaxBid = _currentBid;
 
@@ -348,7 +390,7 @@ namespace RetroLab.Forms
                                 lblCategory.Text = "Kategori: " + cat;
                                 string ratingText = reviewCount > 0 ? $" ★ {sellerRating:N1}/5 ({reviewCount} değerlendirme)" : " (Henüz puanlanmadı)";
                                 lblSeller.Text = "Satıcı Mağaza: " + _storeName + ratingText + "  [Mağazayı Gör ↗]";
-                                lblStock.Text = $"Stok: {_stock} adet";
+                                lblStock.Text = _isHiddenByModeration ? "Stok: 0 (Yayından Kaldırıldı)" : $"Stok: {_stock} adet";
                                 lblRareStatus.Text = _isRareApproved
                                     ? $"Sertifika: Nadir Eser Onaylı ({_certificateCode})"
                                     : "Sertifika: Standart Ürün";
@@ -356,6 +398,16 @@ namespace RetroLab.Forms
                                 btnViewCertificate.Visible = (_isRareApproved && !string.IsNullOrEmpty(_certificateCode));
 
                                 SetupSaleModeUI();
+
+                                if (_isHiddenByModeration)
+                                {
+                                    btnAddToCart.Enabled = false;
+                                    btnSendOffer.Enabled = false;
+                                    txtOfferPrice.Enabled = false;
+                                    btnPlaceBid.Enabled = false;
+                                    txtBidAmount.Enabled = false;
+                                    return;
+                                }
 
                                 if (_hasDiscount)
                                 {
@@ -651,7 +703,7 @@ namespace RetroLab.Forms
                 MessageBox.Show("Müzayedeye pey vermek için giriş yapmalısınız.", "Ziyaretçi Modu", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (IsOwnProduct) return;
+            if (IsOwnProduct || _isHiddenByModeration) return;
 
             if (_auctionStartTime.HasValue && _auctionStartTime.Value > DateTime.Now)
             {
@@ -671,7 +723,7 @@ namespace RetroLab.Forms
             decimal minIncrement = GetMinBidIncrement(_currentBid);
             decimal minRequired = _currentBid + minIncrement;
 
-            if (!decimal.TryParse(txtBidAmount.Text.Trim(), out decimal userMaxBid) || userMaxBid < minRequired)
+            if (!TryParseAmount(txtBidAmount.Text, out decimal userMaxBid) || userMaxBid < minRequired)
             {
                 MessageBox.Show(
                     $"Kademeli artış kuralına göre en az {minIncrement:N2} ₺ artış yapmalısınız.\nVerebileceğiniz minimum pey (veya oto-üst limit): {minRequired:N2} ₺",
@@ -683,6 +735,14 @@ namespace RetroLab.Forms
             {
                 using (var conn = DbHelper.GetConnection())
                 {
+                    var restrictions = GetBuyerRestrictions(conn);
+                    if (restrictions.bidRestricted)
+                    {
+                        MessageBox.Show($"Müzayedelere teklif (pey) verme yetkiniz kısıtlanmıştır.\nGerekçe: {restrictions.reason}",
+                            "Teklif Kısıtlaması", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                        return;
+                    }
+
                     // Müzayededen men kontrolü
                     using (var banCmd = new NpgsqlCommand("SELECT reason FROM auction_bans WHERE product_id = @pid AND user_id = @uid", conn))
                     {
@@ -893,9 +953,9 @@ namespace RetroLab.Forms
                 MessageBox.Show("Pazarlık teklifi göndermek için giriş yapmalısınız.", "Ziyaretçi Modu", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (IsOwnProduct) return;
+            if (IsOwnProduct || _isHiddenByModeration) return;
 
-            if (!decimal.TryParse(txtOfferPrice.Text.Trim(), out decimal teklifFiyati) || teklifFiyati <= 0)
+            if (!TryParseAmount(txtOfferPrice.Text, out decimal teklifFiyati) || teklifFiyati <= 0)
             {
                 MessageBox.Show("Lütfen geçerli bir teklif fiyatı girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -911,6 +971,14 @@ namespace RetroLab.Forms
             {
                 using (var conn = DbHelper.GetConnection())
                 {
+                    var restrictions = GetBuyerRestrictions(conn);
+                    if (restrictions.buyRestricted)
+                    {
+                        MessageBox.Show($"Satın alma / teklif yetkiniz kısıtlanmıştır.\nGerekçe: {restrictions.reason}",
+                            "Satın Alma Kısıtlaması", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                        return;
+                    }
+
                     string query = "INSERT INTO offers (product_id, buyer_id, offered_price, status) VALUES (@pid, @uid, @price, 'pending')";
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
@@ -940,7 +1008,7 @@ namespace RetroLab.Forms
                 MessageBox.Show("Ürünü sepete eklemek için giriş yapmalısınız.", "Ziyaretçi Modu", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (IsOwnProduct) return;
+            if (IsOwnProduct || _isHiddenByModeration) return;
 
             if (_saleType == "auction")
             {
@@ -956,18 +1024,60 @@ namespace RetroLab.Forms
 
             int qty = _hasDiscount ? 1 : (int)nudQuantity.Value;
 
-            if (_stock == 1)
+            try
             {
-                try
+                using (var conn = DbHelper.GetConnection())
                 {
-                    using (var conn = DbHelper.GetConnection())
+                    var restrictions = GetBuyerRestrictions(conn);
+                    if (restrictions.buyRestricted)
                     {
+                        MessageBox.Show($"Hemen Al / satın alma yetkiniz kısıtlanmıştır.\nGerekçe: {restrictions.reason}",
+                            "Satın Alma Kısıtlaması", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                        return;
+                    }
+
+                    if (_stock == 1)
+                    {
+                        bool hasOfferReserve = false;
+                        using (var resCmd = new NpgsqlCommand(@"
+                            SELECT EXISTS(
+                                SELECT 1 FROM offers
+                                WHERE product_id = @pid AND buyer_id = @uid
+                                  AND status = 'accepted' AND reserved_until > CURRENT_TIMESTAMP
+                            )", conn))
+                        {
+                            resCmd.Parameters.AddWithValue("@pid", _productId);
+                            resCmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                            hasOfferReserve = Convert.ToBoolean(resCmd.ExecuteScalar());
+                        }
+
+                        if (!hasOfferReserve && _saleType != "auction")
+                        {
+                            using (var cdCmd = new NpgsqlCommand(@"
+                                SELECT cooldown_until FROM product_lock_cooldowns
+                                WHERE user_id = @uid AND product_id = @pid AND cooldown_until > CURRENT_TIMESTAMP
+                                ORDER BY cooldown_until DESC LIMIT 1", conn))
+                            {
+                                cdCmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                                cdCmd.Parameters.AddWithValue("@pid", _productId);
+                                var cdObj = cdCmd.ExecuteScalar();
+                                if (cdObj != null && cdObj != DBNull.Value)
+                                {
+                                    DateTime until = Convert.ToDateTime(cdObj);
+                                    MessageBox.Show($"Önceki ödeme kilidiniz dolduğu için bu tekil ürünü {until:HH:mm} saatine kadar tekrar kilitleyemezsiniz.",
+                                        "Bekleme Süresi Aktif", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                    return;
+                                }
+                            }
+                        }
+
                         string lockSql = @"
                             UPDATE products
                             SET locked_by = @uid,
                                 lock_expires_at = CURRENT_TIMESTAMP + INTERVAL '15 minutes'
                             WHERE product_id = @pid
                               AND stock = 1
+                              AND COALESCE(is_hidden_by_moderation, FALSE) = FALSE
                               AND (locked_by IS NULL OR locked_by = @uid OR lock_expires_at <= CURRENT_TIMESTAMP)";
 
                         using (var cmd = new NpgsqlCommand(lockSql, conn))
@@ -986,11 +1096,11 @@ namespace RetroLab.Forms
                         }
                     }
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ödeme kilidi kontrolünde hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ödeme kilidi kontrolünde hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             CartManager.AddItem(new CartItem

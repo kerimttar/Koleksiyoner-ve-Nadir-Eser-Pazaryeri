@@ -23,26 +23,40 @@ namespace RetroLab.Forms
 
         private void LoadProfileAndApplicationState()
         {
-            using (var conn = DbHelper.GetConnection())
-            using (var cmd = new NpgsqlCommand("SELECT full_name, email, role, COALESCE(iban, ''), COALESCE(iban_status, 'PENDING') FROM users WHERE user_id = @uid", conn))
+            try
             {
-                cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
-                using (var dr = cmd.ExecuteReader())
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand(
+                    "SELECT full_name, email, role, COALESCE(iban, ''), COALESCE(iban_status, 'PENDING') FROM users WHERE user_id = @uid",
+                    conn))
                 {
-                    if (dr.Read())
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                    using (var dr = cmd.ExecuteReader())
                     {
-                        lblUserInfo.Text = $"Ad Soyad: {dr.GetString(0)} | E-posta: {dr.GetString(1)}\nAktif Rol: {dr.GetString(2)}";
-                        txtIban.Text = dr.GetString(3);
-                        txtAppIban.Text = dr.GetString(3);
-                        string st = dr.GetString(4);
-                        lblIbanStatus.Text = $"IBAN Doğrulama Durumu: {(st == "VERIFIED" ? "Onaylı (Ödemeye Açık)" : st == "REJECTED" ? "Reddedildi" : "Beklemede (Admin Onayı Bekliyor)")}";
+                        if (dr.Read())
+                        {
+                            string fullName = dr.IsDBNull(0) ? "" : dr.GetString(0);
+                            string email = dr.IsDBNull(1) ? "" : dr.GetString(1);
+                            string role = dr.IsDBNull(2) ? "User" : dr.GetString(2);
+                            string iban = dr.IsDBNull(3) ? "" : dr.GetString(3);
+                            string st = dr.IsDBNull(4) ? "PENDING" : dr.GetString(4);
+
+                            lblUserInfo.Text = $"Ad Soyad: {fullName} | E-posta: {email}\nAktif Rol: {role}";
+                            txtIban.Text = iban;
+                            txtAppIban.Text = iban;
+                            lblIbanStatus.Text = $"IBAN Doğrulama Durumu: {(st == "VERIFIED" ? "Onaylı (Ödemeye Açık)" : st == "REJECTED" ? "Reddedildi" : "Beklemede (Admin Onayı Bekliyor)")}";
+                        }
                     }
                 }
-            }
 
-            bool canApply = AccountAndStoreService.CanApplyForStore(CurrentUser.UserId, out string banner);
-            lblAppBanner.Text = banner;
-            btnSubmitApplication.Enabled = canApply;
+                bool canApply = AccountAndStoreService.CanApplyForStore(CurrentUser.UserId, out string banner);
+                lblAppBanner.Text = banner;
+                btnSubmitApplication.Enabled = canApply;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Profil ve başvuru bilgileri yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnUpdateIban_Click(object sender, EventArgs e)
@@ -85,6 +99,7 @@ namespace RetroLab.Forms
             if (AccountAndStoreService.TryDeleteAccount(CurrentUser.UserId, out string msg))
             {
                 MessageBox.Show(msg, "Hesap Kapatıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                CurrentUser.Clear();
                 Application.Restart();
             }
             else

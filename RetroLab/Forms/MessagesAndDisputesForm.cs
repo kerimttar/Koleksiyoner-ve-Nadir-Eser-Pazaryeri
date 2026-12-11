@@ -38,6 +38,14 @@ namespace RetroLab.Forms
             UpdateDisputeButtonLabels();
         }
 
+        private DataGridViewRow GetSelectedRow(DataGridView grid)
+        {
+            if (grid == null || grid.Rows.Count == 0) return null;
+            if (grid.SelectedRows.Count > 0) return grid.SelectedRows[0];
+            if (grid.CurrentRow != null && grid.CurrentRow.Index >= 0) return grid.CurrentRow;
+            return null;
+        }
+
         // MADDE 6.5 OTOMATİK SÜRE DENETİMİ:
         // 1) Satıcı 3 gün içinde yanıt vermezse talep otomatik Admin Anlaşmazlık ekranına (Ekran 20) yükselir.
         // 2) İade kargosuna satıcı 3 gün içinde teslim onayı vermezse kargo kaydı geçerli sayılır ve tekil ürün yeniden satışa açılır.
@@ -63,7 +71,7 @@ namespace RetroLab.Forms
 
                     // 2. İade kargosuna satıcı 3 gün içinde onay vermediyse -> Otomatik geçerli say, mahsubu uygula, tekil ürünü yeniden satışa aç
                     string autoReturnSql = @"
-                        SELECT d.dispute_id, d.order_id, d.buyer_id, d.seller_id, d.dispute_type,
+                        SELECT d.dispute_id, d.order_id, d.buyer_id, d.seller_id, COALESCE(d.dispute_type, 'PRE_RELEASE') AS dispute_type,
                                (SELECT COALESCE(SUM(oi.quantity * oi.unit_price), 0) FROM order_items oi WHERE oi.order_id = d.order_id) AS order_total
                         FROM disputes d
                         WHERE d.status = 'RETURN_SHIPPED'
@@ -169,7 +177,8 @@ namespace RetroLab.Forms
                         JOIN users us ON m.sender_id = us.user_id
                         JOIN users ur ON m.receiver_id = ur.user_id
                         LEFT JOIN products p ON m.product_id = p.product_id
-                        WHERE m.sender_id = @uid OR m.receiver_id = @uid
+                        WHERE (m.sender_id = @uid OR m.receiver_id = @uid)
+                          AND COALESCE(m.is_deleted, FALSE) = FALSE
                         ORDER BY m.created_at DESC";
 
                     using (var cmd = new NpgsqlCommand(sql, conn))
@@ -180,6 +189,7 @@ namespace RetroLab.Forms
                             var dt = new DataTable();
                             da.Fill(dt);
                             dgvMessages.DataSource = dt;
+                            if (dgvMessages.Rows.Count > 0) dgvMessages.Rows[0].Selected = true;
                         }
                     }
 
@@ -198,9 +208,10 @@ namespace RetroLab.Forms
 
         private void dgvMessages_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvMessages.SelectedRows.Count > 0 && dgvMessages.Columns.Contains("Karşı Taraf ID"))
+            var row = GetSelectedRow(dgvMessages);
+            if (row != null && dgvMessages.Columns.Contains("Karşı Taraf ID"))
             {
-                txtReceiverId.Text = Convert.ToString(dgvMessages.SelectedRows[0].Cells["Karşı Taraf ID"].Value);
+                txtReceiverId.Text = Convert.ToString(row.Cells["Karşı Taraf ID"].Value);
             }
         }
 
@@ -285,7 +296,7 @@ namespace RetroLab.Forms
                     string sql = @"
                         SELECT d.dispute_id AS ""Talep ID"",
                                d.order_id AS ""Sipariş No"",
-                               CASE WHEN d.dispute_type = 'POST_ESCROW_14D' THEN 'Teslim Sonrası (14 Gün)' ELSE 'Teslimat Öncesi Escrow' END AS ""Tür"",
+                               CASE WHEN COALESCE(d.dispute_type, 'PRE_RELEASE') = 'POST_ESCROW_14D' THEN 'Teslim Sonrası (14 Gün)' ELSE 'Teslimat Öncesi Escrow' END AS ""Tür"",
                                ub.full_name AS ""Alıcı"",
                                us.full_name AS ""Satıcı"",
                                d.reason AS ""Alıcı Talebi"",
@@ -298,13 +309,14 @@ namespace RetroLab.Forms
                                     WHEN 'RETURN_SHIPPED' THEN 'İade Kargoda (Satıcı Teslim Onayı - 3 Gün)'
                                     WHEN 'RESOLVED_REFUNDED' THEN 'Tamamlandı (İade & Mahsup Yapıldı)'
                                     WHEN 'RESOLVED_RELEASED' THEN 'Tamamlandı (Satıcı Haklı Bulundu)'
+                                    WHEN 'RESOLVED' THEN 'Tamamlandı (Admin Kararı Uygulandı)'
                                     ELSE d.status END AS ""Durum"",
                                COALESCE(d.return_tracking_number, '-') AS ""İade Kargo No"",
                                d.seller_response_deadline AS ""Son Yanıt / Onay Tarihi"",
                                d.status AS ""HamDurum"",
                                d.buyer_id AS ""AliciID"",
                                d.seller_id AS ""SaticiID"",
-                               d.dispute_type AS ""HamTur""
+                               COALESCE(d.dispute_type, 'PRE_RELEASE') AS ""HamTur""
                         FROM disputes d
                         JOIN users ub ON d.buyer_id = ub.user_id
                         JOIN users us ON d.seller_id = us.user_id
@@ -319,6 +331,7 @@ namespace RetroLab.Forms
                             var dt = new DataTable();
                             da.Fill(dt);
                             dgvDisputes.DataSource = dt;
+                            if (dgvDisputes.Rows.Count > 0) dgvDisputes.Rows[0].Selected = true;
 
                             if (dgvDisputes.Columns.Contains("HamDurum")) dgvDisputes.Columns["HamDurum"].Visible = false;
                             if (dgvDisputes.Columns.Contains("AliciID")) dgvDisputes.Columns["AliciID"].Visible = false;
@@ -336,15 +349,16 @@ namespace RetroLab.Forms
 
         private void UpdateDisputeButtonLabels()
         {
-            if (dgvDisputes.SelectedRows.Count == 0)
+            var row = GetSelectedRow(dgvDisputes);
+            if (row == null)
             {
                 btnSellerReplyDispute.Text = "Satıcı: Seçili Talebe Savunma / Yanıt Yaz";
                 return;
             }
 
-            string rawStatus = Convert.ToString(dgvDisputes.SelectedRows[0].Cells["HamDurum"].Value);
-            int buyerId = Convert.ToInt32(dgvDisputes.SelectedRows[0].Cells["AliciID"].Value);
-            int sellerId = Convert.ToInt32(dgvDisputes.SelectedRows[0].Cells["SaticiID"].Value);
+            string rawStatus = Convert.ToString(row.Cells["HamDurum"].Value);
+            int buyerId = Convert.ToInt32(row.Cells["AliciID"].Value);
+            int sellerId = Convert.ToInt32(row.Cells["SaticiID"].Value);
 
             if (buyerId == CurrentUser.UserId && rawStatus == "RETURN_APPROVED_SHIPPING")
             {
@@ -431,7 +445,7 @@ namespace RetroLab.Forms
                         return;
                     }
 
-                    using (var chk = new NpgsqlCommand("SELECT COUNT(1) FROM disputes WHERE order_id = @oid AND status NOT IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED')", conn))
+                    using (var chk = new NpgsqlCommand("SELECT COUNT(1) FROM disputes WHERE order_id = @oid AND status NOT IN ('RESOLVED_REFUNDED', 'RESOLVED_RELEASED', 'RESOLVED')", conn))
                     {
                         chk.Parameters.AddWithValue("@oid", orderId);
                         if (Convert.ToInt64(chk.ExecuteScalar()) > 0)
@@ -493,18 +507,19 @@ namespace RetroLab.Forms
         // SATICI YANITI / ALICI İADE KARGO GİRİŞİ / SATICI İADE TESLİM ONAYI
         private void btnSellerReplyDispute_Click(object sender, EventArgs e)
         {
-            if (dgvDisputes.SelectedRows.Count == 0)
+            var row = GetSelectedRow(dgvDisputes);
+            if (row == null)
             {
                 MessageBox.Show("Lütfen listeden işlem yapmak istediğiniz talebi seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int disputeId = Convert.ToInt32(dgvDisputes.SelectedRows[0].Cells["Talep ID"].Value);
-            int orderId = Convert.ToInt32(dgvDisputes.SelectedRows[0].Cells["Sipariş No"].Value);
-            int buyerId = Convert.ToInt32(dgvDisputes.SelectedRows[0].Cells["AliciID"].Value);
-            int sellerId = Convert.ToInt32(dgvDisputes.SelectedRows[0].Cells["SaticiID"].Value);
-            string rawStatus = Convert.ToString(dgvDisputes.SelectedRows[0].Cells["HamDurum"].Value);
-            string disputeType = Convert.ToString(dgvDisputes.SelectedRows[0].Cells["HamTur"].Value);
+            int disputeId = Convert.ToInt32(row.Cells["Talep ID"].Value);
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
+            int buyerId = Convert.ToInt32(row.Cells["AliciID"].Value);
+            int sellerId = Convert.ToInt32(row.Cells["SaticiID"].Value);
+            string rawStatus = Convert.ToString(row.Cells["HamDurum"].Value);
+            string disputeType = Convert.ToString(row.Cells["HamTur"].Value);
 
             try
             {

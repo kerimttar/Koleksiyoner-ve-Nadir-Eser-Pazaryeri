@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
 using Npgsql;
@@ -115,24 +116,48 @@ namespace RetroLab.Forms
 
             string targetCode = GetTargetTypeCode();
             string reason = cmbReason.SelectedItem?.ToString() ?? "Diğer Kural İhlali";
-            string evidence = txtEvidence.Text.Trim();
+            string evidence = string.IsNullOrWhiteSpace(txtEvidence.Text) ? "Kanıt dosyası eklenmedi" : txtEvidence.Text.Trim();
             string summary = string.IsNullOrEmpty(_presetSummary) ? $"{targetCode} #{targetId}" : _presetSummary;
 
             try
             {
                 using (var conn = DbHelper.GetConnection())
-                using (var cmd = new NpgsqlCommand(@"
-                    INSERT INTO reports (reporter_id, target_type, target_id, target_summary, reason_category, description, evidence_note, status)
-                    VALUES (@rep, @ttype, @tid, @sum, @rcat, @desc, @evid, 'OPEN')", conn))
+                using (var trans = conn.BeginTransaction())
                 {
-                    cmd.Parameters.AddWithValue("@rep", CurrentUser.UserId);
-                    cmd.Parameters.AddWithValue("@ttype", targetCode);
-                    cmd.Parameters.AddWithValue("@tid", targetId);
-                    cmd.Parameters.AddWithValue("@sum", summary);
-                    cmd.Parameters.AddWithValue("@rcat", reason);
-                    cmd.Parameters.AddWithValue("@desc", desc);
-                    cmd.Parameters.AddWithValue("@evid", evidence);
-                    cmd.ExecuteNonQuery();
+                    int reportId;
+                    using (var cmd = new NpgsqlCommand(@"
+                        INSERT INTO reports (reporter_id, target_type, target_id, target_summary, reason_category, description, evidence_note, status)
+                        VALUES (@rep, @ttype, @tid, @sum, @rcat, @desc, @evid, 'OPEN')
+                        RETURNING report_id", conn, trans))
+                    {
+                        cmd.Parameters.AddWithValue("@rep", CurrentUser.UserId);
+                        cmd.Parameters.AddWithValue("@ttype", targetCode);
+                        cmd.Parameters.AddWithValue("@tid", targetId);
+                        cmd.Parameters.AddWithValue("@sum", summary);
+                        cmd.Parameters.AddWithValue("@rcat", reason);
+                        cmd.Parameters.AddWithValue("@desc", desc);
+                        cmd.Parameters.AddWithValue("@evid", evidence);
+                        reportId = Convert.ToInt32(cmd.ExecuteScalar());
+                    }
+
+                    var modIds = new List<int>();
+                    using (var modCmd = new NpgsqlCommand("SELECT user_id FROM users WHERE role IN ('ModerationAdmin', 'SuperAdmin') AND COALESCE(is_deleted, FALSE) = FALSE", conn, trans))
+                    using (var dr = modCmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            modIds.Add(dr.GetInt32(0));
+                        }
+                    }
+
+                    foreach (int mid in modIds)
+                    {
+                        NotificationService.Send(conn, trans, mid, "Moderasyon", "Yeni Şikayet Kaydı Açıldı",
+                            $"{CurrentUser.FullName}, '{summary}' ({reason}) için #{reportId} numaralı şikayet oluşturdu.",
+                            "AdminPanel", reportId);
+                    }
+
+                    trans.Commit();
                 }
 
                 MessageBox.Show("Şikayetiniz ve kanıt bilginiz Moderasyon ekibine iletildi. İnceleme sonucu bildirim olarak paylaşılacaktır.",

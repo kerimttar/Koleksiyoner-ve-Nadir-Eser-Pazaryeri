@@ -24,6 +24,14 @@ namespace RetroLab.Forms
             LoadNotifications();
         }
 
+        private DataGridViewRow GetSelectedRow()
+        {
+            if (dgvNotifications == null || dgvNotifications.Rows.Count == 0) return null;
+            if (dgvNotifications.SelectedRows.Count > 0) return dgvNotifications.SelectedRows[0];
+            if (dgvNotifications.CurrentRow != null && dgvNotifications.CurrentRow.Index >= 0) return dgvNotifications.CurrentRow;
+            return null;
+        }
+
         private void LoadNotifications()
         {
             string cat = cmbCategory.SelectedItem?.ToString() ?? "Tümü";
@@ -42,14 +50,21 @@ namespace RetroLab.Forms
                 }
             }
 
+            if (dgvNotifications.Rows.Count > 0)
+            {
+                dgvNotifications.Rows[0].Selected = true;
+            }
+
             int unread = NotificationService.GetUnreadCount(CurrentUser.UserId);
             lblTitle.Text = $"Bildirim Merkezi (Okunmamış: {unread})";
         }
 
         private void btnMarkRead_Click(object sender, EventArgs e)
         {
-            if (dgvNotifications.SelectedRows.Count == 0) return;
-            int nid = Convert.ToInt32(dgvNotifications.SelectedRows[0].Cells["ID"].Value);
+            var row = GetSelectedRow();
+            if (row == null || !dgvNotifications.Columns.Contains("ID")) return;
+
+            int nid = Convert.ToInt32(row.Cells["ID"].Value);
             NotificationService.MarkAsRead(nid, CurrentUser.UserId);
             LoadNotifications();
         }
