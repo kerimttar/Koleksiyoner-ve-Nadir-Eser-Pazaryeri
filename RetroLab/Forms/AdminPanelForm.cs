@@ -38,6 +38,9 @@ namespace RetroLab.Forms
         private Button _btnDeleteReportedMessage;
         private Button _btnRemoveReportedListing;
 
+        private Label _lblDepositHint;
+        private Label _lblReportNote;
+
         public AdminPanelForm()
         {
             InitializeComponent();
@@ -46,6 +49,7 @@ namespace RetroLab.Forms
             InitializeBuyerRestrictionControls();
             InitializeDisputeSplitAndOpinionControls();
             InitializeReportsQueueControls();
+            InitializeResponsiveLayout();
 
             btnCancelAuction.Click += btnCancelAuction_Click;
             btnAddAdmin.Click += btnAddAdmin_Click;
@@ -68,7 +72,7 @@ namespace RetroLab.Forms
 
             _btnRestrictBuyer = new Button
             {
-                Text = "Alıcı Uyarı / Teklif & Hemen Al Kısıtla",
+                Text = "Alıcı Uyarı / Teklif && Hemen Al Kısıtla",
                 Width = 245,
                 Height = 32,
                 Location = new Point(Math.Max(12, btnGrantReapply.Right + 10), btnGrantReapply.Top)
@@ -104,14 +108,6 @@ namespace RetroLab.Forms
 
             tabDisputesFourEyes.Controls.Add(_btnPartialSplit);
             tabDisputesFourEyes.Controls.Add(_btnAuctionAdminOpinion);
-
-            int newGridTop = yPos + 40;
-            if (dgvAdminDisputes != null && dgvAdminDisputes.Top < newGridTop)
-            {
-                int delta = newGridTop - dgvAdminDisputes.Top;
-                dgvAdminDisputes.Top = newGridTop;
-                dgvAdminDisputes.Height = Math.Max(140, dgvAdminDisputes.Height - delta);
-            }
         }
 
         private void InitializeReportsQueueControls()
@@ -167,6 +163,7 @@ namespace RetroLab.Forms
             tabComplaintsUsers.Controls.Add(_btnDeleteReportedMessage);
             tabComplaintsUsers.Controls.Add(_btnRemoveReportedListing);
             tabComplaintsUsers.Controls.Add(lblNote);
+            _lblReportNote = lblNote;
         }
 
         private void InitializeAuctionInterventionControls()
@@ -242,6 +239,7 @@ namespace RetroLab.Forms
             tabAuctions.Controls.Add(_btnDecideDeposit);
             tabAuctions.Controls.Add(_btnExecuteDeposit);
             tabAuctions.Controls.Add(lblHint);
+            _lblDepositHint = lblHint;
 
             dgvAuctions.SelectionChanged += (s, e) =>
             {
@@ -256,6 +254,135 @@ namespace RetroLab.Forms
                     _dgvAuctionBids.DataSource = null;
                 }
             };
+        }
+
+        // ---------- YERLEŞİM: kontroller üst üste binmesin diye sekme boyutuna göre hesaplanır ----------
+
+        private const int Gap = 8;
+
+        private void InitializeResponsiveLayout()
+        {
+            // "&" tek başına kısayol işareti sayılıp görünmüyordu.
+            btnCancelAuction.Text = "Müzayedeyi İptal Et && Teminat İade";
+
+            tabAuctions.Layout += (s, e) => LayoutAuctionTab();
+            tabDisputesFourEyes.Layout += (s, e) => LayoutDisputeTab();
+            tabComplaintsUsers.Layout += (s, e) => LayoutComplaintsTab();
+
+            LayoutAuctionTab();
+            LayoutDisputeTab();
+            LayoutComplaintsTab();
+        }
+
+        private static Size FitSize(Control c)
+        {
+            Size text = TextRenderer.MeasureText(c.Text, c.Font);
+            if (c is Button) return new Size(text.Width + 28, Math.Max(34, text.Height + 16));
+            if (c is Label) return text;
+            return c.Size;
+        }
+
+        // Kontrolleri soldan sağa dizer, sığmayanı alt satıra atar. Toplam yüksekliği döndürür.
+        private static int FlowRows(Control[] items, int left, int top, int width, bool apply)
+        {
+            int x = left, y = top, rowHeight = 0;
+            foreach (Control c in items)
+            {
+                Size size = FitSize(c);
+                if (x > left && x + size.Width > left + width)
+                {
+                    x = left;
+                    y += rowHeight + Gap;
+                    rowHeight = 0;
+                }
+                if (apply) c.SetBounds(x, y + (c is Button ? 0 : 8), size.Width, size.Height);
+                x += size.Width + Gap;
+                rowHeight = Math.Max(rowHeight, size.Height);
+            }
+            return y + rowHeight - top;
+        }
+
+        // Butonları alt alta dizer; altına açıklama etiketini koyar.
+        private static void StackColumn(Button[] buttons, Label note, int left, int top, int width)
+        {
+            int y = top;
+            foreach (Button b in buttons)
+            {
+                int h = FitSize(b).Height;
+                b.SetBounds(left, y, width, h);
+                y += h + 6;
+            }
+            note.SetBounds(left, y, width, TextRenderer.MeasureText(note.Text, note.Font,
+                new Size(width, 0), TextFormatFlags.WordBreak).Height + 4);
+        }
+
+        private static int ColumnWidth(Button[] buttons)
+        {
+            return buttons.Max(b => FitSize(b).Width);
+        }
+
+        private static int ColumnHeight(Button[] buttons, Label note, int width)
+        {
+            int noteHeight = TextRenderer.MeasureText(note.Text, note.Font,
+                new Size(width, 0), TextFormatFlags.WordBreak).Height + 4;
+            return buttons.Sum(b => FitSize(b).Height + 6) + noteHeight;
+        }
+
+        private void LayoutAuctionTab()
+        {
+            if (_dgvAuctionBids == null || _lblDepositHint == null) return;
+
+            var buttons = new[] { btnCancelAuction, _btnCancelBid, _btnBanBidder, _btnDecideDeposit, _btnExecuteDeposit };
+            int w = tabAuctions.ClientSize.Width, h = tabAuctions.ClientSize.Height;
+            int colWidth = ColumnWidth(buttons);
+            int bottom = ColumnHeight(buttons, _lblDepositHint, colWidth);
+            int topHeight = Math.Max(120, h - bottom - 3 * Gap);
+            int lowerTop = 2 * Gap + topHeight;
+            int bidsWidth = Math.Max(200, w - colWidth - 3 * Gap);
+
+            tabAuctions.AutoScrollMinSize = new Size(0, lowerTop + bottom + Gap);
+            Point o = tabAuctions.AutoScrollPosition;
+            dgvAuctions.SetBounds(Gap + o.X, Gap + o.Y, w - 2 * Gap, topHeight);
+            _dgvAuctionBids.SetBounds(Gap + o.X, lowerTop + o.Y, bidsWidth, bottom);
+            StackColumn(buttons, _lblDepositHint, 2 * Gap + bidsWidth + o.X, lowerTop + o.Y, colWidth);
+        }
+
+        private void LayoutDisputeTab()
+        {
+            if (_btnPartialSplit == null || _btnAuctionAdminOpinion == null) return;
+
+            var items = new Control[] { lblRefundPct, numBuyerRefundPct, btnDecideDispute, btnExecuteDispute, _btnPartialSplit, _btnAuctionAdminOpinion };
+            int w = tabDisputesFourEyes.ClientSize.Width, h = tabDisputesFourEyes.ClientSize.Height;
+            int rows = FlowRows(items, Gap, 0, w - 2 * Gap, false);
+            int gridHeight = Math.Max(140, h - rows - 3 * Gap);
+
+            tabDisputesFourEyes.AutoScrollMinSize = new Size(0, gridHeight + rows + 3 * Gap);
+            Point o = tabDisputesFourEyes.AutoScrollPosition;
+            dgvAdminDisputes.SetBounds(Gap + o.X, Gap + o.Y, w - 2 * Gap, gridHeight);
+            FlowRows(items, Gap + o.X, 2 * Gap + gridHeight + o.Y, w - 2 * Gap, true);
+        }
+
+        private void LayoutComplaintsTab()
+        {
+            if (_dgvReports == null || _lblReportNote == null || _btnRestrictBuyer == null) return;
+
+            var actions = new Control[] { btnVerifyIban, btnToggleSuspend, btnRevokeSeller, btnGrantReapply, _btnRestrictBuyer };
+            var reportButtons = new[] { _btnDeleteReportedMessage, _btnRemoveReportedListing };
+            int w = tabComplaintsUsers.ClientSize.Width, h = tabComplaintsUsers.ClientSize.Height;
+            int rows = FlowRows(actions, Gap, 0, w - 2 * Gap, false);
+            int colWidth = ColumnWidth(reportButtons);
+            int bottom = Math.Max(140, ColumnHeight(reportButtons, _lblReportNote, colWidth));
+            int usersHeight = Math.Max(120, h - rows - bottom - 4 * Gap);
+            int actionsTop = 2 * Gap + usersHeight;
+            int lowerTop = actionsTop + rows + Gap;
+            int reportsWidth = Math.Max(200, w - colWidth - 3 * Gap);
+
+            tabComplaintsUsers.AutoScrollMinSize = new Size(0, lowerTop + bottom + Gap);
+            Point o = tabComplaintsUsers.AutoScrollPosition;
+            dgvFlaggedUsers.SetBounds(Gap + o.X, Gap + o.Y, w - 2 * Gap, usersHeight);
+            FlowRows(actions, Gap + o.X, actionsTop + o.Y, w - 2 * Gap, true);
+            _dgvReports.SetBounds(Gap + o.X, lowerTop + o.Y, reportsWidth, bottom);
+            StackColumn(reportButtons, _lblReportNote, 2 * Gap + reportsWidth + o.X, lowerTop + o.Y, colWidth);
         }
 
         private static string ComputeSha256(string rawData)
