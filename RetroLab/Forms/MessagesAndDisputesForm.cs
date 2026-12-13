@@ -11,6 +11,7 @@ namespace RetroLab.Forms
         public MessagesAndDisputesForm(int? prefillReceiverId = null, int? prefillOrderId = null)
         {
             InitializeComponent();
+            Theme.Apply(this);
 
             this.Load += MessagesAndDisputesForm_Load;
             btnSendMessage.Click += btnSendMessage_Click;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
@@ -41,6 +41,7 @@ namespace RetroLab.Forms
         public AdminPanelForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             InitializeAuctionInterventionControls();
             InitializeBuyerRestrictionControls();
             InitializeDisputeSplitAndOpinionControls();

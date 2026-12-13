@@ -48,6 +48,7 @@ namespace RetroLab.Forms
         public ProductDetailForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             btnViewCertificate.Click += btnViewCertificate_Click;
             btnFavorite.Click += btnFavorite_Click;
             btnAskSeller.Click += btnAskSeller_Click;
@@ -173,14 +174,14 @@ namespace RetroLab.Forms
             if (_isFavorited)
             {
                 btnFavorite.Text = "♥ Favorilerimde";
-                btnFavorite.BackColor = Color.FromArgb(198, 40, 40);
+                btnFavorite.BackColor = Theme.Hata;
                 btnFavorite.ForeColor = Color.White;
             }
             else
             {
                 btnFavorite.Text = "♡ Favoriye Ekle";
-                btnFavorite.BackColor = Color.FromArgb(255, 211, 105);
-                btnFavorite.ForeColor = Color.Black;
+                btnFavorite.BackColor = Theme.UyariAcik;
+                btnFavorite.ForeColor = Theme.Murekkep;
             }
         }
 

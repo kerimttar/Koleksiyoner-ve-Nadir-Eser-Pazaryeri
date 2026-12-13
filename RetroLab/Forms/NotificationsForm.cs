@@ -10,6 +10,7 @@ namespace RetroLab.Forms
         public NotificationsForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.Load += NotificationsForm_Load;
             cmbCategory.SelectedIndexChanged += (s, e) => LoadNotifications();
             btnRefresh.Click += (s, e) => LoadNotifications();
@@ -46,7 +47,7 @@ namespace RetroLab.Forms
                 if (Convert.ToString(row.Cells["Durum"].Value) == "YENİ")
                 {
                     row.DefaultCellStyle.Font = new Font(dgvNotifications.Font, FontStyle.Bold);
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 250, 230);
+                    row.DefaultCellStyle.BackColor = Theme.BakirAcik;
                 }
             }
 

@@ -17,6 +17,7 @@ namespace RetroLab.Forms
         public SellerFinanceForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.Load += SellerFinanceForm_Load;
             btnRequestPayout.Click += btnRequestPayout_Click;
             btnRefresh.Click += btnRefresh_Click;
@@ -240,14 +241,14 @@ namespace RetroLab.Forms
                         lblFreezeWarning.Visible = true;
                         lblFreezeWarning.Text = "UYARI: Mağazanız askıya alındığı / yetkisi geri alındığı için IBAN ödemeleriniz DONDURULMUŞTUR. Onaylanan iade mahsupları bakiyenizden düşmeye devam eder.";
                         btnRequestPayout.Enabled = false;
-                        btnRequestPayout.BackColor = Color.Gray;
+                        btnRequestPayout.BackColor = Theme.Kursun;
                         btnRequestPayout.Text = "IBAN Ödemeleri Donduruldu";
                     }
                     else
                     {
                         lblFreezeWarning.Visible = false;
                         btnRequestPayout.Enabled = _netWithdrawableBalance > 0;
-                        btnRequestPayout.BackColor = Color.FromArgb(46, 125, 50);
+                        btnRequestPayout.BackColor = Theme.Basari;
                         btnRequestPayout.Text = "IBAN'a Ödeme Talep Et";
                     }
                 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Globalization;
 using System.Linq;
@@ -13,6 +13,7 @@ namespace RetroLab.Forms
         public SellerDashboardForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             btnUpdateStock.Click += btnUpdateStock_Click;
             btnEarningsReport.Click += btnEarningsReport_Click;
             btnAcceptReserve.Click += btnAcceptReserve_Click;

@@ -10,6 +10,7 @@ namespace RetroLab.Forms
         public ProfileAndStoreForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.Load += ProfileAndStoreForm_Load;
             btnUpdateIban.Click += btnUpdateIban_Click;
             btnSubmitApplication.Click += btnSubmitApplication_Click;

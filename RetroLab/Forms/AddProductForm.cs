@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -14,6 +14,7 @@ namespace RetroLab.Forms
         public AddProductFormcs()
         {
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         private static object ToDbValue(string value)

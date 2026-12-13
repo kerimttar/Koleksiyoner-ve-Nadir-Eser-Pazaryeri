@@ -21,6 +21,7 @@ namespace RetroLab.Forms
             _presetTargetId = targetId;
             _presetSummary = targetSummary;
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         private void ReportForm_Load(object sender, EventArgs e)

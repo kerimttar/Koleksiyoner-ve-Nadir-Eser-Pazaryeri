@@ -17,6 +17,7 @@ namespace RetroLab.Forms
         {
             _sellerId = sellerId;
             InitializeComponent();
+            Theme.Apply(this);
 
             this.Load += StoreProfileForm_Load;
             lblStoreTitle.Cursor = Cursors.Hand;
@@ -151,13 +152,13 @@ namespace RetroLab.Forms
             if (_isFollowing)
             {
                 btnFollowToggle.Text = "✓ Takip Ediliyor";
-                btnFollowToggle.BackColor = Color.FromArgb(46, 125, 50);
+                btnFollowToggle.BackColor = Theme.Basari;
                 btnFollowToggle.ForeColor = Color.White;
             }
             else
             {
                 btnFollowToggle.Text = "+ Mağazayı Takip Et";
-                btnFollowToggle.BackColor = Color.FromArgb(21, 101, 192);
+                btnFollowToggle.BackColor = Theme.Bilgi;
                 btnFollowToggle.ForeColor = Color.White;
             }
         }

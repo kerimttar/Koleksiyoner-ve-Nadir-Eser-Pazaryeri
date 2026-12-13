@@ -17,6 +17,7 @@ namespace RetroLab.Forms
         public HomeForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             chkOnlyAuctions.CheckedChanged += (s, e) => { if (_isLoaded) LoadProducts(); };
             chkOnlyFavorites.CheckedChanged += chkOnlyFavorites_CheckedChanged;
             txtSearch.TextChanged += (s, e) => { if (_isLoaded) LoadProducts(); };
@@ -92,7 +93,7 @@ namespace RetroLab.Forms
                 int unread = NotificationService.GetUnreadCount(CurrentUser.UserId);
                 btnNotifications.Text = $"Bildirimler ({unread})";
                 btnNotifications.ForeColor = unread > 0
-                    ? Color.FromArgb(255, 211, 105)
+                    ? Theme.UyariAcik
                     : Color.White;
             }
             catch

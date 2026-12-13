@@ -34,6 +34,8 @@
             this.txtRegEmail = new System.Windows.Forms.TextBox();
             this.label5 = new System.Windows.Forms.Label();
             this.txtRegPass = new System.Windows.Forms.TextBox();
+            this.label6 = new System.Windows.Forms.Label();
+            this.txtRegPass2 = new System.Windows.Forms.TextBox();
             this.chkKvkk = new System.Windows.Forms.CheckBox();
             this.btnRegister = new System.Windows.Forms.Button();
             this.pnlHeader.SuspendLayout();
@@ -107,6 +109,8 @@
             // groupBox2 (Kayıt Ol)
             this.groupBox2.Controls.Add(this.chkKvkk);
             this.groupBox2.Controls.Add(this.btnRegister);
+            this.groupBox2.Controls.Add(this.txtRegPass2);
+            this.groupBox2.Controls.Add(this.label6);
             this.groupBox2.Controls.Add(this.txtRegPass);
             this.groupBox2.Controls.Add(this.txtRegEmail);
             this.groupBox2.Controls.Add(this.label5);
@@ -147,12 +151,22 @@
             this.txtRegPass.Size = new System.Drawing.Size(422, 22);
             this.txtRegPass.UseSystemPasswordChar = true;
 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(22, 218);
+            this.label6.Name = "label6";
+            this.label6.Text = "Şifre (Tekrar):";
+
+            this.txtRegPass2.Location = new System.Drawing.Point(22, 240);
+            this.txtRegPass2.Name = "txtRegPass2";
+            this.txtRegPass2.Size = new System.Drawing.Size(422, 22);
+            this.txtRegPass2.UseSystemPasswordChar = true;
+
             this.chkKvkk.AutoSize = true;
-            this.chkKvkk.Location = new System.Drawing.Point(22, 222);
+            this.chkKvkk.Location = new System.Drawing.Point(22, 282);
             this.chkKvkk.Name = "chkKvkk";
             this.chkKvkk.Text = "Kullanım koşullarını ve KVKK aydınlatma metnini okudum, onaylıyorum.";
 
-            this.btnRegister.Location = new System.Drawing.Point(22, 262);
+            this.btnRegister.Location = new System.Drawing.Point(22, 320);
             this.btnRegister.Name = "btnRegister";
             this.btnRegister.Size = new System.Drawing.Size(422, 48);
             this.btnRegister.Text = "Hesap Oluştur";
@@ -194,6 +208,8 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnRegister;
         private System.Windows.Forms.TextBox txtRegPass;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.TextBox txtRegPass2;
         private System.Windows.Forms.TextBox txtRegEmail;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Label label4;

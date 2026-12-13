@@ -27,7 +27,7 @@ namespace RetroLab.Forms
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.BackColor = Color.FromArgb(248, 243, 232); // Antik parşömen rengi
+            this.BackColor = Theme.Krem; // Antik parşömen rengi
             this.DoubleBuffered = true;
 
             Button btnClose = new Button
@@ -35,7 +35,7 @@ namespace RetroLab.Forms
                 Text = "Belgeyi Kapat",
                 Size = new Size(130, 34),
                 Location = new Point((this.ClientSize.Width - 130) / 2, 372),
-                BackColor = Color.FromArgb(62, 39, 35),
+                BackColor = Theme.Bakir,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
@@ -52,8 +52,8 @@ namespace RetroLab.Forms
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            Color gold = Color.FromArgb(184, 134, 11);
-            Color darkBrown = Color.FromArgb(62, 39, 35);
+            Color gold = Theme.Altin;
+            Color darkBrown = Theme.Bakir;
 
             // Çift katlı antik sertifika çerçevesi
             using (Pen outerPen = new Pen(darkBrown, 3))
@@ -85,7 +85,7 @@ namespace RetroLab.Forms
             using (Font fLabel = new Font("Segoe UI", 10, FontStyle.Bold))
             using (Font fVal = new Font("Segoe UI", 10.5f, FontStyle.Regular))
             using (Font fCode = new Font("Consolas", 13, FontStyle.Bold))
-            using (Brush bText = new SolidBrush(Color.FromArgb(45, 35, 30)))
+            using (Brush bText = new SolidBrush(Theme.Murekkep))
             using (Brush bGold = new SolidBrush(gold))
             {
                 int leftX = 65;
@@ -118,7 +118,7 @@ namespace RetroLab.Forms
 
             // Alt Onay Mührü & Açıklama
             using (Font fNote = new Font("Segoe UI", 8.5f, FontStyle.Italic))
-            using (Brush bGray = new SolidBrush(Color.FromArgb(100, 90, 80)))
+            using (Brush bGray = new SolidBrush(Theme.Kursun))
             {
                 g.DrawString(
                     "Bu eser RetroLab Nadir Eser Küratör Kurulu tarafından incelenmiş ve orijinalliği onaylanmıştır.",

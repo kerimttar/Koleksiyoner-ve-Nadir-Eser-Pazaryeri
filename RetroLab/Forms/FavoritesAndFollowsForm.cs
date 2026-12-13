@@ -11,6 +11,7 @@ namespace RetroLab.Forms
         public FavoritesAndFollowsForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         private void FavoritesAndFollowsForm_Load(object sender, EventArgs e)

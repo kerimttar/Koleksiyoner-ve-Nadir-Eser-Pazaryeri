@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Drawing;
+using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
@@ -12,7 +14,36 @@ namespace RetroLab.Forms
         public LoginForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StyleLoginScreen();
             btnGuestBrowse.Click += btnGuestBrowse_Click;
+        }
+
+        // Rapor Bölüm 3: bakır başlık şeridi, krem zemin, Enter ile giriş, doğru Tab sırası
+        private void StyleLoginScreen()
+        {
+            pnlHeader.BackColor = Theme.Bakir;
+            lblBrand.ForeColor = Color.White;
+            lblBrand.Font = new Font("Georgia", 18f, FontStyle.Bold);
+            lblSubBrand.ForeColor = Theme.Krem;
+
+            groupBox1.Text = "Üye Girişi";
+            groupBox2.Text = "Yeni Koleksiyoner Kaydı";
+
+            this.AcceptButton = btnLogin;
+
+            groupBox1.TabIndex = 0;
+            groupBox2.TabIndex = 1;
+            txtLoginEmail.TabIndex = 0;
+            txtLoginPass.TabIndex = 1;
+            btnLogin.TabIndex = 2;
+            btnGuestBrowse.TabIndex = 3;
+            txtRegName.TabIndex = 0;
+            txtRegEmail.TabIndex = 1;
+            txtRegPass.TabIndex = 2;
+            txtRegPass2.TabIndex = 3;
+            chkKvkk.TabIndex = 4;
+            btnRegister.TabIndex = 5;
         }
 
         // RAPOR BÖLÜM 10: Şifrelerin özetlenerek (SHA-256) saklanması
@@ -62,7 +93,7 @@ namespace RetroLab.Forms
             {
                 using (var conn = DbHelper.GetConnection())
                 {
-                    string query = "SELECT user_id, full_name, email, role, seller_status, password_hash, COALESCE(is_deleted, FALSE) FROM users WHERE LOWER(email) = LOWER(@email)";
+                    string query = "SELECT user_id, full_name, email, role, seller_status, password_hash, COALESCE(is_deleted, FALSE), COALESCE(is_banned, FALSE), COALESCE(is_suspended, FALSE) FROM users WHERE LOWER(email) = LOWER(@email)";
                     int userId = 0;
                     string fullName = "";
                     string userEmail = "";
@@ -70,6 +101,8 @@ namespace RetroLab.Forms
                     string sellerStatus = "None";
                     string storedHash = "";
                     bool isDeleted = false;
+                    bool isBanned = false;
+                    bool isSuspended = false;
                     bool authenticated = false;
                     bool needsMigration = false;
 
@@ -88,6 +121,8 @@ namespace RetroLab.Forms
                                 sellerStatus = reader.IsDBNull(4) ? "None" : reader.GetString(4);
                                 storedHash = reader.IsDBNull(5) ? "" : reader.GetString(5);
                                 isDeleted = !reader.IsDBNull(6) && reader.GetBoolean(6);
+                                isBanned = !reader.IsDBNull(7) && reader.GetBoolean(7);
+                                isSuspended = !reader.IsDBNull(8) && reader.GetBoolean(8);
 
                                 if (string.Equals(storedHash, hashedPass, StringComparison.OrdinalIgnoreCase))
                                 {
@@ -111,6 +146,12 @@ namespace RetroLab.Forms
                     if (isDeleted)
                     {
                         MessageBox.Show("Bu hesap kapatılmış/silinmiştir. Sisteme giriş yapılamaz.", "Hesap Kapalı", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                        return;
+                    }
+
+                    if (isBanned || isSuspended)
+                    {
+                        MessageBox.Show("Hesabınız yönetici tarafından askıya alınmıştır. Sisteme giriş yapamazsınız.", "Erişim Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Stop);
                         return;
                     }
 
@@ -161,6 +202,19 @@ namespace RetroLab.Forms
             }
         }
 
+        private static bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new MailAddress(email);
+                return addr.Address == email && email.Substring(email.IndexOf('@')).Contains(".");
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+        }
+
         // KAYIT OL BUTONU (RAPOR EKRAN 1 & BÖLÜM 10: KVKK Onayı Zorunlu)
         private void btnRegister_Click(object sender, EventArgs e)
         {
@@ -174,9 +228,21 @@ namespace RetroLab.Forms
                 return;
             }
 
-            if (!email.Contains("@") || !email.Contains("."))
+            if (!IsValidEmail(email))
             {
                 MessageBox.Show("Lütfen geçerli bir e-posta adresi girin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (pass.Length < 6)
+            {
+                MessageBox.Show("Şifre en az 6 karakter olmalıdır!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (pass != txtRegPass2.Text.Trim())
+            {
+                MessageBox.Show("Şifreler birbiriyle eşleşmiyor!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -206,6 +272,7 @@ namespace RetroLab.Forms
                 txtRegName.Clear();
                 txtRegEmail.Clear();
                 txtRegPass.Clear();
+                txtRegPass2.Clear();
                 chkKvkk.Checked = false;
             }
             catch (PostgresException pgEx) when (pgEx.SqlState == "23505")

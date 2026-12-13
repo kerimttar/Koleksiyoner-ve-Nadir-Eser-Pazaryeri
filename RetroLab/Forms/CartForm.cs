@@ -12,6 +12,7 @@ namespace RetroLab.Forms
         public CartForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         private void CartForm_Load(object sender, EventArgs e)

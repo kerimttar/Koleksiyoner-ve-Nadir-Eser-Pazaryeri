@@ -12,6 +12,7 @@ namespace RetroLab.Forms
         public MyActivityForm()
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.Load += MyActivityForm_Load;
             btnRefresh.Click += btnRefresh_Click;
             btnGoToProduct.Click += btnGoToProduct_Click;
