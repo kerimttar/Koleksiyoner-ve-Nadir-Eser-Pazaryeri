@@ -40,67 +40,86 @@
             this.tabProfile.SuspendLayout();
             this.tabStoreApp.SuspendLayout();
             this.SuspendLayout();
-
+            // 
             // tabControl1
+            // 
             this.tabControl1.Controls.Add(this.tabProfile);
             this.tabControl1.Controls.Add(this.tabStoreApp);
             this.tabControl1.Location = new System.Drawing.Point(12, 12);
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
             this.tabControl1.Size = new System.Drawing.Size(640, 415);
-
+            this.tabControl1.TabIndex = 0;
+            // 
             // tabProfile
+            // 
             this.tabProfile.Controls.Add(this.btnDeleteAccount);
             this.tabProfile.Controls.Add(this.btnUpdateIban);
             this.tabProfile.Controls.Add(this.txtIban);
             this.tabProfile.Controls.Add(this.lblIbanStatus);
             this.tabProfile.Controls.Add(this.lblIbanTitle);
             this.tabProfile.Controls.Add(this.lblUserInfo);
-            this.tabProfile.Location = new System.Drawing.Point(4, 24);
+            this.tabProfile.Location = new System.Drawing.Point(4, 25);
             this.tabProfile.Name = "tabProfile";
-            this.tabProfile.Size = new System.Drawing.Size(632, 387);
+            this.tabProfile.Size = new System.Drawing.Size(632, 386);
+            this.tabProfile.TabIndex = 0;
             this.tabProfile.Text = "Profil, IBAN & Hesap Ayarları";
             this.tabProfile.UseVisualStyleBackColor = true;
-
-            // lblUserInfo
-            this.lblUserInfo.Location = new System.Drawing.Point(20, 20);
-            this.lblUserInfo.Name = "lblUserInfo";
-            this.lblUserInfo.Size = new System.Drawing.Size(580, 45);
-            this.lblUserInfo.Text = "Kullanıcı Bilgileri";
-
-            // lblIbanTitle
-            this.lblIbanTitle.AutoSize = true;
-            this.lblIbanTitle.Location = new System.Drawing.Point(20, 85);
-            this.lblIbanTitle.Name = "lblIbanTitle";
-            this.lblIbanTitle.Text = "Satıcı Hak Ediş IBAN Bilgisi (Değişiklikte yeniden onay gerekir):";
-
-            // lblIbanStatus
-            this.lblIbanStatus.AutoSize = true;
-            this.lblIbanStatus.Location = new System.Drawing.Point(20, 112);
-            this.lblIbanStatus.Name = "lblIbanStatus";
-            this.lblIbanStatus.Text = "IBAN Durumu: -";
-
+            // 
+            // btnDeleteAccount
+            // 
+            this.btnDeleteAccount.Location = new System.Drawing.Point(20, 315);
+            this.btnDeleteAccount.Name = "btnDeleteAccount";
+            this.btnDeleteAccount.Size = new System.Drawing.Size(220, 34);
+            this.btnDeleteAccount.TabIndex = 0;
+            this.btnDeleteAccount.Text = "Hesabımı Kalıcı Olarak Sil";
+            this.btnDeleteAccount.UseVisualStyleBackColor = true;
+            // 
+            // btnUpdateIban
+            // 
+            this.btnUpdateIban.Location = new System.Drawing.Point(395, 138);
+            this.btnUpdateIban.Name = "btnUpdateIban";
+            this.btnUpdateIban.Size = new System.Drawing.Size(180, 27);
+            this.btnUpdateIban.TabIndex = 1;
+            this.btnUpdateIban.Text = "IBAN Güncelle / Onaya Gönder";
+            this.btnUpdateIban.UseVisualStyleBackColor = true;
+            // 
             // txtIban
+            // 
             this.txtIban.Location = new System.Drawing.Point(20, 140);
             this.txtIban.MaxLength = 32;
             this.txtIban.Name = "txtIban";
             this.txtIban.Size = new System.Drawing.Size(360, 22);
-
-            // btnUpdateIban
-            this.btnUpdateIban.Location = new System.Drawing.Point(395, 138);
-            this.btnUpdateIban.Name = "btnUpdateIban";
-            this.btnUpdateIban.Size = new System.Drawing.Size(180, 27);
-            this.btnUpdateIban.Text = "IBAN Güncelle / Onaya Gönder";
-            this.btnUpdateIban.UseVisualStyleBackColor = true;
-
-            // btnDeleteAccount
-            this.btnDeleteAccount.Location = new System.Drawing.Point(20, 315);
-            this.btnDeleteAccount.Name = "btnDeleteAccount";
-            this.btnDeleteAccount.Size = new System.Drawing.Size(220, 34);
-            this.btnDeleteAccount.Text = "Hesabımı Kalıcı Olarak Sil";
-            this.btnDeleteAccount.UseVisualStyleBackColor = true;
-
+            this.txtIban.TabIndex = 2;
+            // 
+            // lblIbanStatus
+            // 
+            this.lblIbanStatus.AutoSize = true;
+            this.lblIbanStatus.Location = new System.Drawing.Point(20, 112);
+            this.lblIbanStatus.Name = "lblIbanStatus";
+            this.lblIbanStatus.Size = new System.Drawing.Size(97, 16);
+            this.lblIbanStatus.TabIndex = 3;
+            this.lblIbanStatus.Text = "IBAN Durumu: -";
+            // 
+            // lblIbanTitle
+            // 
+            this.lblIbanTitle.AutoSize = true;
+            this.lblIbanTitle.Location = new System.Drawing.Point(20, 85);
+            this.lblIbanTitle.Name = "lblIbanTitle";
+            this.lblIbanTitle.Size = new System.Drawing.Size(384, 16);
+            this.lblIbanTitle.TabIndex = 4;
+            this.lblIbanTitle.Text = "Satıcı Hak Ediş IBAN Bilgisi (Değişiklikte yeniden onay gerekir):";
+            // 
+            // lblUserInfo
+            // 
+            this.lblUserInfo.Location = new System.Drawing.Point(20, 20);
+            this.lblUserInfo.Name = "lblUserInfo";
+            this.lblUserInfo.Size = new System.Drawing.Size(580, 45);
+            this.lblUserInfo.TabIndex = 5;
+            this.lblUserInfo.Text = "Kullanıcı Bilgileri";
+            // 
             // tabStoreApp
+            // 
             this.tabStoreApp.Controls.Add(this.btnSubmitApplication);
             this.tabStoreApp.Controls.Add(this.txtAppDesc);
             this.tabStoreApp.Controls.Add(this.lblAppDesc);
@@ -111,68 +130,98 @@
             this.tabStoreApp.Controls.Add(this.txtStoreName);
             this.tabStoreApp.Controls.Add(this.lblStoreName);
             this.tabStoreApp.Controls.Add(this.lblAppBanner);
-            this.tabStoreApp.Location = new System.Drawing.Point(4, 24);
+            this.tabStoreApp.Location = new System.Drawing.Point(4, 25);
             this.tabStoreApp.Name = "tabStoreApp";
-            this.tabStoreApp.Size = new System.Drawing.Size(632, 387);
+            this.tabStoreApp.Size = new System.Drawing.Size(632, 386);
+            this.tabStoreApp.TabIndex = 1;
             this.tabStoreApp.Text = "Mağaza (Satıcı) Başvurusu";
             this.tabStoreApp.UseVisualStyleBackColor = true;
-
+            // 
+            // btnSubmitApplication
+            // 
+            this.btnSubmitApplication.Location = new System.Drawing.Point(385, 305);
+            this.btnSubmitApplication.Name = "btnSubmitApplication";
+            this.btnSubmitApplication.Size = new System.Drawing.Size(220, 34);
+            this.btnSubmitApplication.TabIndex = 0;
+            this.btnSubmitApplication.Text = "Mağaza Başvurusunu Gönder";
+            this.btnSubmitApplication.UseVisualStyleBackColor = true;
+            // 
+            // txtAppDesc
+            // 
+            this.txtAppDesc.Location = new System.Drawing.Point(230, 203);
+            this.txtAppDesc.Multiline = true;
+            this.txtAppDesc.Name = "txtAppDesc";
+            this.txtAppDesc.Size = new System.Drawing.Size(375, 85);
+            this.txtAppDesc.TabIndex = 1;
+            // 
+            // lblAppDesc
+            // 
+            this.lblAppDesc.AutoSize = true;
+            this.lblAppDesc.Location = new System.Drawing.Point(20, 206);
+            this.lblAppDesc.Name = "lblAppDesc";
+            this.lblAppDesc.Size = new System.Drawing.Size(204, 16);
+            this.lblAppDesc.TabIndex = 2;
+            this.lblAppDesc.Text = "Koleksiyon / Mağaza Açıklaması:";
+            // 
+            // txtAppIban
+            // 
+            this.txtAppIban.Location = new System.Drawing.Point(175, 166);
+            this.txtAppIban.Name = "txtAppIban";
+            this.txtAppIban.Size = new System.Drawing.Size(430, 22);
+            this.txtAppIban.TabIndex = 3;
+            // 
+            // lblAppIban
+            // 
+            this.lblAppIban.AutoSize = true;
+            this.lblAppIban.Location = new System.Drawing.Point(20, 169);
+            this.lblAppIban.Name = "lblAppIban";
+            this.lblAppIban.Size = new System.Drawing.Size(128, 16);
+            this.lblAppIban.TabIndex = 4;
+            this.lblAppIban.Text = "Ödeme IBAN (TR...):";
+            // 
+            // txtTaxNo
+            // 
+            this.txtTaxNo.Location = new System.Drawing.Point(175, 129);
+            this.txtTaxNo.Name = "txtTaxNo";
+            this.txtTaxNo.Size = new System.Drawing.Size(430, 22);
+            this.txtTaxNo.TabIndex = 5;
+            // 
+            // lblTaxNo
+            // 
+            this.lblTaxNo.AutoSize = true;
+            this.lblTaxNo.Location = new System.Drawing.Point(20, 132);
+            this.lblTaxNo.Name = "lblTaxNo";
+            this.lblTaxNo.Size = new System.Drawing.Size(129, 16);
+            this.lblTaxNo.TabIndex = 6;
+            this.lblTaxNo.Text = "TC Kimlik / Vergi No:";
+            // 
+            // txtStoreName
+            // 
+            this.txtStoreName.Location = new System.Drawing.Point(175, 92);
+            this.txtStoreName.Name = "txtStoreName";
+            this.txtStoreName.Size = new System.Drawing.Size(430, 22);
+            this.txtStoreName.TabIndex = 7;
+            // 
+            // lblStoreName
+            // 
+            this.lblStoreName.AutoSize = true;
+            this.lblStoreName.Location = new System.Drawing.Point(20, 95);
+            this.lblStoreName.Name = "lblStoreName";
+            this.lblStoreName.Size = new System.Drawing.Size(82, 16);
+            this.lblStoreName.TabIndex = 8;
+            this.lblStoreName.Text = "Mağaza Adı:";
+            // 
             // lblAppBanner
+            // 
             this.lblAppBanner.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lblAppBanner.Location = new System.Drawing.Point(20, 15);
             this.lblAppBanner.Name = "lblAppBanner";
             this.lblAppBanner.Size = new System.Drawing.Size(585, 65);
+            this.lblAppBanner.TabIndex = 9;
             this.lblAppBanner.Text = "Başvuru durumu kontrol ediliyor...";
-
-            // lblStoreName & txtStoreName
-            this.lblStoreName.AutoSize = true;
-            this.lblStoreName.Location = new System.Drawing.Point(20, 95);
-            this.lblStoreName.Name = "lblStoreName";
-            this.lblStoreName.Text = "Mağaza Adı:";
-
-            this.txtStoreName.Location = new System.Drawing.Point(175, 92);
-            this.txtStoreName.Name = "txtStoreName";
-            this.txtStoreName.Size = new System.Drawing.Size(430, 22);
-
-            // lblTaxNo & txtTaxNo
-            this.lblTaxNo.AutoSize = true;
-            this.lblTaxNo.Location = new System.Drawing.Point(20, 132);
-            this.lblTaxNo.Name = "lblTaxNo";
-            this.lblTaxNo.Text = "TC Kimlik / Vergi No:";
-
-            this.txtTaxNo.Location = new System.Drawing.Point(175, 129);
-            this.txtTaxNo.Name = "txtTaxNo";
-            this.txtTaxNo.Size = new System.Drawing.Size(430, 22);
-
-            // lblAppIban & txtAppIban
-            this.lblAppIban.AutoSize = true;
-            this.lblAppIban.Location = new System.Drawing.Point(20, 169);
-            this.lblAppIban.Name = "lblAppIban";
-            this.lblAppIban.Text = "Ödeme IBAN (TR...):";
-
-            this.txtAppIban.Location = new System.Drawing.Point(175, 166);
-            this.txtAppIban.Name = "txtAppIban";
-            this.txtAppIban.Size = new System.Drawing.Size(430, 22);
-
-            // lblAppDesc & txtAppDesc
-            this.lblAppDesc.AutoSize = true;
-            this.lblAppDesc.Location = new System.Drawing.Point(20, 206);
-            this.lblAppDesc.Name = "lblAppDesc";
-            this.lblAppDesc.Text = "Koleksiyon / Mağaza Açıklaması:";
-
-            this.txtAppDesc.Location = new System.Drawing.Point(175, 203);
-            this.txtAppDesc.Multiline = true;
-            this.txtAppDesc.Name = "txtAppDesc";
-            this.txtAppDesc.Size = new System.Drawing.Size(430, 85);
-
-            // btnSubmitApplication
-            this.btnSubmitApplication.Location = new System.Drawing.Point(385, 305);
-            this.btnSubmitApplication.Name = "btnSubmitApplication";
-            this.btnSubmitApplication.Size = new System.Drawing.Size(220, 34);
-            this.btnSubmitApplication.Text = "Mağaza Başvurusunu Gönder";
-            this.btnSubmitApplication.UseVisualStyleBackColor = true;
-
+            // 
             // ProfileAndStoreForm
+            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(664, 440);
@@ -186,6 +235,7 @@
             this.tabStoreApp.ResumeLayout(false);
             this.tabStoreApp.PerformLayout();
             this.ResumeLayout(false);
+
         }
 
         #endregion

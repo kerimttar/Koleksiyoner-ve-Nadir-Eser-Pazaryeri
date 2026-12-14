@@ -102,7 +102,7 @@
             this.btnMyActivity.Name = "btnMyActivity";
             this.btnMyActivity.Size = new System.Drawing.Size(152, 40);
             this.btnMyActivity.TabIndex = 3;
-            this.btnMyActivity.Text = "Siparişlerim & Tekliflerim";
+            this.btnMyActivity.Text = "Siparişlerim ve Tekliflerim";
             this.btnMyActivity.UseVisualStyleBackColor = true;
             this.btnMyActivity.Click += new System.EventHandler(this.btnMyActivity_Click);
             // 
@@ -112,7 +112,7 @@
             this.btnMessages.Name = "btnMessages";
             this.btnMessages.Size = new System.Drawing.Size(117, 40);
             this.btnMessages.TabIndex = 2;
-            this.btnMessages.Text = "Mesajlar & İade";
+            this.btnMessages.Text = "Mesajlar ve İade";
             this.btnMessages.UseVisualStyleBackColor = true;
             // 
             // btnNotifications

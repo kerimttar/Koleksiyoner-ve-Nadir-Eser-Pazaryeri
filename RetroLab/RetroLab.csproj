@@ -202,6 +202,9 @@
     <EmbeddedResource Include="Forms\CartForm.resx">
       <DependentUpon>CartForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FavoritesAndFollowsForm.resx">
+      <DependentUpon>FavoritesAndFollowsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\HomeForm.resx">
       <DependentUpon>HomeForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -213,6 +216,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\ProductDetailForm.resx">
       <DependentUpon>ProductDetailForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ProfileAndStoreForm.resx">
+      <DependentUpon>ProfileAndStoreForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ReportForm.resx">
+      <DependentUpon>ReportForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\SellerDashboardForm.resx">
       <DependentUpon>SellerDashboardForm.cs</DependentUpon>
