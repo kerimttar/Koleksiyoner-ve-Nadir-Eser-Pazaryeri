@@ -55,7 +55,7 @@
             this.pbProductImage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pbProductImage.Location = new System.Drawing.Point(18, 18);
             this.pbProductImage.Name = "pbProductImage";
-            this.pbProductImage.Size = new System.Drawing.Size(270, 270);
+            this.pbProductImage.Size = new System.Drawing.Size(270, 300);
             this.pbProductImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbProductImage.TabIndex = 0;
             this.pbProductImage.TabStop = false;
@@ -75,12 +75,12 @@
             this.pnlInfoCard.Controls.Add(this.lblTitle);
             this.pnlInfoCard.Location = new System.Drawing.Point(304, 18);
             this.pnlInfoCard.Name = "pnlInfoCard";
-            this.pnlInfoCard.Size = new System.Drawing.Size(635, 270);
+            this.pnlInfoCard.Size = new System.Drawing.Size(635, 300);
             this.pnlInfoCard.TabIndex = 1;
             // 
             // btnViewCertificate
             // 
-            this.btnViewCertificate.Location = new System.Drawing.Point(455, 215);
+            this.btnViewCertificate.Location = new System.Drawing.Point(455, 248);
             this.btnViewCertificate.Name = "btnViewCertificate";
             this.btnViewCertificate.Size = new System.Drawing.Size(163, 38);
             this.btnViewCertificate.TabIndex = 9;
@@ -89,7 +89,7 @@
             // 
             // btnAskSeller
             // 
-            this.btnAskSeller.Location = new System.Drawing.Point(168, 215);
+            this.btnAskSeller.Location = new System.Drawing.Point(168, 248);
             this.btnAskSeller.Name = "btnAskSeller";
             this.btnAskSeller.Size = new System.Drawing.Size(281, 38);
             this.btnAskSeller.TabIndex = 8;
@@ -98,7 +98,7 @@
             // 
             // btnFavorite
             // 
-            this.btnFavorite.Location = new System.Drawing.Point(16, 215);
+            this.btnFavorite.Location = new System.Drawing.Point(16, 248);
             this.btnFavorite.Name = "btnFavorite";
             this.btnFavorite.Size = new System.Drawing.Size(145, 38);
             this.btnFavorite.TabIndex = 7;
@@ -107,65 +107,65 @@
             // 
             // txtDescription
             // 
-            this.txtDescription.Location = new System.Drawing.Point(382, 3);
+            this.txtDescription.Location = new System.Drawing.Point(382, 8);
             this.txtDescription.Multiline = true;
             this.txtDescription.Name = "txtDescription";
             this.txtDescription.ReadOnly = true;
             this.txtDescription.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtDescription.Size = new System.Drawing.Size(248, 160);
+            this.txtDescription.Size = new System.Drawing.Size(248, 228);
             this.txtDescription.TabIndex = 6;
             // 
             // lblRareStatus
             // 
-            this.lblRareStatus.AutoSize = true;
-            this.lblRareStatus.Location = new System.Drawing.Point(16, 148);
+            this.lblRareStatus.AutoSize = false;
+            this.lblRareStatus.Location = new System.Drawing.Point(16, 196);
             this.lblRareStatus.Name = "lblRareStatus";
-            this.lblRareStatus.Size = new System.Drawing.Size(104, 16);
+            this.lblRareStatus.Size = new System.Drawing.Size(360, 40);
             this.lblRareStatus.TabIndex = 5;
             this.lblRareStatus.Text = "Sertifika Durumu";
             // 
             // lblStock
             // 
-            this.lblStock.AutoSize = true;
-            this.lblStock.Location = new System.Drawing.Point(16, 123);
+            this.lblStock.AutoSize = false;
+            this.lblStock.Location = new System.Drawing.Point(16, 170);
             this.lblStock.Name = "lblStock";
-            this.lblStock.Size = new System.Drawing.Size(34, 16);
+            this.lblStock.Size = new System.Drawing.Size(360, 22);
             this.lblStock.TabIndex = 4;
             this.lblStock.Text = "Stok";
             // 
             // lblPrice
             // 
-            this.lblPrice.AutoSize = true;
-            this.lblPrice.Location = new System.Drawing.Point(16, 94);
+            this.lblPrice.AutoSize = false;
+            this.lblPrice.Location = new System.Drawing.Point(16, 126);
             this.lblPrice.Name = "lblPrice";
-            this.lblPrice.Size = new System.Drawing.Size(36, 16);
+            this.lblPrice.Size = new System.Drawing.Size(360, 40);
             this.lblPrice.TabIndex = 3;
             this.lblPrice.Text = "Fiyat";
             // 
             // lblSeller
             // 
-            this.lblSeller.AutoSize = true;
-            this.lblSeller.Location = new System.Drawing.Point(16, 68);
+            this.lblSeller.AutoSize = false;
+            this.lblSeller.Location = new System.Drawing.Point(16, 82);
             this.lblSeller.Name = "lblSeller";
-            this.lblSeller.Size = new System.Drawing.Size(40, 16);
+            this.lblSeller.Size = new System.Drawing.Size(360, 40);
             this.lblSeller.TabIndex = 2;
             this.lblSeller.Text = "Satıcı";
             // 
             // lblCategory
             // 
-            this.lblCategory.AutoSize = true;
-            this.lblCategory.Location = new System.Drawing.Point(16, 44);
+            this.lblCategory.AutoSize = false;
+            this.lblCategory.Location = new System.Drawing.Point(16, 56);
             this.lblCategory.Name = "lblCategory";
-            this.lblCategory.Size = new System.Drawing.Size(57, 16);
+            this.lblCategory.Size = new System.Drawing.Size(360, 22);
             this.lblCategory.TabIndex = 1;
             this.lblCategory.Text = "Kategori";
             // 
             // lblTitle
             // 
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Location = new System.Drawing.Point(14, 12);
+            this.lblTitle.AutoSize = false;
+            this.lblTitle.Location = new System.Drawing.Point(16, 8);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(79, 16);
+            this.lblTitle.Size = new System.Drawing.Size(360, 44);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Ürün Başlığı";
             // 
@@ -173,9 +173,9 @@
             // 
             this.grpDirectBuy.Controls.Add(this.btnAddToCart);
             this.grpDirectBuy.Controls.Add(this.nudQuantity);
-            this.grpDirectBuy.Location = new System.Drawing.Point(18, 302);
+            this.grpDirectBuy.Location = new System.Drawing.Point(18, 332);
             this.grpDirectBuy.Name = "grpDirectBuy";
-            this.grpDirectBuy.Size = new System.Drawing.Size(270, 165);
+            this.grpDirectBuy.Size = new System.Drawing.Size(270, 205);
             this.grpDirectBuy.TabIndex = 2;
             this.grpDirectBuy.TabStop = false;
             this.grpDirectBuy.Text = "Hemen Satın Al";
@@ -211,9 +211,9 @@
             // 
             this.grpOffer.Controls.Add(this.btnSendOffer);
             this.grpOffer.Controls.Add(this.txtOfferPrice);
-            this.grpOffer.Location = new System.Drawing.Point(304, 302);
+            this.grpOffer.Location = new System.Drawing.Point(304, 332);
             this.grpOffer.Name = "grpOffer";
-            this.grpOffer.Size = new System.Drawing.Size(255, 165);
+            this.grpOffer.Size = new System.Drawing.Size(255, 205);
             this.grpOffer.TabIndex = 3;
             this.grpOffer.TabStop = false;
             this.grpOffer.Text = "Pazarlık Teklifi Ver (Max 3 Tur)";
@@ -241,18 +241,18 @@
             this.grpAuction.Controls.Add(this.txtBidAmount);
             this.grpAuction.Controls.Add(this.lblRemainingTime);
             this.grpAuction.Controls.Add(this.lblAuctionInfo);
-            this.grpAuction.Location = new System.Drawing.Point(575, 302);
+            this.grpAuction.Location = new System.Drawing.Point(575, 332);
             this.grpAuction.Name = "grpAuction";
-            this.grpAuction.Size = new System.Drawing.Size(364, 165);
+            this.grpAuction.Size = new System.Drawing.Size(364, 205);
             this.grpAuction.TabIndex = 4;
             this.grpAuction.TabStop = false;
             this.grpAuction.Text = "Canlı Müzayede";
             // 
             // btnPlaceBid
             // 
-            this.btnPlaceBid.Location = new System.Drawing.Point(14, 114);
+            this.btnPlaceBid.Location = new System.Drawing.Point(14, 146);
             this.btnPlaceBid.Name = "btnPlaceBid";
-            this.btnPlaceBid.Size = new System.Drawing.Size(238, 38);
+            this.btnPlaceBid.Size = new System.Drawing.Size(336, 44);
             this.btnPlaceBid.TabIndex = 3;
             this.btnPlaceBid.Text = "Pey / Oto-Teklif Ver";
             this.btnPlaceBid.UseVisualStyleBackColor = true;
@@ -260,26 +260,26 @@
             // 
             // txtBidAmount
             // 
-            this.txtBidAmount.Location = new System.Drawing.Point(14, 82);
+            this.txtBidAmount.Location = new System.Drawing.Point(14, 116);
             this.txtBidAmount.Name = "txtBidAmount";
-            this.txtBidAmount.Size = new System.Drawing.Size(238, 22);
+            this.txtBidAmount.Size = new System.Drawing.Size(336, 22);
             this.txtBidAmount.TabIndex = 2;
             // 
             // lblRemainingTime
             // 
-            this.lblRemainingTime.AutoSize = true;
-            this.lblRemainingTime.Location = new System.Drawing.Point(14, 54);
+            this.lblRemainingTime.AutoSize = false;
+            this.lblRemainingTime.Location = new System.Drawing.Point(14, 68);
             this.lblRemainingTime.Name = "lblRemainingTime";
-            this.lblRemainingTime.Size = new System.Drawing.Size(126, 16);
+            this.lblRemainingTime.Size = new System.Drawing.Size(336, 40);
             this.lblRemainingTime.TabIndex = 1;
             this.lblRemainingTime.Text = "Kalan Süre: 00:00:00";
             // 
             // lblAuctionInfo
             // 
-            this.lblAuctionInfo.AutoSize = true;
-            this.lblAuctionInfo.Location = new System.Drawing.Point(14, 28);
+            this.lblAuctionInfo.AutoSize = false;
+            this.lblAuctionInfo.Location = new System.Drawing.Point(14, 24);
             this.lblAuctionInfo.Name = "lblAuctionInfo";
-            this.lblAuctionInfo.Size = new System.Drawing.Size(117, 16);
+            this.lblAuctionInfo.Size = new System.Drawing.Size(336, 40);
             this.lblAuctionInfo.TabIndex = 0;
             this.lblAuctionInfo.Text = "Güncel Teklif: 0 TL";
             // 
@@ -292,7 +292,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(951, 485);
+            this.ClientSize = new System.Drawing.Size(951, 555);
             this.Controls.Add(this.grpAuction);
             this.Controls.Add(this.grpOffer);
             this.Controls.Add(this.grpDirectBuy);
