@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS orders (
     total_price DECIMAL(10, 2) NULL,
     total_amount NUMERIC(10, 2) NULL,
     shipping_address TEXT NULL,
-    status VARCHAR(60) NOT NULL DEFAULT 'Escrow (Güvende)',
+    status VARCHAR(100) NOT NULL DEFAULT 'Escrow (Güvende)',
     order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     ship_deadline TIMESTAMP NULL,
@@ -207,7 +207,7 @@ ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS total_price DECIMAL(10, 2) NULL,
     ADD COLUMN IF NOT EXISTS total_amount NUMERIC(10, 2) NULL,
     ADD COLUMN IF NOT EXISTS shipping_address TEXT NULL,
-    ADD COLUMN IF NOT EXISTS status VARCHAR(60) NOT NULL DEFAULT 'Escrow (Güvende)',
+    ADD COLUMN IF NOT EXISTS status VARCHAR(100) NOT NULL DEFAULT 'Escrow (Güvende)',
     ADD COLUMN IF NOT EXISTS order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     ADD COLUMN IF NOT EXISTS ship_deadline TIMESTAMP NULL,
@@ -227,8 +227,11 @@ ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS seller_net_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS sale_channel VARCHAR(20) NOT NULL DEFAULT 'direct';
 
+-- Uzun Türkçe durum metinlerinde 22001 hatasını önler ve İngilizce kayıtları Türkçeye eşitler
+ALTER TABLE orders ALTER COLUMN status TYPE VARCHAR(100);
 ALTER TABLE orders ALTER COLUMN total_price DROP NOT NULL;
 
+UPDATE orders SET status = 'Tamamlandı' WHERE status = 'Completed';
 UPDATE orders SET total_amount = total_price WHERE total_amount IS NULL AND total_price IS NOT NULL;
 UPDATE orders SET total_price = total_amount WHERE total_price IS NULL AND total_amount IS NOT NULL;
 UPDATE orders SET tracking_number = tracking_no WHERE tracking_number IS NULL AND tracking_no IS NOT NULL;
@@ -255,7 +258,7 @@ CREATE TABLE IF NOT EXISTS offers (
     round_count INT NOT NULL DEFAULT 1,
     last_offered_by INT NULL REFERENCES users(user_id),
     last_actor VARCHAR(20) NOT NULL DEFAULT 'buyer',
-    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    status VARCHAR(30) NOT NULL DEFAULT 'pending',
     expires_at TIMESTAMP NULL,
     remaining_seconds INT NULL,
     reserved_until TIMESTAMP NULL,
@@ -270,7 +273,7 @@ ALTER TABLE offers
     ADD COLUMN IF NOT EXISTS round_count INT NOT NULL DEFAULT 1,
     ADD COLUMN IF NOT EXISTS last_offered_by INT NULL REFERENCES users(user_id),
     ADD COLUMN IF NOT EXISTS last_actor VARCHAR(20) NOT NULL DEFAULT 'buyer',
-    ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    ADD COLUMN IF NOT EXISTS status VARCHAR(30) NOT NULL DEFAULT 'pending',
     ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP NULL,
     ADD COLUMN IF NOT EXISTS remaining_seconds INT NULL,
     ADD COLUMN IF NOT EXISTS reserved_until TIMESTAMP NULL,
@@ -328,7 +331,7 @@ CREATE TABLE IF NOT EXISTS auction_deposits (
     user_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     deposit_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     amount DECIMAL(12, 2) NOT NULL DEFAULT 0,
-    status VARCHAR(20) NOT NULL DEFAULT 'Blocked', -- 'Blocked', 'Released', 'Applied'
+    status VARCHAR(30) NOT NULL DEFAULT 'Blocked', -- 'Blocked', 'Released', 'Applied'
     decision_status VARCHAR(30) NULL,
     decided_by_admin_id INT NULL REFERENCES users(user_id),
     decided_at TIMESTAMP NULL,
@@ -342,7 +345,7 @@ CREATE TABLE IF NOT EXISTS auction_deposits (
 ALTER TABLE auction_deposits
     ADD COLUMN IF NOT EXISTS deposit_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS amount DECIMAL(12, 2) NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'Blocked',
+    ADD COLUMN IF NOT EXISTS status VARCHAR(30) NOT NULL DEFAULT 'Blocked',
     ADD COLUMN IF NOT EXISTS decision_status VARCHAR(30) NULL,
     ADD COLUMN IF NOT EXISTS decided_by_admin_id INT NULL REFERENCES users(user_id),
     ADD COLUMN IF NOT EXISTS decided_at TIMESTAMP NULL,
@@ -395,9 +398,10 @@ CREATE TABLE IF NOT EXISTS disputes (
     seller_payout_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     clawback_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     proposed_decision TEXT NULL,
-    final_decision VARCHAR(60) NULL,
+    final_decision VARCHAR(100) NULL,
     resolution_type VARCHAR(50) NULL,
     admin_decision TEXT NULL,
+    admin_note TEXT NULL,
     decided_by INT NULL REFERENCES users(user_id),
     decided_by_admin_id INT NULL REFERENCES users(user_id),
     decided_at TIMESTAMP NULL,
@@ -406,7 +410,7 @@ CREATE TABLE IF NOT EXISTS disputes (
     executed_at TIMESTAMP NULL,
     resolved_by INT NULL REFERENCES users(user_id),
     resolved_at TIMESTAMP NULL,
-    status VARCHAR(40) NOT NULL DEFAULT 'OPEN',
+    status VARCHAR(100) NOT NULL DEFAULT 'OPEN',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -429,8 +433,9 @@ ALTER TABLE disputes
     ADD COLUMN IF NOT EXISTS seller_payout_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS clawback_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS proposed_decision TEXT NULL,
-    ADD COLUMN IF NOT EXISTS final_decision VARCHAR(60) NULL,
+    ADD COLUMN IF NOT EXISTS final_decision VARCHAR(100) NULL,
     ADD COLUMN IF NOT EXISTS resolution_type VARCHAR(50) NULL,
+    ADD COLUMN IF NOT EXISTS admin_note TEXT NULL,
     ADD COLUMN IF NOT EXISTS decided_by INT NULL REFERENCES users(user_id),
     ADD COLUMN IF NOT EXISTS decided_by_admin_id INT NULL REFERENCES users(user_id),
     ADD COLUMN IF NOT EXISTS decided_at TIMESTAMP NULL,
@@ -441,6 +446,8 @@ ALTER TABLE disputes
     ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMP NULL,
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
+ALTER TABLE disputes ALTER COLUMN status TYPE VARCHAR(100);
+
 -- 9. MAĞAZA BAŞVURULARI (SELLER_APPLICATIONS)
 CREATE TABLE IF NOT EXISTS seller_applications (
     application_id SERIAL PRIMARY KEY,
@@ -449,7 +456,7 @@ CREATE TABLE IF NOT EXISTS seller_applications (
     tax_or_id_no VARCHAR(50) NOT NULL,
     iban VARCHAR(34) NOT NULL,
     description TEXT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
     rejection_reason TEXT NULL,
     reviewed_by INT NULL REFERENCES users(user_id),
     reviewed_at TIMESTAMP NULL,
@@ -738,3 +745,124 @@ CROSS JOIN (
 WHERE NOT EXISTS (
     SELECT 1 FROM products p WHERE p.seller_id = u.user_id AND p.title = v.title
 );
+
+
+
+
+
+
+
+
+
+
+
+-- ============================================================================
+-- RETROLAB 8 TEST SENARYOSU DOĞRULAMA SORGULARI & BEKLENEN ÇIKTILAR
+-- ============================================================================
+
+-- [SENARYO 1] Mağaza Başvurusu & Satıcı Yetkilendirme Kontrolü
+SELECT u.user_id, u.full_name, u.email, u.seller_status, u.store_name, u.iban_status,
+       sa.application_id, sa.tax_or_id_no, sa.status AS basvuru_durumu
+FROM users u
+LEFT JOIN seller_applications sa ON u.user_id = sa.user_id
+WHERE u.seller_status != 'None' OR sa.application_id IS NOT NULL
+ORDER BY u.user_id;
+-- BEKLENEN ÇIKTI:
+-- Başvurusu onaylanan satıcılarda seller_status = 'Approved', store_name dolu
+-- ve seller_applications.status = 'APPROVED' görünmelidir.
+
+
+-- [SENARYO 2] Sabit Fiyatlı / Müzayede Ürün & Nadir Eser Sertifika Kontrolü
+SELECT p.product_id, p.title, p.sale_type, p.price, p.stock,
+       p.is_rare_request, p.rare_approved, p.certificate_code
+FROM products p
+ORDER BY p.product_id DESC;
+-- BEKLENEN ÇIKTI:
+-- Standart ürünlerde sale_type = 'direct', müzayedelerde 'auction' olmalı;
+-- nadir eser onayı verilen ürünlerde rare_approved = TRUE ve certificate_code dolu (örn. RL-CERT-...) gelmelidir.
+
+
+-- [SENARYO 3] Sepet Kilidi (Lock) & Escrow Sipariş Oluşturma Kontrolü
+SELECT o.order_id, u.full_name AS alici, p.title AS urun,
+       oi.quantity, oi.unit_price, (oi.quantity * oi.unit_price) AS toplam_tutar,
+       o.status, o.shipping_address, o.ship_deadline
+FROM orders o
+JOIN users u ON o.buyer_id = u.user_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+ORDER BY o.order_id DESC;
+-- BEKLENEN ÇIKTI:
+-- Yeni verilen sipariş status = 'Escrow (Güvende)' olarak görünmeli,
+-- shipping_address dolu olmalı ve ilgili ürünün products.stock değeri sipariş adedi kadar düşmüş olmalıdır.
+
+
+-- [SENARYO 4] Pazarlık Teklifleri & 24 Saatlik Rezervasyon Kontrolü
+SELECT ofr.offer_id, p.title AS urun, u.full_name AS alici,
+       p.price AS liste_fiyati,
+       COALESCE(ofr.counter_price, ofr.offer_amount) AS anlasilan_fiyat,
+       ofr.round_count, ofr.status, ofr.reserved_until
+FROM offers ofr
+JOIN products p ON ofr.product_id = p.product_id
+JOIN users u ON ofr.buyer_id = u.user_id
+ORDER BY ofr.offer_id DESC;
+-- BEKLENEN ÇIKTI:
+-- Kabul edilen tekliflerde status = 'accepted' ve reserved_until 24 saat ileriye ayarlı olmalı;
+-- satın alma tamamlandıktan sonra status = 'used' ve sipariş fiyatı anlasilan_fiyat ile birebir eşleşmelidir.
+
+
+-- [SENARYO 5] Canlı Müzayede, Otomatik Pey & %10 Katılım Teminatı Kontrolü
+SELECT p.product_id, p.title, p.price AS baslangic, p.current_bid, p.highest_max_bid,
+       u.full_name AS lider_teklif_sahibi, p.auction_stage,
+       ad.deposit_amount, ad.status AS teminat_durumu
+FROM products p
+LEFT JOIN users u ON p.highest_bidder_id = u.user_id
+LEFT JOIN auction_deposits ad ON p.product_id = ad.product_id AND ad.user_id = p.highest_bidder_id
+WHERE p.sale_type = 'auction'
+ORDER BY p.product_id DESC;
+-- BEKLENEN ÇIKTI:
+-- current_bid güncel görünen peyi, highest_max_bid gizli otomatik üst limiti göstermeli;
+-- katılımcı için auction_deposits tablosunda başlangıç fiyatının %10'u kadar 'Blocked' teminat kaydı bulunmalıdır.
+
+
+-- [SENARYO 6] Kargo Girişi, Teslimat Onayı & Satıcı Net Kazanç / Komisyon Özeti
+SELECT COALESCE(NULLIF(u.store_name, ''), u.full_name) AS magaza,
+       o.order_id, p.title, o.tracking_number, o.status,
+       ROUND((oi.quantity * oi.unit_price)::numeric, 2) AS brut_tutar,
+       ROUND(((oi.quantity * oi.unit_price) * (CASE WHEN p.sale_type = 'auction' THEN 0.88 ELSE 0.92 END))::numeric, 2) AS satici_net_kazanc
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN users u ON p.seller_id = u.user_id
+WHERE o.status NOT LIKE 'İptal%'
+ORDER BY o.order_id DESC;
+-- BEKLENEN ÇIKTI:
+-- Tüm tamamlanmış siparişler tek tip 'Tamamlandı' görünmeli (İngilizce 'Completed' kalmamalı);
+-- standart satışlarda %8, müzayede satışlarında %12 komisyon düşülmüş net tutar hesaplanmalıdır.
+
+
+-- [SENARYO 7] Anlaşmazlık / İade, Dört Göz Kararı & Mahsup (Clawback) Kontrolü
+SELECT d.dispute_id, d.order_id, o.status AS siparis_durumu,
+       d.dispute_type, d.status AS dosya_durumu,
+       d.buyer_refund_percent, d.buyer_refund_amount, d.clawback_amount,
+       d.decided_by_admin_id AS ilk_onay_admin, d.executed_by_admin_id AS ikinci_onay_admin
+FROM disputes d
+JOIN orders o ON d.order_id = o.order_id
+ORDER BY d.dispute_id DESC;
+-- BEKLENEN ÇIKTI:
+-- İki farklı admin (decided_by_admin_id != executed_by_admin_id) onayından sonra dosya kapanmalı;
+-- PRE_RELEASE (Escrow) iadelerde clawback_amount = 0, POST_RELEASE (teslim sonrası) iadelerde clawback_amount > 0 olmalıdır.
+
+
+-- [SENARYO 8] IBAN Ödeme Talepleri (Payout) & Admin Denetim Kayıtları (Audit Logs)
+SELECT sp.payout_id, u.store_name, sp.requested_amount, sp.iban_snapshot, sp.status, sp.processed_at
+FROM seller_payouts sp
+JOIN users u ON sp.seller_id = u.user_id
+ORDER BY sp.payout_id DESC;
+
+SELECT log_id, admin_name, admin_role, action_type, target_info, created_at
+FROM audit_logs
+ORDER BY log_id DESC
+LIMIT 20;
+-- BEKLENEN ÇIKTI:
+-- Onaylanan satıcı IBAN ödemeleri seller_payouts.status = 'PAID' görünmeli;
+-- Admin panelinde yapılan tüm onay, sertifika ve hakem kararları audit_logs tablosunda tarih ve admin rolüyle kayıtlı olmalıdır.
