@@ -11,7 +11,7 @@ namespace RetroLab.Forms
 {
     public partial class HomeForm : Form
     {
-        private bool IsGuest => CurrentUser.UserId == 0 || CurrentUser.Role == "Guest";
+        private bool IsGuest => CurrentUser.UserId == 0 || string.Equals(CurrentUser.Role, "Guest", StringComparison.OrdinalIgnoreCase);
         private bool _isLoaded = false;
 
         public HomeForm()
@@ -126,12 +126,18 @@ namespace RetroLab.Forms
             this.Close();
         }
 
+        private bool IsApprovedSeller()
+        {
+            return string.Equals(CurrentUser.SellerStatus, "Approved", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(CurrentUser.Role, "seller", StringComparison.OrdinalIgnoreCase);
+        }
+
         private void UpdateSellerButton()
         {
             if (IsGuest)
             {
-                btnSellerAction.Text = "Mağaza Aç (Giriş)";
-                btnSellerAction.Enabled = true;
+                btnSellerAction.Visible = false;
+                btnProfile.Text = "Hesabım / Satıcı Ol";
                 return;
             }
 
@@ -145,7 +151,7 @@ namespace RetroLab.Forms
                     {
                         if (r.Read())
                         {
-                            CurrentUser.Role = r.GetString(0);
+                            CurrentUser.Role = r.IsDBNull(0) ? "User" : r.GetString(0);
                             CurrentUser.SellerStatus = r.IsDBNull(1) ? "None" : r.GetString(1);
                         }
                     }
@@ -153,26 +159,26 @@ namespace RetroLab.Forms
             }
             catch { }
 
-            btnSellerAction.Enabled = true;
-            if (CurrentUser.SellerStatus == "Approved" || CurrentUser.Role == "seller")
+            if (IsApprovedSeller())
             {
+                btnSellerAction.Visible = true;
+                btnSellerAction.Enabled = true;
                 btnSellerAction.Text = "Mağaza Paneli";
-            }
-            else if (CurrentUser.SellerStatus == "Pending")
-            {
-                btnSellerAction.Text = "Başvuru İnceleniyor";
-            }
-            else if (CurrentUser.SellerStatus == "Rejected")
-            {
-                btnSellerAction.Text = "Başvuru Reddedildi (Düzenle)";
-            }
-            else if (CurrentUser.SellerStatus == "Revoked")
-            {
-                btnSellerAction.Text = "Yetki Geri Alındı (Detay)";
+                btnProfile.Text = "Hesabım & Mağaza Ayarları";
             }
             else
             {
-                btnSellerAction.Text = "Mağaza Aç (Satıcı Ol)";
+                // Onaylı satıcı değilken ikinci aynı işlevli butonu tamamen gizle
+                btnSellerAction.Visible = false;
+
+                if (string.Equals(CurrentUser.SellerStatus, "Pending", StringComparison.OrdinalIgnoreCase))
+                    btnProfile.Text = "Hesabım (Başvuru İnceleniyor)";
+                else if (string.Equals(CurrentUser.SellerStatus, "Rejected", StringComparison.OrdinalIgnoreCase))
+                    btnProfile.Text = "Hesabım (Başvuru Reddedildi)";
+                else if (string.Equals(CurrentUser.SellerStatus, "Revoked", StringComparison.OrdinalIgnoreCase))
+                    btnProfile.Text = "Hesabım (Yetki Geri Alındı)";
+                else
+                    btnProfile.Text = "Hesabım & Satıcı Başvurusu";
             }
         }
 
@@ -287,9 +293,9 @@ namespace RetroLab.Forms
 
         private void btnSellerAction_Click(object sender, EventArgs e)
         {
-            if (!RequireLogin("Mağaza işlemleri")) return;
+            if (!RequireLogin("Mağaza paneli")) return;
 
-            if (CurrentUser.SellerStatus == "Approved" || CurrentUser.Role == "seller")
+            if (IsApprovedSeller())
             {
                 SellerDashboardForm sellerForm = new SellerDashboardForm();
                 sellerForm.Show();
@@ -297,7 +303,8 @@ namespace RetroLab.Forms
             }
             else
             {
-                OpenProfileAndStore();
+                UpdateSellerButton();
+                MessageBox.Show("Mağaza paneline erişmek için önce satıcı başvurunuzun onaylanması gerekir.", "Yetki Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -391,7 +398,7 @@ namespace RetroLab.Forms
 
         private void HomeForm_FormClosed(object sender, FormClosedEventArgs e)
         {
-            if (CurrentUser.UserId != 0 || CurrentUser.Role == "Guest")
+            if (CurrentUser.UserId != 0 || string.Equals(CurrentUser.Role, "Guest", StringComparison.OrdinalIgnoreCase))
             {
                 Application.Exit();
             }

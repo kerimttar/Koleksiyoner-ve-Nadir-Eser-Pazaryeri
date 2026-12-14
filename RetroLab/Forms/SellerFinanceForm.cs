@@ -127,7 +127,7 @@ namespace RetroLab.Forms
                                    )) / 100.0) *
                                    (100 - (CASE WHEN COALESCE(p.sale_type, 'direct') = 'auction' THEN @aucRate ELSE @stdRate END)) / 100.0
                                )::numeric, 2) AS ""Net Kazanç (₺)"",
-                               o.status AS ""Durum""
+                               CASE WHEN o.status IN ('Completed', 'Tamamlandı') THEN 'Tamamlandı' ELSE o.status END AS ""Durum""
                         FROM orders o
                         JOIN order_items oi ON o.order_id = oi.order_id
                         JOIN products p ON oi.product_id = p.product_id

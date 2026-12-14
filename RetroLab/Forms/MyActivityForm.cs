@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using Npgsql;
 using RetroLab.Data;
@@ -15,26 +16,30 @@ namespace RetroLab.Forms
             Theme.Apply(this);
             this.Load += MyActivityForm_Load;
             btnRefresh.Click += btnRefresh_Click;
+            btnConfirmDelivery.Click += btnConfirmDelivery_Click;
+            btnOpenDispute.Click += btnOpenDispute_Click;
+            btnRateSeller.Click += btnRateSeller_Click;
             btnGoToProduct.Click += btnGoToProduct_Click;
+
             dgvOrders.CellDoubleClick += dgvOrders_CellDoubleClick;
             dgvOffers.CellDoubleClick += dgvOffers_CellDoubleClick;
-            dgvOrders.SelectionChanged += (s, e) => UpdateActionButtonText();
-            dgvOffers.SelectionChanged += (s, e) => UpdateActionButtonText();
-            tabControl1.SelectedIndexChanged += (s, e) => UpdateActionButtonText();
+            dgvOrders.SelectionChanged += (s, e) => UpdateActionButtonsState();
+            dgvOffers.SelectionChanged += (s, e) => UpdateActionButtonsState();
+            tabControl1.SelectedIndexChanged += (s, e) => UpdateActionButtonsState();
         }
 
         private void MyActivityForm_Load(object sender, EventArgs e)
         {
             MessagesAndDisputesForm.RunDisputeTimeoutEscalations();
             LoadAllData();
-            UpdateActionButtonText();
+            UpdateActionButtonsState();
         }
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             MessagesAndDisputesForm.RunDisputeTimeoutEscalations();
             LoadAllData();
-            UpdateActionButtonText();
+            UpdateActionButtonsState();
         }
 
         private DataGridViewRow GetSelectedRow(DataGridView grid)
@@ -45,32 +50,44 @@ namespace RetroLab.Forms
             return null;
         }
 
-        private void UpdateActionButtonText()
+        private void UpdateActionButtonsState()
         {
-            if (tabControl1.SelectedIndex == 0)
+            bool isOrdersTab = (tabControl1.SelectedIndex == 0);
+            btnConfirmDelivery.Visible = isOrdersTab;
+            btnOpenDispute.Visible = isOrdersTab;
+            btnRateSeller.Visible = isOrdersTab;
+
+            if (isOrdersTab)
             {
                 var row = GetSelectedRow(dgvOrders);
-                if (row != null)
+                if (row == null)
+                {
+                    btnConfirmDelivery.Enabled = false;
+                    btnOpenDispute.Enabled = false;
+                    btnRateSeller.Enabled = false;
+                }
+                else
                 {
                     string status = Convert.ToString(row.Cells["Escrow / Sipariş Durumu"].Value);
-                    if (status == "Kargoda")
-                    {
-                        btnGoToProduct.Text = "Teslimat Onayla / İtiraz Et";
-                        return;
-                    }
-                    if (status == "Escrow (Güvende)")
-                    {
-                        btnGoToProduct.Text = "Sipariş Durumu / Kargo İptal";
-                        return;
-                    }
-                    if (status == "Tamamlandı" || status == "Completed")
-                    {
-                        btnGoToProduct.Text = "Mağazayı Puanla / İade Talebi (14 Gün)";
-                        return;
-                    }
+                    bool isShipped = (status == "Kargoda");
+                    bool isCompleted = (status == "Tamamlandı" || status == "Completed");
+                    bool isEscrow = (status == "Escrow (Güvende)");
+                    bool isDisputed = status.StartsWith("İtirazlı");
+
+                    btnConfirmDelivery.Enabled = isShipped || isEscrow;
+                    btnConfirmDelivery.Text = isEscrow ? "Gecikme İptal / İade" : "Siparişi Teslim Aldım";
+
+                    btnOpenDispute.Enabled = isShipped || isCompleted || isDisputed;
+                    btnOpenDispute.Text = isDisputed ? "Anlaşmazlığı Görüntüle" : "İade / Anlaşmazlık Aç";
+
+                    btnRateSeller.Enabled = isCompleted;
                 }
+
+                btnGoToProduct.Text = "Seçili Ürüne Git";
+                return;
             }
-            else if (tabControl1.SelectedIndex == 1)
+
+            if (tabControl1.SelectedIndex == 1)
             {
                 var row = GetSelectedRow(dgvOffers);
                 if (row != null)
@@ -79,13 +96,13 @@ namespace RetroLab.Forms
                     int lastBy = Convert.ToInt32(row.Cells["SonTeklifVerenID"].Value);
                     if (rawStatus == "countered" && lastBy != CurrentUser.UserId)
                     {
-                        btnGoToProduct.Text = "Karşı Teklifi Yanıtla (Kabul/Ret/Tur)";
+                        btnGoToProduct.Text = "Karşı Teklifi Yanıtla";
                         return;
                     }
                 }
             }
 
-            btnGoToProduct.Text = "Seçili Ürünün Detayına Git";
+            btnGoToProduct.Text = "Seçili Ürüne Git";
         }
 
         private void LoadAllData()
@@ -107,10 +124,10 @@ namespace RetroLab.Forms
                                p.title AS ""Ürün Adı"",
                                oi.quantity AS ""Adet"",
                                (oi.quantity * oi.unit_price) AS ""Toplam (₺)"",
-                               o.status AS ""Escrow / Sipariş Durumu"",
+                               CASE WHEN o.status IN ('Completed', 'Tamamlandı') THEN 'Tamamlandı' ELSE o.status END AS ""Escrow / Sipariş Durumu"",
                                COALESCE(
                                    (SELECT '★ ' || sr.rating || '/5 Puanlandı' FROM seller_reviews sr WHERE sr.order_id = o.order_id AND sr.buyer_id = @uid LIMIT 1),
-                                   CASE WHEN o.status IN ('Tamamlandı', 'Completed') THEN 'Puanlanabilir (Tıklayın)' ELSE '-' END
+                                   CASE WHEN o.status IN ('Tamamlandı', 'Completed') THEN 'Puanlanabilir' ELSE '-' END
                                ) AS ""Satıcı Puanı"",
                                COALESCE(o.tracking_number, 'Satıcı Kargosu Bekleniyor') AS ""Kargo Takip No"",
                                o.ship_deadline AS ""Son Kargo Tarihi"",
@@ -153,7 +170,7 @@ namespace RetroLab.Forms
                                p.product_id AS ""Ürün ID"",
                                p.title AS ""Ürün Adı"",
                                p.price AS ""Liste Fiyatı (₺)"",
-                               COALESCE(o.offer_amount, o.offered_price) AS ""Güncel Teklif (₺)"",
+                               COALESCE(o.counter_price, o.offer_amount, o.offered_price) AS ""Güncel Teklif (₺)"",
                                o.round_count || ' / 3' AS ""Tur"",
                                CASE o.status
                                     WHEN 'pending' THEN 'Beklemede'
@@ -315,6 +332,7 @@ namespace RetroLab.Forms
 
                     MessageBox.Show($"Teşekkürler! {rating}/5 yıldızlı mağaza değerlendirmeniz kaydedildi.", "Değerlendirme Kaydedildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadMyOrders();
+                    UpdateActionButtonsState();
                 }
             }
             catch (PostgresException pgEx) when (pgEx.SqlState == "23505")
@@ -327,66 +345,14 @@ namespace RetroLab.Forms
             }
         }
 
-        private void HandleSelectedOfferAction()
-        {
-            var row = GetSelectedRow(dgvOffers);
-            if (row == null) return;
-
-            int offerId = Convert.ToInt32(row.Cells["Teklif ID"].Value);
-            string title = Convert.ToString(row.Cells["Ürün Adı"].Value);
-            decimal currentAmt = Convert.ToDecimal(row.Cells["Güncel Teklif (₺)"].Value);
-            string rawStatus = Convert.ToString(row.Cells["HamDurum"].Value);
-            int roundCount = Convert.ToInt32(row.Cells["TurSayisi"].Value);
-            int lastOfferedBy = Convert.ToInt32(row.Cells["SonTeklifVerenID"].Value);
-
-            if (rawStatus != "countered" || lastOfferedBy == CurrentUser.UserId)
-            {
-                MessageBox.Show("Bu teklifte şu an karşı taraftan yanıt bekleniyor veya teklif sonuçlanmış.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            int maxRounds = ParameterService.GetInt("MAX_NEGOTIATION_ROUNDS", 3);
-            string prompt = $"Satıcı '{title}' ürünü için {currentAmt:N2} ₺ karşı teklif gönderdi (Tur {roundCount}/{maxRounds}).\n\n" +
-                            "• EVET: Karşı teklifi KABUL ET (Ürün size 24 saat rezerve edilir)\n" +
-                            "• HAYIR: Teklifi REDDET\n" +
-                            (roundCount < maxRounds ? "• İPTAL: Yeni bir KARŞI TEKLİF tutarı gir" : "• İPTAL: Pencereyi kapat (3. tura ulaşıldı, yeni karşı teklif kapalı)");
-
-            var ans = MessageBox.Show(prompt, "Karşı Teklif Yanıtı", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
-
-            string msg;
-            if (ans == DialogResult.Yes)
-            {
-                OfferService.AcceptOffer(offerId, CurrentUser.UserId, out msg);
-                MessageBox.Show(msg, "Teklif Sonucu", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else if (ans == DialogResult.No)
-            {
-                OfferService.RejectOffer(offerId, CurrentUser.UserId, out msg);
-                MessageBox.Show(msg, "Teklif Sonucu", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else if (ans == DialogResult.Cancel && roundCount < maxRounds)
-            {
-                string input = Microsoft.VisualBasic.Interaction.InputBox(
-                    $"Yeni karşı teklif tutarınızı girin (Tur {roundCount + 1}/{maxRounds}):",
-                    "Karşı Teklif Gönder",
-                    currentAmt.ToString("0.##", CultureInfo.InvariantCulture));
-
-                if (!string.IsNullOrWhiteSpace(input) &&
-                    decimal.TryParse(input.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal newAmt))
-                {
-                    OfferService.SendCounterOffer(offerId, CurrentUser.UserId, newAmt, out msg);
-                    MessageBox.Show(msg, "Karşı Teklif", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-
-            LoadMyOffers();
-            UpdateActionButtonText();
-        }
-
-        private void HandleSelectedOrderAction()
+        private void btnConfirmDelivery_Click(object sender, EventArgs e)
         {
             var row = GetSelectedRow(dgvOrders);
-            if (row == null) return;
+            if (row == null)
+            {
+                MessageBox.Show("Lütfen listeden bir sipariş seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
             int productId = Convert.ToInt32(row.Cells["Ürün ID"].Value);
@@ -396,44 +362,11 @@ namespace RetroLab.Forms
             object deadlineObj = row.Cells["Son Kargo Tarihi"].Value;
             bool timerPaused = row.Cells["SayacDurdu"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["SayacDurdu"].Value);
 
-            if (status == "Tamamlandı" || status == "Completed")
-            {
-                var postChoice = MessageBox.Show(
-                    $"#{orderId} numaralı '{title}' siparişi için işlem seçin:\n\n" +
-                    "• EVET: Satıcı Mağazayı Puanla (1-5 Yıldız)\n" +
-                    "• HAYIR: Teslim Sonrası 14 Günlük İade / Anlaşmazlık Talebi Aç",
-                    "Tamamlanan Sipariş İşlemleri", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
-
-                if (postChoice == DialogResult.Yes)
-                {
-                    PromptSellerReview(orderId, productId, title);
-                }
-                else if (postChoice == DialogResult.No)
-                {
-                    using (var msgDisputeForm = new MessagesAndDisputesForm(null, orderId))
-                    {
-                        msgDisputeForm.ShowDialog();
-                    }
-                    LoadAllData();
-                }
-                return;
-            }
-
-            if (status.StartsWith("İtirazlı"))
-            {
-                using (var msgDisputeForm = new MessagesAndDisputesForm(null, orderId))
-                {
-                    msgDisputeForm.ShowDialog();
-                }
-                LoadAllData();
-                return;
-            }
-
             if (status == "Escrow (Güvende)")
             {
                 if (timerPaused)
                 {
-                    MessageBox.Show("Satıcı hesabı yönetici incelemesi/askısı altında olduğu için kargo süresi sayacı geçici olarak durdurulmuştur.",
+                    MessageBox.Show("Satıcı hesabı yönetici incelemesi altında olduğu için kargo süresi sayacı geçici olarak durdurulmuştur.",
                         "Kargo Sayacı Durduruldu", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -444,7 +377,7 @@ namespace RetroLab.Forms
                     string dlText = (deadlineObj != null && deadlineObj != DBNull.Value)
                         ? Convert.ToDateTime(deadlineObj).ToString("dd.MM.yyyy HH:mm")
                         : "3 iş günü";
-                    MessageBox.Show($"Satıcının kargoya verme süresi henüz dolmamıştır (Son Kargo Tarihi: {dlText}).", "Kargo Bekleniyor", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Satıcının kargoya verme süresi henüz dolmamıştır (Son Kargo Tarihi: {dlText}).\nÜrün kargoya verildiğinde teslimatı onaylayabilirsiniz.", "Kargo Bekleniyor", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
@@ -474,50 +407,213 @@ namespace RetroLab.Forms
 
                 MessageBox.Show("Sipariş iptal edildi ve Escrow ödemeniz hesabınıza iade edildi.", "İade Tamamlandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadMyOrders();
-                UpdateActionButtonText();
+                UpdateActionButtonsState();
                 return;
             }
 
-            if (status == "Kargoda")
+            if (status != "Kargoda")
             {
-                var ans = MessageBox.Show(
-                    $"#{orderId} numaralı '{title}' siparişini sorunsuz teslim aldınız mı?\n\n" +
-                    "• EVET: Teslimatı onaylar ve Escrow tutarını satıcıya aktarır.\n" +
-                    "• HAYIR: Sorun/İtiraz bildirir, satıcıya 3 gün yanıt süresi tanır ve Escrow ödemesini dondurur.",
-                    "Teslimat Onayı & Escrow Güvencesi", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                MessageBox.Show("Sadece 'Kargoda' durumundaki siparişler için teslimat onayı verebilirsiniz.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
-                if (ans == DialogResult.Cancel) return;
+            var ans = MessageBox.Show(
+                $"#{orderId} numaralı '{title}' siparişini sorunsuz teslim aldığınızı onaylıyor musunuz?\n\nOnayladığınızda Escrow güvencesindeki tutar satıcı hesabına aktarılacaktır.",
+                "Teslimat Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-                if (ans == DialogResult.Yes)
+            if (ans != DialogResult.Yes) return;
+
+            using (var conn = DbHelper.GetConnection())
+            using (var cmd = new NpgsqlCommand("UPDATE orders SET status = 'Tamamlandı', completed_at = CURRENT_TIMESTAMP WHERE order_id = @oid AND buyer_id = @uid", conn))
+            {
+                cmd.Parameters.AddWithValue("@oid", orderId);
+                cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                cmd.ExecuteNonQuery();
+            }
+
+            MessageBox.Show("Teslimat onaylandı! Escrow ödemesi satıcıya serbest bırakıldı.\nDilerseniz 'Satıcıyı Puanla / Yorumla' butonundan mağazayı değerlendirebilirsiniz.", "Teslimat Onaylandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LoadMyOrders();
+            UpdateActionButtonsState();
+        }
+
+        private void btnOpenDispute_Click(object sender, EventArgs e)
+        {
+            var row = GetSelectedRow(dgvOrders);
+            if (row == null)
+            {
+                MessageBox.Show("Lütfen iade veya anlaşmazlık açmak istediğiniz siparişi seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
+            string status = Convert.ToString(row.Cells["Escrow / Sipariş Durumu"].Value);
+
+            if (status != "Kargoda" && status != "Tamamlandı" && status != "Completed" && !status.StartsWith("İtirazlı"))
+            {
+                MessageBox.Show("İade / anlaşmazlık talebi yalnızca 'Kargoda' veya 'Tamamlandı' durumundaki siparişler için açılabilir.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var msgDisputeForm = new MessagesAndDisputesForm(null, orderId))
+            {
+                msgDisputeForm.ShowDialog();
+            }
+            LoadAllData();
+            UpdateActionButtonsState();
+        }
+
+        private void btnRateSeller_Click(object sender, EventArgs e)
+        {
+            var row = GetSelectedRow(dgvOrders);
+            if (row == null)
+            {
+                MessageBox.Show("Lütfen puanlamak istediğiniz siparişi seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int orderId = Convert.ToInt32(row.Cells["Sipariş No"].Value);
+            int productId = Convert.ToInt32(row.Cells["Ürün ID"].Value);
+            string status = Convert.ToString(row.Cells["Escrow / Sipariş Durumu"].Value);
+            string title = Convert.ToString(row.Cells["Ürün Adı"].Value);
+
+            if (status != "Tamamlandı" && status != "Completed")
+            {
+                MessageBox.Show("Satıcıyı puanlayabilmek için önce siparişin teslim edilmiş ('Tamamlandı') olması gerekir.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            PromptSellerReview(orderId, productId, title);
+        }
+
+        private void AddAcceptedOfferItemToCart(int offerId, int productId, string fallbackTitle, decimal fallbackPrice)
+        {
+            try
+            {
+                string title = fallbackTitle;
+                decimal agreedPrice = fallbackPrice;
+                int stock = 1;
+
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand(@"
+                    SELECT p.title, p.stock, COALESCE(o.counter_price, o.offer_amount, o.offered_price, p.price)
+                    FROM offers o
+                    JOIN products p ON o.product_id = p.product_id
+                    WHERE o.offer_id = @oid", conn))
                 {
-                    using (var conn = DbHelper.GetConnection())
-                    using (var cmd = new NpgsqlCommand("UPDATE orders SET status = 'Tamamlandı', completed_at = CURRENT_TIMESTAMP WHERE order_id = @oid AND buyer_id = @uid", conn))
+                    cmd.Parameters.AddWithValue("@oid", offerId);
+                    using (var dr = cmd.ExecuteReader())
                     {
-                        cmd.Parameters.AddWithValue("@oid", orderId);
-                        cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
-                        cmd.ExecuteNonQuery();
+                        if (dr.Read())
+                        {
+                            title = dr.GetString(0);
+                            stock = dr.GetInt32(1);
+                            agreedPrice = dr.GetDecimal(2);
+                        }
                     }
+                }
 
-                    MessageBox.Show("Teslimat onaylandı! Escrow ödemesi satıcıya serbest bırakıldı. (Teslim sonrası 14 gün içinde yasal iade hakkınız saklıdır.)", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadMyOrders();
-                    UpdateActionButtonText();
-                    PromptSellerReview(orderId, productId, title);
+                CartManager.Items.RemoveAll(x => x.ProductId == productId);
+                CartManager.AddItem(new CartItem
+                {
+                    ProductId = productId,
+                    Title = title,
+                    Price = agreedPrice,
+                    Quantity = 1,
+                    MaxStock = stock > 0 ? stock : 1
+                });
+            }
+            catch
+            {
+                CartManager.Items.RemoveAll(x => x.ProductId == productId);
+                CartManager.AddItem(new CartItem
+                {
+                    ProductId = productId,
+                    Title = fallbackTitle,
+                    Price = fallbackPrice,
+                    Quantity = 1,
+                    MaxStock = 1
+                });
+            }
+        }
+
+        private void HandleSelectedOfferAction()
+        {
+            var row = GetSelectedRow(dgvOffers);
+            if (row == null) return;
+
+            int offerId = Convert.ToInt32(row.Cells["Teklif ID"].Value);
+            int productId = Convert.ToInt32(row.Cells["Ürün ID"].Value);
+            string title = Convert.ToString(row.Cells["Ürün Adı"].Value);
+            decimal currentAmt = Convert.ToDecimal(row.Cells["Güncel Teklif (₺)"].Value);
+            string rawStatus = Convert.ToString(row.Cells["HamDurum"].Value);
+            int roundCount = Convert.ToInt32(row.Cells["TurSayisi"].Value);
+            int lastOfferedBy = Convert.ToInt32(row.Cells["SonTeklifVerenID"].Value);
+
+            if (rawStatus != "countered" || lastOfferedBy == CurrentUser.UserId)
+            {
+                MessageBox.Show("Bu teklifte şu an karşı taraftan yanıt bekleniyor veya teklif sonuçlanmış.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int maxRounds = ParameterService.GetInt("MAX_NEGOTIATION_ROUNDS", 3);
+            string prompt = $"Satıcı '{title}' ürünü için {currentAmt:N2} ₺ karşı teklif gönderdi (Tur {roundCount}/{maxRounds}).\n\n" +
+                            "• EVET: Karşı teklifi KABUL ET (Ürün size 24 saat rezerve edilir ve sepete eklenir)\n" +
+                            "• HAYIR: Teklifi REDDET\n" +
+                            (roundCount < maxRounds ? "• İPTAL: Yeni bir KARŞI TEKLİF tutarı gir" : "• İPTAL: Pencereyi kapat (3. tura ulaşıldı, yeni karşı teklif kapalı)");
+
+            var ans = MessageBox.Show(prompt, "Karşı Teklif Yanıtı", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
+            string msg;
+            if (ans == DialogResult.Yes)
+            {
+                bool accepted = OfferService.AcceptOffer(offerId, CurrentUser.UserId, out msg);
+                if (accepted)
+                {
+                    AddAcceptedOfferItemToCart(offerId, productId, title, currentAmt);
+                    var goCart = MessageBox.Show(
+                        $"{msg}\n\n'{title}' anlaşmalı {currentAmt:N2} ₺ fiyatıyla sepetinize eklendi! Şimdi Sepet & Ödeme ekranına geçmek ister misiniz?",
+                        "Teklif Onaylandı & Sepete Eklendi", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+
+                    if (goCart == DialogResult.Yes)
+                    {
+                        using (var cartForm = new CartForm())
+                        {
+                            cartForm.ShowDialog(this);
+                        }
+                    }
                 }
                 else
                 {
-                    using (var msgDisputeForm = new MessagesAndDisputesForm(null, orderId))
-                    {
-                        msgDisputeForm.ShowDialog();
-                    }
-                    LoadMyOrders();
-                    UpdateActionButtonText();
+                    MessageBox.Show(msg, "Teklif Sonucu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
+            else if (ans == DialogResult.No)
+            {
+                OfferService.RejectOffer(offerId, CurrentUser.UserId, out msg);
+                MessageBox.Show(msg, "Teklif Sonucu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else if (ans == DialogResult.Cancel && roundCount < maxRounds)
+            {
+                string input = Microsoft.VisualBasic.Interaction.InputBox(
+                    $"Yeni karşı teklif tutarınızı girin (Tur {roundCount + 1}/{maxRounds}):",
+                    "Karşı Teklif Gönder",
+                    currentAmt.ToString("0.##", CultureInfo.InvariantCulture));
+
+                if (!string.IsNullOrWhiteSpace(input) &&
+                    decimal.TryParse(input.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal newAmt))
+                {
+                    OfferService.SendCounterOffer(offerId, CurrentUser.UserId, newAmt, out msg);
+                    MessageBox.Show(msg, "Karşı Teklif", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+
+            LoadAllData();
+            UpdateActionButtonsState();
         }
 
         private void dgvOrders_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0) HandleSelectedOrderAction();
+            if (e.RowIndex >= 0) btnGoToProduct_Click(sender, e);
         }
 
         private void dgvOffers_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -527,20 +623,7 @@ namespace RetroLab.Forms
 
         private void btnGoToProduct_Click(object sender, EventArgs e)
         {
-            if (tabControl1.SelectedIndex == 0)
-            {
-                var orderRow = GetSelectedRow(dgvOrders);
-                if (orderRow != null)
-                {
-                    string status = Convert.ToString(orderRow.Cells["Escrow / Sipariş Durumu"].Value);
-                    if (status == "Kargoda" || status == "Escrow (Güvende)" || status == "Tamamlandı" || status == "Completed" || status.StartsWith("İtirazlı"))
-                    {
-                        HandleSelectedOrderAction();
-                        return;
-                    }
-                }
-            }
-            else if (tabControl1.SelectedIndex == 1)
+            if (tabControl1.SelectedIndex == 1)
             {
                 var offerRow = GetSelectedRow(dgvOffers);
                 if (offerRow != null)
@@ -571,7 +654,7 @@ namespace RetroLab.Forms
             ProductDetailForm detailForm = new ProductDetailForm(productId);
             detailForm.ShowDialog();
             LoadAllData();
-            UpdateActionButtonText();
+            UpdateActionButtonsState();
         }
     }
 }

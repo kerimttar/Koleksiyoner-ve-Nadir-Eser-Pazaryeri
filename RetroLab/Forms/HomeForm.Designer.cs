@@ -54,12 +54,12 @@
             this.pnlTopBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTopBar.Location = new System.Drawing.Point(0, 0);
             this.pnlTopBar.Name = "pnlTopBar";
-            this.pnlTopBar.Size = new System.Drawing.Size(1309, 66);
+            this.pnlTopBar.Size = new System.Drawing.Size(1403, 66);
             this.pnlTopBar.TabIndex = 0;
             // 
             // btnLogout
             // 
-            this.btnLogout.Location = new System.Drawing.Point(1211, 12);
+            this.btnLogout.Location = new System.Drawing.Point(1305, 12);
             this.btnLogout.Name = "btnLogout";
             this.btnLogout.Size = new System.Drawing.Size(86, 40);
             this.btnLogout.TabIndex = 7;
@@ -69,7 +69,7 @@
             // 
             // btnSellerAction
             // 
-            this.btnSellerAction.Location = new System.Drawing.Point(1075, 13);
+            this.btnSellerAction.Location = new System.Drawing.Point(1167, 12);
             this.btnSellerAction.Name = "btnSellerAction";
             this.btnSellerAction.Size = new System.Drawing.Size(130, 40);
             this.btnSellerAction.TabIndex = 6;
@@ -79,16 +79,16 @@
             // 
             // btnProfile
             // 
-            this.btnProfile.Location = new System.Drawing.Point(899, 13);
+            this.btnProfile.Location = new System.Drawing.Point(1008, 13);
             this.btnProfile.Name = "btnProfile";
-            this.btnProfile.Size = new System.Drawing.Size(170, 40);
+            this.btnProfile.Size = new System.Drawing.Size(153, 40);
             this.btnProfile.TabIndex = 5;
             this.btnProfile.Text = "Hesabım / Başvuru";
             this.btnProfile.UseVisualStyleBackColor = true;
             // 
             // btnCart
             // 
-            this.btnCart.Location = new System.Drawing.Point(801, 13);
+            this.btnCart.Location = new System.Drawing.Point(910, 13);
             this.btnCart.Name = "btnCart";
             this.btnCart.Size = new System.Drawing.Size(92, 40);
             this.btnCart.TabIndex = 4;
@@ -98,9 +98,9 @@
             // 
             // btnMyActivity
             // 
-            this.btnMyActivity.Location = new System.Drawing.Point(643, 13);
+            this.btnMyActivity.Location = new System.Drawing.Point(679, 12);
             this.btnMyActivity.Name = "btnMyActivity";
-            this.btnMyActivity.Size = new System.Drawing.Size(152, 40);
+            this.btnMyActivity.Size = new System.Drawing.Size(225, 40);
             this.btnMyActivity.TabIndex = 3;
             this.btnMyActivity.Text = "Siparişlerim ve Tekliflerim";
             this.btnMyActivity.UseVisualStyleBackColor = true;
@@ -110,7 +110,7 @@
             // 
             this.btnMessages.Location = new System.Drawing.Point(520, 13);
             this.btnMessages.Name = "btnMessages";
-            this.btnMessages.Size = new System.Drawing.Size(117, 40);
+            this.btnMessages.Size = new System.Drawing.Size(153, 40);
             this.btnMessages.TabIndex = 2;
             this.btnMessages.Text = "Mesajlar ve İade";
             this.btnMessages.UseVisualStyleBackColor = true;
@@ -144,13 +144,13 @@
             this.pnlFilterBar.Controls.Add(this.label1);
             this.pnlFilterBar.Location = new System.Drawing.Point(16, 78);
             this.pnlFilterBar.Name = "pnlFilterBar";
-            this.pnlFilterBar.Size = new System.Drawing.Size(1281, 48);
+            this.pnlFilterBar.Size = new System.Drawing.Size(1375, 48);
             this.pnlFilterBar.TabIndex = 1;
             // 
             // chkOnlyFavorites
             // 
             this.chkOnlyFavorites.AutoSize = true;
-            this.chkOnlyFavorites.Location = new System.Drawing.Point(1090, 13);
+            this.chkOnlyFavorites.Location = new System.Drawing.Point(1205, 13);
             this.chkOnlyFavorites.Name = "chkOnlyFavorites";
             this.chkOnlyFavorites.Size = new System.Drawing.Size(147, 20);
             this.chkOnlyFavorites.TabIndex = 5;
@@ -160,7 +160,7 @@
             // chkOnlyAuctions
             // 
             this.chkOnlyAuctions.AutoSize = true;
-            this.chkOnlyAuctions.Location = new System.Drawing.Point(856, 15);
+            this.chkOnlyAuctions.Location = new System.Drawing.Point(921, 13);
             this.chkOnlyAuctions.Name = "chkOnlyAuctions";
             this.chkOnlyAuctions.Size = new System.Drawing.Size(176, 20);
             this.chkOnlyAuctions.TabIndex = 4;
@@ -170,7 +170,7 @@
             // chkOnlyRare
             // 
             this.chkOnlyRare.AutoSize = true;
-            this.chkOnlyRare.Location = new System.Drawing.Point(610, 15);
+            this.chkOnlyRare.Location = new System.Drawing.Point(626, 11);
             this.chkOnlyRare.Name = "chkOnlyRare";
             this.chkOnlyRare.Size = new System.Drawing.Size(201, 20);
             this.chkOnlyRare.TabIndex = 3;
@@ -223,7 +223,7 @@
             this.dgvProducts.RowHeadersVisible = false;
             this.dgvProducts.RowHeadersWidth = 51;
             this.dgvProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvProducts.Size = new System.Drawing.Size(1281, 500);
+            this.dgvProducts.Size = new System.Drawing.Size(1375, 500);
             this.dgvProducts.TabIndex = 2;
             // 
             // btnRefresh
@@ -238,7 +238,7 @@
             // 
             // btnViewDetail
             // 
-            this.btnViewDetail.Location = new System.Drawing.Point(1057, 648);
+            this.btnViewDetail.Location = new System.Drawing.Point(1151, 648);
             this.btnViewDetail.Name = "btnViewDetail";
             this.btnViewDetail.Size = new System.Drawing.Size(240, 44);
             this.btnViewDetail.TabIndex = 4;
@@ -250,7 +250,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1309, 706);
+            this.ClientSize = new System.Drawing.Size(1403, 706);
             this.Controls.Add(this.btnViewDetail);
             this.Controls.Add(this.btnRefresh);
             this.Controls.Add(this.dgvProducts);

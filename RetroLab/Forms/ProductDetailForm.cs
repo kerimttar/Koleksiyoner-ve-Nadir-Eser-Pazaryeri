@@ -136,11 +136,15 @@ namespace RetroLab.Forms
                 reserveInfo = _currentBid >= _reservePrice.Value ? " | Rezerv: Aşıldı" : " | Rezerv: Bekleniyor";
             }
 
-            string myMaxInfo = (!IsGuest && _highestBidderId == CurrentUser.UserId && _highestMaxBid > _currentBid)
-                ? $" (Oto-Üst Limitiniz: {_highestMaxBid:N2} ₺)"
-                : "";
+            string leaderBadge = "";
+            if (!IsGuest && _highestBidderId.HasValue)
+            {
+                leaderBadge = _highestBidderId.Value == CurrentUser.UserId
+                    ? " [ÖNDESİNİZ (LİDER)]"
+                    : " [TEKLİFİNİZ GEÇİLDİ]";
+            }
 
-            lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺{myMaxInfo} | En Az Yeni Pey: {minNextBid:N2} ₺{reserveInfo}";
+            lblAuctionInfo.Text = $"Güncel Teklif: {_currentBid:N2} ₺{leaderBadge} | En Az Yeni Pey: {minNextBid:N2} ₺{reserveInfo}";
         }
 
         private void LoadFavoriteState()
@@ -317,7 +321,7 @@ namespace RetroLab.Forms
                                COALESCE(p.current_bid, 0) AS current_bid,
                                p.auction_end_time,
                                p.highest_bidder_id,
-                               (SELECT offered_price FROM offers 
+                               (SELECT COALESCE(counter_price, offer_amount, offered_price) FROM offers 
                                 WHERE product_id = p.product_id 
                                   AND buyer_id = @uid 
                                   AND status = 'accepted' 
@@ -634,7 +638,7 @@ namespace RetroLab.Forms
             }
         }
 
-        private string DetectSuspiciousBid(NpgsqlConnection conn, NpgsqlTransaction tr, decimal userMaxBid, decimal minIncrement)
+        private string DetectSuspiciousBid(NpgsqlConnection conn, NpgsqlTransaction tr, decimal userBid, decimal minIncrement)
         {
             var flags = new List<string>();
 
@@ -675,8 +679,8 @@ namespace RetroLab.Forms
             if (_highestBidderId.HasValue && _highestBidderId.Value == CurrentUser.UserId)
                 flags.Add("Kendi mevcut lider teklifinin üzerine mükerrer artış");
 
-            if (userMaxBid >= _currentBid + (minIncrement * 10m))
-                flags.Add($"Tek seferde olağandışı yüksek sıçrama ({userMaxBid:N2} ₺)");
+            if (userBid >= _currentBid + (minIncrement * 10m))
+                flags.Add($"Tek seferde olağandışı yüksek sıçrama ({userBid:N2} ₺)");
 
             // 3. Son 2 dakika içinde yoğun ardışık teklif fırtınası
             using (var freqCmd = new NpgsqlCommand(@"
@@ -724,10 +728,10 @@ namespace RetroLab.Forms
             decimal minIncrement = GetMinBidIncrement(_currentBid);
             decimal minRequired = _currentBid + minIncrement;
 
-            if (!TryParseAmount(txtBidAmount.Text, out decimal userMaxBid) || userMaxBid < minRequired)
+            if (!TryParseAmount(txtBidAmount.Text, out decimal userBid) || userBid < minRequired)
             {
                 MessageBox.Show(
-                    $"Kademeli artış kuralına göre en az {minIncrement:N2} ₺ artış yapmalısınız.\nVerebileceğiniz minimum pey (veya oto-üst limit): {minRequired:N2} ₺",
+                    $"Kademeli artış kuralına göre en az {minIncrement:N2} ₺ artış yapmalısınız.\nVerebileceğiniz minimum pey: {minRequired:N2} ₺",
                     "Yetersiz Pey Tutarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -798,51 +802,17 @@ namespace RetroLab.Forms
                         }
                     }
 
-                    int newLeaderId;
-                    decimal newVisibleBid;
-                    decimal newLeaderMaxBid;
-                    string resultExplanation;
+                    // Doğrudan girilen pey tutarı güncel teklif olur (üst sınır engeli yok)
+                    int newLeaderId = CurrentUser.UserId;
+                    decimal newVisibleBid = userBid;
+                    decimal newLeaderMaxBid = userBid;
                     int? previousLeaderId = _highestBidderId;
 
-                    if (!_highestBidderId.HasValue)
-                    {
-                        newLeaderId = CurrentUser.UserId;
-                        newVisibleBid = minRequired;
-                        newLeaderMaxBid = userMaxBid;
-                        resultExplanation = userMaxBid > minRequired
-                            ? $"Peyiniz {newVisibleBid:N2} ₺ olarak işlendi! ({userMaxBid:N2} ₺ gizli üst limitiniz aktif edildi.)"
-                            : $"Peyiniz {newVisibleBid:N2} ₺ olarak başarıyla kaydedildi!";
-                    }
-                    else if (_highestBidderId.Value == CurrentUser.UserId)
-                    {
-                        newLeaderId = CurrentUser.UserId;
-                        newVisibleBid = _currentBid;
-                        newLeaderMaxBid = Math.Max(_highestMaxBid, userMaxBid);
-                        resultExplanation = $"Liderliğiniz devam ediyor. Otomatik teklif üst limitiniz {newLeaderMaxBid:N2} ₺ olarak güncellendi!";
-                    }
-                    else
-                    {
-                        if (userMaxBid > _highestMaxBid)
-                        {
-                            newLeaderId = CurrentUser.UserId;
-                            decimal stepOverPrev = _highestMaxBid + GetMinBidIncrement(_highestMaxBid);
-                            newVisibleBid = Math.Min(userMaxBid, Math.Max(minRequired, stepOverPrev));
-                            newLeaderMaxBid = userMaxBid;
-                            resultExplanation = $"Önceki liderin otomatik teklif limitini geçtiniz! Güncel lider teklifiniz: {newVisibleBid:N2} ₺";
-                        }
-                        else
-                        {
-                            newLeaderId = _highestBidderId.Value;
-                            decimal autoReply = userMaxBid + GetMinBidIncrement(userMaxBid);
-                            newVisibleBid = Math.Min(_highestMaxBid, autoReply);
-                            newLeaderMaxBid = _highestMaxBid;
-                            resultExplanation = $"Mevcut liderin gizli otomatik teklif limiti devreye girdi ve fiyatı {newVisibleBid:N2} ₺ seviyesine çıkardı!";
-                        }
-                    }
+                    string resultExplanation = $"Peyiniz {newVisibleBid:N2} ₺ olarak başarıyla kaydedildi! Şu an müzayedede öndesiniz.";
 
                     using (var trans = conn.BeginTransaction())
                     {
-                        string suspiciousReason = DetectSuspiciousBid(conn, trans, userMaxBid, minIncrement);
+                        string suspiciousReason = DetectSuspiciousBid(conn, trans, userBid, minIncrement);
                         bool isSuspicious = !string.IsNullOrEmpty(suspiciousReason);
 
                         if (!hasDeposit)
@@ -864,24 +834,11 @@ namespace RetroLab.Forms
                         {
                             cmd1.Parameters.AddWithValue("@pid", _productId);
                             cmd1.Parameters.AddWithValue("@uid", CurrentUser.UserId);
-                            cmd1.Parameters.AddWithValue("@amount", Math.Min(userMaxBid, newVisibleBid));
-                            cmd1.Parameters.AddWithValue("@maxBid", userMaxBid);
+                            cmd1.Parameters.AddWithValue("@amount", newVisibleBid);
+                            cmd1.Parameters.AddWithValue("@maxBid", newLeaderMaxBid);
                             cmd1.Parameters.AddWithValue("@susp", isSuspicious);
                             cmd1.Parameters.AddWithValue("@sreason", (object)suspiciousReason ?? DBNull.Value);
                             cmd1.ExecuteNonQuery();
-                        }
-
-                        if (newLeaderId != CurrentUser.UserId)
-                        {
-                            string insertAutoBid = "INSERT INTO bids (product_id, bidder_id, bid_amount, max_auto_bid, is_auto_bid) VALUES (@pid, @leaderId, @amount, @maxBid, TRUE)";
-                            using (var cmdAuto = new NpgsqlCommand(insertAutoBid, conn, trans))
-                            {
-                                cmdAuto.Parameters.AddWithValue("@pid", _productId);
-                                cmdAuto.Parameters.AddWithValue("@leaderId", newLeaderId);
-                                cmdAuto.Parameters.AddWithValue("@amount", newVisibleBid);
-                                cmdAuto.Parameters.AddWithValue("@maxBid", newLeaderMaxBid);
-                                cmdAuto.ExecuteNonQuery();
-                            }
                         }
 
                         string updateProd = extended
@@ -1104,6 +1061,7 @@ namespace RetroLab.Forms
                 return;
             }
 
+            CartManager.Items.RemoveAll(x => x.ProductId == _productId);
             CartManager.AddItem(new CartItem
             {
                 ProductId = _productId,

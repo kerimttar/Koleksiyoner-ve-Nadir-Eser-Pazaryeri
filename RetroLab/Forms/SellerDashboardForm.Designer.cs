@@ -46,13 +46,13 @@ namespace RetroLab.Forms
             this.pnlTopBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTopBar.Location = new System.Drawing.Point(0, 0);
             this.pnlTopBar.Name = "pnlTopBar";
-            this.pnlTopBar.Size = new System.Drawing.Size(1080, 62);
+            this.pnlTopBar.Size = new System.Drawing.Size(1240, 62);
             this.pnlTopBar.TabIndex = 10;
             // 
             // btnBackHome
             // 
             this.btnBackHome.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnBackHome.Location = new System.Drawing.Point(956, 13);
+            this.btnBackHome.Location = new System.Drawing.Point(1116, 13);
             this.btnBackHome.Name = "btnBackHome";
             this.btnBackHome.Size = new System.Drawing.Size(108, 36);
             this.btnBackHome.TabIndex = 0;
@@ -63,7 +63,7 @@ namespace RetroLab.Forms
             // btnRefresh
             // 
             this.btnRefresh.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnRefresh.Location = new System.Drawing.Point(848, 13);
+            this.btnRefresh.Location = new System.Drawing.Point(1008, 13);
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(100, 36);
             this.btnRefresh.TabIndex = 1;
@@ -74,7 +74,7 @@ namespace RetroLab.Forms
             // btnEarningsReport
             // 
             this.btnEarningsReport.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnEarningsReport.Location = new System.Drawing.Point(653, 13);
+            this.btnEarningsReport.Location = new System.Drawing.Point(813, 13);
             this.btnEarningsReport.Name = "btnEarningsReport";
             this.btnEarningsReport.Size = new System.Drawing.Size(187, 36);
             this.btnEarningsReport.TabIndex = 2;
@@ -102,7 +102,7 @@ namespace RetroLab.Forms
             this.dgvMyProducts.RowHeadersVisible = false;
             this.dgvMyProducts.RowHeadersWidth = 51;
             this.dgvMyProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvMyProducts.Size = new System.Drawing.Size(1048, 225);
+            this.dgvMyProducts.Size = new System.Drawing.Size(1208, 225);
             this.dgvMyProducts.TabIndex = 9;
             // 
             // btnAddProduct
@@ -136,7 +136,7 @@ namespace RetroLab.Forms
             // 
             // btnAcceptReserve
             // 
-            this.btnAcceptReserve.Location = new System.Drawing.Point(665, 308);
+            this.btnAcceptReserve.Location = new System.Drawing.Point(805, 308);
             this.btnAcceptReserve.Name = "btnAcceptReserve";
             this.btnAcceptReserve.Size = new System.Drawing.Size(195, 36);
             this.btnAcceptReserve.TabIndex = 5;
@@ -145,7 +145,7 @@ namespace RetroLab.Forms
             // 
             // btnRejectReserve
             // 
-            this.btnRejectReserve.Location = new System.Drawing.Point(868, 308);
+            this.btnRejectReserve.Location = new System.Drawing.Point(1028, 308);
             this.btnRejectReserve.Name = "btnRejectReserve";
             this.btnRejectReserve.Size = new System.Drawing.Size(196, 36);
             this.btnRejectReserve.TabIndex = 4;
@@ -173,14 +173,14 @@ namespace RetroLab.Forms
             this.dgvOffers.RowHeadersVisible = false;
             this.dgvOffers.RowHeadersWidth = 51;
             this.dgvOffers.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvOffers.Size = new System.Drawing.Size(1048, 175);
+            this.dgvOffers.Size = new System.Drawing.Size(1208, 210);
             this.dgvOffers.TabIndex = 2;
             // 
             // btnAcceptOffer
             // 
-            this.btnAcceptOffer.Location = new System.Drawing.Point(16, 568);
+            this.btnAcceptOffer.Location = new System.Drawing.Point(16, 601);
             this.btnAcceptOffer.Name = "btnAcceptOffer";
-            this.btnAcceptOffer.Size = new System.Drawing.Size(175, 40);
+            this.btnAcceptOffer.Size = new System.Drawing.Size(218, 40);
             this.btnAcceptOffer.TabIndex = 1;
             this.btnAcceptOffer.Text = "Teklifi Onayla (Rezerve Et)";
             this.btnAcceptOffer.UseVisualStyleBackColor = true;
@@ -188,9 +188,9 @@ namespace RetroLab.Forms
             // 
             // btnRejectOffer
             // 
-            this.btnRejectOffer.Location = new System.Drawing.Point(202, 568);
+            this.btnRejectOffer.Location = new System.Drawing.Point(266, 601);
             this.btnRejectOffer.Name = "btnRejectOffer";
-            this.btnRejectOffer.Size = new System.Drawing.Size(210, 40);
+            this.btnRejectOffer.Size = new System.Drawing.Size(220, 40);
             this.btnRejectOffer.TabIndex = 0;
             this.btnRejectOffer.Text = "Karşı Teklif Gönder / Reddet";
             this.btnRejectOffer.UseVisualStyleBackColor = true;
@@ -200,7 +200,7 @@ namespace RetroLab.Forms
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1080, 622);
+            this.ClientSize = new System.Drawing.Size(1240, 653);
             this.Controls.Add(this.btnRejectOffer);
             this.Controls.Add(this.btnAcceptOffer);
             this.Controls.Add(this.dgvOffers);

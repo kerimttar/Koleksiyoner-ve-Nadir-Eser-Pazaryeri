@@ -19,7 +19,29 @@ namespace RetroLab.Forms
         {
             AuctionLifecycleService.ProcessAllAuctions();
             ApplyPaymentLocksOnOpen();
+            LoadLastShippingAddress();
             RefreshCart();
+        }
+
+        private void LoadLastShippingAddress()
+        {
+            try
+            {
+                using (var conn = DbHelper.GetConnection())
+                using (var cmd = new NpgsqlCommand(
+                    @"SELECT shipping_address FROM orders 
+                      WHERE buyer_id = @uid AND shipping_address IS NOT NULL AND TRIM(shipping_address) <> '' 
+                      ORDER BY order_id DESC LIMIT 1", conn))
+                {
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.UserId);
+                    var res = cmd.ExecuteScalar();
+                    if (res != null && res != DBNull.Value && string.IsNullOrWhiteSpace(txtShippingAddress.Text))
+                    {
+                        txtShippingAddress.Text = res.ToString();
+                    }
+                }
+            }
+            catch { }
         }
 
         // 1. ÖDEME EKRANI AÇILINCA TEKİL ÜRÜNLERİ 15 DK KİLİTLE (30 DK BEKLEME KURALI DAHİL)
@@ -174,6 +196,7 @@ namespace RetroLab.Forms
             btnCheckout.Enabled = CartManager.Items.Count > 0;
             btnRemoveItem.Enabled = CartManager.Items.Count > 0;
             btnClearCart.Enabled = CartManager.Items.Count > 0;
+            txtShippingAddress.Enabled = CartManager.Items.Count > 0;
         }
 
         private void ReleaseProductLock(int productId)
@@ -226,13 +249,23 @@ namespace RetroLab.Forms
             RefreshCart();
         }
 
-        // 2. KARMA SEPET ÖDEMESİ: SATICI BAZLI AYRI SİPARİŞ + KİLİTLİ ÜRÜNLERİ SEPETTE TUTMA
+        // 2. KARMA SEPET ÖDEMESİ: SATICI BAZLI AYRI SİPARİŞ + TESLİMAT ADRESİ + KİLİTLİ ÜRÜNLERİ SEPETTE TUTMA
         private void btnCheckout_Click(object sender, EventArgs e)
         {
             if (CartManager.Items.Count == 0) return;
 
+            string shippingAddress = txtShippingAddress.Text.Trim();
+            if (string.IsNullOrWhiteSpace(shippingAddress) || shippingAddress.Length < 10)
+            {
+                MessageBox.Show("Lütfen geçerli bir teslimat adresi giriniz (en az 10 karakter).", "Teslimat Adresi Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtShippingAddress.Focus();
+                return;
+            }
+
             AuctionLifecycleService.ProcessAllAuctions();
             int shipDays = ParameterService.GetInt("SELLER_SHIPPING_DAYS", 3);
+            decimal standardCommRate = ParameterService.GetDecimal("COMMISSION_RATE_STANDARD", 8.00m);
+            decimal auctionCommRate = ParameterService.GetDecimal("COMMISSION_RATE_AUCTION", 12.00m);
 
             try
             {
@@ -241,7 +274,7 @@ namespace RetroLab.Forms
                 {
                     try
                     {
-                        var payableList = new List<(CartItem item, int sellerId)>();
+                        var payableList = new List<(CartItem item, int sellerId, string saleType)>();
                         var skippedTitles = new List<string>();
                         var expiredAuctionIds = new List<int>();
 
@@ -318,7 +351,7 @@ namespace RetroLab.Forms
                                 continue;
                             }
 
-                            payableList.Add((item, sellerId));
+                            payableList.Add((item, sellerId, saleType));
                         }
 
                         if (expiredAuctionIds.Count > 0)
@@ -344,10 +377,21 @@ namespace RetroLab.Forms
                         {
                             int sellerId = group.Key;
                             decimal sellerTotal = group.Sum(x => x.item.Total);
+                            bool hasAuctionItem = group.Any(x => x.saleType == "auction");
+                            string channel = hasAuctionItem ? "auction" : "direct";
+                            decimal commRate = hasAuctionItem ? auctionCommRate : standardCommRate;
+                            decimal commAmount = Math.Round(sellerTotal * (commRate / 100m), 2);
+                            decimal sellerNet = sellerTotal - commAmount;
 
                             string orderSql = @"
-                                INSERT INTO orders (buyer_id, total_amount, status, ship_deadline) 
-                                VALUES (@buyer, @total, 'Escrow (Güvende)', CURRENT_TIMESTAMP + (@days || ' days')::INTERVAL) 
+                                INSERT INTO orders (
+                                    buyer_id, total_amount, total_price, shipping_address, status, 
+                                    ship_deadline, commission_rate, commission_amount, seller_net_amount, sale_channel
+                                ) 
+                                VALUES (
+                                    @buyer, @total, @total, @address, 'Escrow (Güvende)', 
+                                    CURRENT_TIMESTAMP + (@days || ' days')::INTERVAL, @commRate, @commAmt, @netAmt, @channel
+                                ) 
                                 RETURNING order_id";
 
                             int orderId;
@@ -355,7 +399,12 @@ namespace RetroLab.Forms
                             {
                                 cmdOrder.Parameters.AddWithValue("@buyer", CurrentUser.UserId);
                                 cmdOrder.Parameters.AddWithValue("@total", sellerTotal);
+                                cmdOrder.Parameters.AddWithValue("@address", shippingAddress);
                                 cmdOrder.Parameters.AddWithValue("@days", shipDays);
+                                cmdOrder.Parameters.AddWithValue("@commRate", commRate);
+                                cmdOrder.Parameters.AddWithValue("@commAmt", commAmount);
+                                cmdOrder.Parameters.AddWithValue("@netAmt", sellerNet);
+                                cmdOrder.Parameters.AddWithValue("@channel", channel);
                                 orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
                             }
 
@@ -438,7 +487,7 @@ namespace RetroLab.Forms
                         var paidIds = new HashSet<int>(payableList.Select(x => x.item.ProductId));
                         CartManager.Items.RemoveAll(x => paidIds.Contains(x.ProductId));
 
-                        string msg = $"Ödemeniz Escrow (Güvende) havuzuna alındı!\nOluşturulan Satıcı Bazlı Sipariş No: #{string.Join(", #", createdOrderIds)}\nSatıcıların {shipDays} iş günü içinde kargoya vermesi beklenmektedir.";
+                        string msg = $"Ödemeniz Escrow (Güvende) havuzuna alındı!\nOluşturulan Satıcı Bazlı Sipariş No: #{string.Join(", #", createdOrderIds)}\nTeslimat Adresi: {shippingAddress}\nSatıcıların {shipDays} iş günü içinde kargoya vermesi beklenmektedir.";
                         if (skippedTitles.Count > 0)
                         {
                             msg += "\n\nÖdeme dışı bırakılan ürünler:\n• " + string.Join("\n• ", skippedTitles);

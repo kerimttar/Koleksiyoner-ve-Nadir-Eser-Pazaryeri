@@ -21,6 +21,8 @@
             this.lblCartHeader = new System.Windows.Forms.Label();
             this.dgvCart = new System.Windows.Forms.DataGridView();
             this.pnlSummary = new System.Windows.Forms.Panel();
+            this.txtShippingAddress = new System.Windows.Forms.TextBox();
+            this.lblShippingAddress = new System.Windows.Forms.Label();
             this.btnCheckout = new System.Windows.Forms.Button();
             this.lblTotal = new System.Windows.Forms.Label();
             this.lblEscrowInfo = new System.Windows.Forms.Label();
@@ -60,25 +62,45 @@
             this.dgvCart.RowHeadersVisible = false;
             this.dgvCart.RowHeadersWidth = 51;
             this.dgvCart.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCart.Size = new System.Drawing.Size(784, 250);
+            this.dgvCart.Size = new System.Drawing.Size(784, 230);
             this.dgvCart.TabIndex = 1;
             // 
             // pnlSummary
             // 
             this.pnlSummary.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlSummary.Controls.Add(this.txtShippingAddress);
+            this.pnlSummary.Controls.Add(this.lblShippingAddress);
             this.pnlSummary.Controls.Add(this.btnCheckout);
             this.pnlSummary.Controls.Add(this.lblTotal);
             this.pnlSummary.Controls.Add(this.lblEscrowInfo);
             this.pnlSummary.Controls.Add(this.btnClearCart);
             this.pnlSummary.Controls.Add(this.btnRemoveItem);
-            this.pnlSummary.Location = new System.Drawing.Point(18, 334);
+            this.pnlSummary.Location = new System.Drawing.Point(18, 314);
             this.pnlSummary.Name = "pnlSummary";
-            this.pnlSummary.Size = new System.Drawing.Size(784, 115);
+            this.pnlSummary.Size = new System.Drawing.Size(784, 195);
             this.pnlSummary.TabIndex = 0;
+            // 
+            // lblShippingAddress
+            // 
+            this.lblShippingAddress.AutoSize = true;
+            this.lblShippingAddress.Location = new System.Drawing.Point(14, 12);
+            this.lblShippingAddress.Name = "lblShippingAddress";
+            this.lblShippingAddress.Size = new System.Drawing.Size(124, 16);
+            this.lblShippingAddress.TabIndex = 5;
+            this.lblShippingAddress.Text = "Teslimat Adresi (*):";
+            // 
+            // txtShippingAddress
+            // 
+            this.txtShippingAddress.Location = new System.Drawing.Point(14, 32);
+            this.txtShippingAddress.Multiline = true;
+            this.txtShippingAddress.Name = "txtShippingAddress";
+            this.txtShippingAddress.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtShippingAddress.Size = new System.Drawing.Size(485, 56);
+            this.txtShippingAddress.TabIndex = 6;
             // 
             // btnCheckout
             // 
-            this.btnCheckout.Location = new System.Drawing.Point(535, 52);
+            this.btnCheckout.Location = new System.Drawing.Point(535, 130);
             this.btnCheckout.Name = "btnCheckout";
             this.btnCheckout.Size = new System.Drawing.Size(232, 48);
             this.btnCheckout.TabIndex = 0;
@@ -89,7 +111,7 @@
             // lblTotal
             // 
             this.lblTotal.AutoSize = true;
-            this.lblTotal.Location = new System.Drawing.Point(535, 14);
+            this.lblTotal.Location = new System.Drawing.Point(535, 32);
             this.lblTotal.Name = "lblTotal";
             this.lblTotal.Size = new System.Drawing.Size(128, 16);
             this.lblTotal.TabIndex = 1;
@@ -97,16 +119,16 @@
             // 
             // lblEscrowInfo
             // 
-            this.lblEscrowInfo.Location = new System.Drawing.Point(14, 14);
+            this.lblEscrowInfo.Location = new System.Drawing.Point(14, 96);
             this.lblEscrowInfo.Name = "lblEscrowInfo";
-            this.lblEscrowInfo.Size = new System.Drawing.Size(440, 42);
+            this.lblEscrowInfo.Size = new System.Drawing.Size(485, 34);
             this.lblEscrowInfo.TabIndex = 2;
             this.lblEscrowInfo.Text = "Ödemeniz teslimat onaylanana kadar RetroLab Güvenli Havuz (Escrow) hesabında koru" +
     "nur.";
             // 
             // btnClearCart
             // 
-            this.btnClearCart.Location = new System.Drawing.Point(180, 62);
+            this.btnClearCart.Location = new System.Drawing.Point(180, 140);
             this.btnClearCart.Name = "btnClearCart";
             this.btnClearCart.Size = new System.Drawing.Size(145, 38);
             this.btnClearCart.TabIndex = 3;
@@ -116,7 +138,7 @@
             // 
             // btnRemoveItem
             // 
-            this.btnRemoveItem.Location = new System.Drawing.Point(14, 62);
+            this.btnRemoveItem.Location = new System.Drawing.Point(14, 140);
             this.btnRemoveItem.Name = "btnRemoveItem";
             this.btnRemoveItem.Size = new System.Drawing.Size(155, 38);
             this.btnRemoveItem.TabIndex = 4;
@@ -128,7 +150,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(820, 466);
+            this.ClientSize = new System.Drawing.Size(820, 526);
             this.Controls.Add(this.pnlSummary);
             this.Controls.Add(this.dgvCart);
             this.Controls.Add(this.pnlTopBar);
@@ -151,6 +173,8 @@
         private System.Windows.Forms.Label lblCartHeader;
         private System.Windows.Forms.DataGridView dgvCart;
         private System.Windows.Forms.Panel pnlSummary;
+        private System.Windows.Forms.Label lblShippingAddress;
+        private System.Windows.Forms.TextBox txtShippingAddress;
         private System.Windows.Forms.Label lblEscrowInfo;
         private System.Windows.Forms.Label lblTotal;
         private System.Windows.Forms.Button btnRemoveItem;
