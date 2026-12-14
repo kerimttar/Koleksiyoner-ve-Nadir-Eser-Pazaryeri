@@ -43,7 +43,7 @@
 **Data/DbHelper.cs** dosyası içerisindeki PostgreSQL bağlantı dizesini (**Host**, **Port**, **Database**, **Username**, **Password**) kendi yerel sunucu bilgilerinize göre güncelleyin.
 
 ### 3. Uygulamayı Başlatma
-1. Projeyi Visual Studio ile açın (**RetroLab.sln**).
+1. Projeyi Visual Studio ile açın (**RetroLab.slnx**).
 2. NuGet paketlerinin (**Npgsql**) yüklü olduğundan emin olun ve çözümü derleyin (**Ctrl + Shift + B**).
 3. Uygulamayı başlatın (**F5**).
 
